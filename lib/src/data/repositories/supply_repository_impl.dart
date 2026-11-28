@@ -140,6 +140,20 @@ final class SupplyRepositoryImpl extends SupplyRepository {
   }
 
   @override
+  Future<Result<bool, Failure>> deleteSupplyRequest({
+    required int partnerId,
+    required int supplyRequestId,
+  }) {
+    return asyncGuard(() async {
+      await remote.deleteSupplyRequest(
+        partnerId: partnerId,
+        supplyRequestId: supplyRequestId,
+      );
+      return true;
+    });
+  }
+
+  @override
   Future<Result<DeliveryEntity, Failure>> dispatchSupplyRequest({
     required int partnerId,
     required int supplyRequestId,

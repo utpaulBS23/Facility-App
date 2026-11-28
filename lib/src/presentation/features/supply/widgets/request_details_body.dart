@@ -13,6 +13,8 @@ class _RequestDetailsBody extends ConsumerWidget {
     required this.onConfirmDeliveryTap,
     required this.onApprove,
     required this.onReject,
+    required this.onDelete,
+    required this.canDelete,
     required this.onDispatch,
     required this.onBack,
   });
@@ -28,6 +30,8 @@ class _RequestDetailsBody extends ConsumerWidget {
   final void Function(int stockItemId) onEvidenceReportTap;
   final void Function(SupplyRequestEntity request, DeliveryEntity delivery)
   onConfirmDeliveryTap;
+  final VoidCallback onDelete;
+  final bool canDelete;
   final VoidCallback onApprove;
   final VoidCallback onReject;
   final VoidCallback onDispatch;
@@ -61,9 +65,9 @@ class _RequestDetailsBody extends ConsumerWidget {
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           spacing.s16,
+          spacing.s8,
           spacing.s16,
-          spacing.s16,
-          request.hasBottomActionBar ? spacing.s180 : spacing.s24,
+          request.hasBottomActionBar ? spacing.s180 : spacing.s16,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,7 +76,7 @@ class _RequestDetailsBody extends ConsumerWidget {
               label: context.locale.facility,
               title: request.localizedFacilityName(context.languageCode),
             ),
-            Gap(spacing.s12),
+            Gap(spacing.s8),
             _RequestUserCard(
               headerLabel: context.locale.requestedByLabel,
               userName: request.localizedRequestedByName(context.languageCode),
@@ -81,7 +85,7 @@ class _RequestDetailsBody extends ConsumerWidget {
                 _formatDate(request.createdAt),
               ),
             ),
-            Gap(spacing.s12),
+            Gap(spacing.s8),
             ApprovalStepsTimeline(
               steps: request.approvalSteps,
               trailing: [
@@ -131,11 +135,14 @@ class _RequestDetailsBody extends ConsumerWidget {
       bottomNavigationBar: switch (request.status) {
         SupplyRequestStatus.pendingSupervisor ||
         SupplyRequestStatus.pendingOperationManager =>
-          request.canAction
+          (request.canAction || canDelete)
               ? _PendingActionButtons(
                   isApproveAction: lastAction == _DetailsAction.approve,
                   onReject: onReject,
                   onApprove: onApprove,
+                  onDelete: onDelete,
+                  canDelete: canDelete,
+                  canApproveReject: request.canAction,
                 )
               : null,
         SupplyRequestStatus.operationManagerApproved => _DispatchActionButton(

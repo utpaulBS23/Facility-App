@@ -32,6 +32,7 @@ class SupplyRequestEntity {
     required this.facilityId,
     required this.facilityName,
     this.facilityNameBn = '',
+    required this.requestedById,
     required this.requestedByName,
     this.requestedByNameBn = '',
     required this.initiatedByRole,
@@ -55,6 +56,7 @@ class SupplyRequestEntity {
   final int facilityId;
   final String facilityName;
   final String facilityNameBn;
+  final int requestedById;
   final String requestedByName;
   final String requestedByNameBn;
   final String initiatedByRole;

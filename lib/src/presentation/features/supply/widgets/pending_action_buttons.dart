@@ -4,12 +4,18 @@ class _PendingActionButtons extends ConsumerWidget {
   const _PendingActionButtons({
     required this.onReject,
     required this.onApprove,
+    required this.onDelete,
     required this.isApproveAction,
+    required this.canDelete,
+    this.canApproveReject = true,
   });
 
   final VoidCallback onReject;
   final VoidCallback onApprove;
+  final VoidCallback onDelete;
   final bool isApproveAction;
+  final bool canDelete;
+  final bool canApproveReject;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,49 +33,71 @@ class _PendingActionButtons extends ConsumerWidget {
         border: Border(top: BorderSide(color: color.borderSubtle)),
       ),
       child: SafeArea(
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: SizedBox(
+            if (canDelete) ...[
+              SizedBox(
+                width: double.infinity,
                 height: spacing.s44,
                 child: OutlinedButton(
-                  onPressed: isBusy ? null : onReject,
+                  onPressed: isBusy ? null : onDelete,
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: color.primary),
-                    foregroundColor: color.primary,
+                    side: BorderSide(color: color.error),
+                    foregroundColor: color.error,
                   ),
-                  child: isRejecting
-                      ? SizedBox(
-                          width: spacing.s20,
-                          height: spacing.s20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: spacing.s2,
-                            color: color.primary,
-                          ),
-                        )
-                      : Text(context.locale.reject),
+                  child: Text(context.locale.delete),
                 ),
               ),
-            ),
-            Gap(spacing.s12),
-            Expanded(
-              child: SizedBox(
-                height: spacing.s44,
-                child: FilledButton(
-                  onPressed: isBusy ? null : onApprove,
-                  child: isApproving
-                      ? SizedBox(
-                          width: spacing.s20,
-                          height: spacing.s20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: spacing.s2,
-                            color: color.onPrimary,
-                          ),
-                        )
-                      : Text(context.locale.approve),
-                ),
+              Gap(spacing.s12),
+            ],
+            if (canApproveReject) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: spacing.s44,
+                      child: OutlinedButton(
+                        onPressed: isBusy ? null : onReject,
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: color.primary),
+                          foregroundColor: color.primary,
+                        ),
+                        child: isRejecting
+                            ? SizedBox(
+                                width: spacing.s20,
+                                height: spacing.s20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: spacing.s2,
+                                  color: color.primary,
+                                ),
+                              )
+                            : Text(context.locale.reject),
+                      ),
+                    ),
+                  ),
+                  Gap(spacing.s12),
+                  Expanded(
+                    child: SizedBox(
+                      height: spacing.s44,
+                      child: FilledButton(
+                        onPressed: isBusy ? null : onApprove,
+                        child: isApproving
+                            ? SizedBox(
+                                width: spacing.s20,
+                                height: spacing.s20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: spacing.s2,
+                                  color: color.onPrimary,
+                                ),
+                              )
+                            : Text(context.locale.approve),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
+            ],
           ],
         ),
       ),

@@ -12,7 +12,7 @@ extension StockItemModelMapperExt on StockItemModel {
         name: name,
 
         nameBn: nameBn ?? '',
-        category: category,
+        category: category ?? '',
         unit: unit,
         unitPrice: unitPrice,
         isActive: isActive,

@@ -1709,5 +1709,13 @@
   "@signingInAs": {"placeholders": {"name": {"type": "String"}}},
   "accountsSavedOnDeviceOnly": "Accounts are saved on this device only.",
   "chooseAnAccount": "Choose an account",
-  "savedLoginFailedSignInAgain": "Could not sign in with the saved details. Please sign in again."
+  "savedLoginFailedSignInAgain": "Could not sign in with the saved details. Please sign in again.",
+  "removeItemMessage": "Are you sure you want to remove this item?",
+  "approveLeaveMessage": "Are you sure you want to approve this leave request?",
+  "rejectLeaveMessage": "Are you sure you want to reject this leave request?",
+  "approveSupplyMessage": "Are you sure you want to approve this supply request?",
+  "rejectSupplyMessage": "Are you sure you want to reject this supply request?",
+  "deleteSupplyMessage": "Are you sure you want to delete this supply request? This action cannot be undone.",
+  "delete": "Delete",
+  "deleteSuccess": "Supply request deleted successfully"
 }

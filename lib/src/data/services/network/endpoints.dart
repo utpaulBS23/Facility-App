@@ -242,6 +242,8 @@ class Endpoints {
       '/partners/{partnerId}/supply-requests/{supplyRequestId}/approve';
   static const String rejectSupplyRequest =
       '/partners/{partnerId}/supply-requests/{supplyRequestId}/reject';
+  static const String deleteSupplyRequest =
+      '/partners/{partnerId}/supply-requests/{supplyRequestId}';
 
   /// Reports
   static const String incentiveFineReport =

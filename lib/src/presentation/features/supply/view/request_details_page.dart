@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
+import '../../../../core/logger/log.dart';
 import '../../../../domain/entities/app_permission.dart';
+import '../../../../domain/entities/common/approval_step_entity.dart';
 import '../../../../domain/entities/supply/delivery_entity.dart';
 import '../../../../domain/entities/supply/supply_request_entity.dart';
 import '../../../../domain/entities/supply/supply_request_status.dart';
@@ -22,6 +24,9 @@ import '../extensions/supply_status_extension.dart';
 import '../riverpod/supply_request_action_provider.dart';
 import '../riverpod/supply_request_delivery_provider.dart';
 import '../riverpod/supply_request_details_provider.dart';
+import '../riverpod/supply_requests_list_provider.dart';
+import '../../../../core/base/result.dart';
+import '../../../../core/di/dependency_injection.dart';
 import '../../../core/widgets/item_stepper_input.dart';
 
 part '../widgets/dispatch_action_button.dart';
@@ -84,6 +89,221 @@ class _RequestDetailsPageState extends ConsumerState<RequestDetailsPage> {
     ref.read(supplyRequestActionProvider.notifier).dispatch(widget.requestId);
   }
 
+  bool _isRequestDeletable() {
+    final request = ref.watch(supplyRequestDetailsProvider(widget.requestId)).valueOrNull;
+    if (request == null) {
+      Log.info('Request is null, not deletable');
+      return false;
+    }
+    final currentUser = ref.read(getCurrentUserUseCaseProvider).call();
+    final currentUserId = currentUser?.id;
+    final isCreatedByUser = request.requestedById == currentUserId;
+    final isDeletableStatus = request.status == SupplyRequestStatus.pendingSupervisor ||
+                              request.status == SupplyRequestStatus.pendingOperationManager;
+    Log.info('Delete check - Status: ${request.status}, isDeletableStatus: $isDeletableStatus, currentUserId: $currentUserId, requestedById: ${request.requestedById}, isCreatedByUser: $isCreatedByUser');
+    final canDelete = isDeletableStatus && isCreatedByUser;
+    Log.info('canDelete result: $canDelete');
+    return canDelete;
+  }
+
+  Future<void> _showDeleteDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: context.color.onPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
+        ),
+        title: Text(
+          context.locale.confirm,
+          style: context.textStyle.titleMedium.copyWith(
+            color: context.color.text.primary,
+          ),
+        ),
+        content: Text(
+          context.locale.deleteSupplyMessage,
+          style: context.textStyle.bodyRegular.copyWith(
+            color: context.color.text.secondary,
+          ),
+        ),
+        actionsPadding: EdgeInsets.all(context.dimensions.spacing.s16),
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: context.color.borderSubtle),
+                    foregroundColor: context.color.text.secondary,
+                  ),
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(
+                    context.locale.cancel,
+                    style: context.textStyle.labelLarge.copyWith(
+                      color: context.color.text.secondary,
+                    ),
+                  ),
+                ),
+              ),
+              Gap(context.dimensions.spacing.s8),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: context.color.error,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(context.dimensions.radius.r6),
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    context.locale.delete,
+                    style: context.textStyle.labelLarge.copyWith(
+                      color: context.color.onPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) _onDelete();
+  }
+
+  Future<void> _showApproveDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: context.color.onPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
+        ),
+        title: Text(
+          context.locale.confirm,
+          style: context.textStyle.titleMedium.copyWith(
+            color: context.color.text.primary,
+          ),
+        ),
+        content: Text(
+          context.locale.approveSupplyMessage,
+          style: context.textStyle.bodyRegular.copyWith(
+            color: context.color.text.secondary,
+          ),
+        ),
+        actionsPadding: EdgeInsets.all(context.dimensions.spacing.s16),
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: context.color.borderSubtle),
+                    foregroundColor: context.color.text.secondary,
+                  ),
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(
+                    context.locale.cancel,
+                    style: context.textStyle.labelLarge.copyWith(
+                      color: context.color.text.secondary,
+                    ),
+                  ),
+                ),
+              ),
+              Gap(context.dimensions.spacing.s8),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: context.color.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(context.dimensions.radius.r6),
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    context.locale.approve,
+                    style: context.textStyle.labelLarge.copyWith(
+                      color: context.color.onPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) _onApprove();
+  }
+
+  Future<void> _showRejectDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: context.color.onPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
+        ),
+        title: Text(
+          context.locale.confirm,
+          style: context.textStyle.titleMedium.copyWith(
+            color: context.color.text.primary,
+          ),
+        ),
+        content: Text(
+          context.locale.rejectSupplyMessage,
+          style: context.textStyle.bodyRegular.copyWith(
+            color: context.color.text.secondary,
+          ),
+        ),
+        actionsPadding: EdgeInsets.all(context.dimensions.spacing.s16),
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: context.color.borderSubtle),
+                    foregroundColor: context.color.text.secondary,
+                  ),
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(
+                    context.locale.cancel,
+                    style: context.textStyle.labelLarge.copyWith(
+                      color: context.color.text.secondary,
+                    ),
+                  ),
+                ),
+              ),
+              Gap(context.dimensions.spacing.s8),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: context.color.error,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(context.dimensions.radius.r6),
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    context.locale.reject,
+                    style: context.textStyle.labelLarge.copyWith(
+                      color: context.color.onPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) _onReject();
+  }
+
   void _onApprove() {
     _lastAction = _DetailsAction.approve;
     ref.read(supplyRequestActionProvider.notifier).approve(widget.requestId);
@@ -92,6 +312,32 @@ class _RequestDetailsPageState extends ConsumerState<RequestDetailsPage> {
   void _onReject() {
     _lastAction = _DetailsAction.reject;
     ref.read(supplyRequestActionProvider.notifier).reject(widget.requestId);
+  }
+
+  Future<void> _onDelete() async {
+    final repo = ref.read(supplyRepositoryProvider);
+    final session = ref.read(authenticationRepositoryProvider).currentSession;
+    final partnerId = session?.activePartnerId;
+
+    if (partnerId == null) return;
+
+    final result = await repo.deleteSupplyRequest(
+      partnerId: partnerId,
+      supplyRequestId: widget.requestId,
+    );
+
+    if (!mounted) return;
+
+    result.whenOrNull(
+      success: (_) {
+        ref.invalidate(supplyRequestsListProvider);
+        AppSnackBar.showSuccess(context, context.locale.deleteSuccess);
+        context.pop();
+      },
+      error: (failure) {
+        AppSnackBar.showError(context, failure.localizedMessage(context));
+      },
+    );
   }
 
   void _onEvidenceReportTap(int stockItemId) {
@@ -173,8 +419,10 @@ class _RequestDetailsPageState extends ConsumerState<RequestDetailsPage> {
         onEditingCancelled: _onEditingCancelled,
         onEvidenceReportTap: _onEvidenceReportTap,
         onConfirmDeliveryTap: _onConfirmDeliveryTap,
-        onApprove: _onApprove,
-        onReject: _onReject,
+        onApprove: () => _showApproveDialog(),
+        onReject: () => _showRejectDialog(),
+        onDelete: () => _showDeleteDialog(),
+        canDelete: _isRequestDeletable(),
         onDispatch: _onDispatch,
         onBack: () => _onBack(context),
       ),

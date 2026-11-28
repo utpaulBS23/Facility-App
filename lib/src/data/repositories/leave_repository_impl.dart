@@ -7,14 +7,16 @@ import '../../domain/entities/leave/leave_request_entity.dart';
 import '../../domain/entities/leave/leave_filter.dart';
 import '../../domain/entities/leave/leave_summary_entity.dart';
 import '../../domain/repositories/leave_repository.dart';
+import '../../domain/repositories/partner_staff_repository.dart';
 import '../extension/leave_mapper.dart';
 import '../models/leave/leave_models.dart';
 import '../services/network/rest_client.dart';
 
 final class LeaveRepositoryImpl extends LeaveRepository {
-  LeaveRepositoryImpl(this.remote);
+  LeaveRepositoryImpl(this.remote, this.partnerStaffRepository);
 
   final RestClient remote;
+  final PartnerStaffRepository partnerStaffRepository;
 
   @override
   Future<Result<List<LeaveBalanceEntity>, Failure>> getLeaveBalances(
@@ -109,12 +111,24 @@ final class LeaveRepositoryImpl extends LeaveRepository {
     int partnerId,
   ) {
     return asyncGuard(() async {
-      final response = await remote.getLeaveAttendants(partnerId: partnerId);
-      final responseModel = LeaveAttendantListResponseModel.fromJson(
-        response.data,
+      final result = await partnerStaffRepository.getPartnerUsers(
+        partnerId: partnerId,
+        role: 'attendant',
       );
 
-      return responseModel.toEntity();
+      return switch (result) {
+        Success(:final data) => (data ?? [])
+            .map((staff) => LeaveAttendantEntity(
+                  id: staff.id,
+                  uid: staff.uid ?? '',
+                  name: staff.name,
+                  facilityId: 0,
+                  facilityName: '',
+                ))
+            .toList(),
+        Error(:final error) => throw error,
+        _ => throw Exception('Failed to load leave attendants'),
+      };
     });
   }
 

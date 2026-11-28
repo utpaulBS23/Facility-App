@@ -101,39 +101,6 @@ class _ReceivedItemsListState extends State<_ReceivedItemsList> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            if (!widget.isEditing) ...[
-              TextButton(
-                onPressed: widget.canEdit
-                    ? () => widget.onEditToggled(true)
-                    : null,
-                style: TextButton.styleFrom(
-                  foregroundColor: color.primary,
-                  disabledForegroundColor: color.text.secondary,
-                ),
-                child: Text(context.locale.edit),
-              ),
-            ] else ...[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextButton(
-                    onPressed: _onCancel,
-                    style: TextButton.styleFrom(
-                      foregroundColor: color.text.secondary,
-                    ),
-                    child: Text(context.locale.cancel),
-                  ),
-                  Gap(spacing.s4),
-                  TextButton(
-                    onPressed: _onSave,
-                    style: TextButton.styleFrom(
-                      foregroundColor: color.primary,
-                    ),
-                    child: Text(context.locale.save),
-                  ),
-                ],
-              ),
-            ],
           ],
         ),
         StatusDotTag(

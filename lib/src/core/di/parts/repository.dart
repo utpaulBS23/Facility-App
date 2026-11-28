@@ -112,7 +112,10 @@ TaskOccurrenceRepository taskOccurrenceRepository(Ref ref) {
 
 @Riverpod(keepAlive: true)
 LeaveRepository leaveRepository(Ref ref) {
-  return LeaveRepositoryImpl(ref.read(restClientServiceProvider));
+  return LeaveRepositoryImpl(
+    ref.read(restClientServiceProvider),
+    ref.read(partnerStaffRepositoryProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)

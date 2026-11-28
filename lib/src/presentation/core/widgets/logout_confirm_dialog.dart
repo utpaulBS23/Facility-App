@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/app_localization.dart';
@@ -28,33 +29,48 @@ class LogoutConfirmDialog extends StatelessWidget {
           color: context.color.text.secondary,
         ),
       ),
+      actionsPadding: EdgeInsets.all(context.dimensions.spacing.s16),
       actions: [
-        TextButton(
-          onPressed: () => context.pop(),
-          child: Text(
-            context.locale.cancel,
-            style: context.textStyle.labelLarge.copyWith(
-              color: context.color.text.secondary,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: context.color.borderSubtle),
+                  foregroundColor: context.color.text.secondary,
+                ),
+                onPressed: () => context.pop(),
+                child: Text(
+                  context.locale.cancel,
+                  style: context.textStyle.labelLarge.copyWith(
+                    color: context.color.text.secondary,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: context.color.error,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(context.radius.r6),
+            Gap(context.dimensions.spacing.s8),
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: context.color.error,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(context.radius.r6),
+                  ),
+                ),
+                onPressed: () {
+                  context.pop();
+                  onConfirm();
+                },
+                child: Text(
+                  context.locale.confirm,
+                  style: context.textStyle.labelLarge.copyWith(
+                    color: context.color.onPrimary,
+                  ),
+                ),
+              ),
             ),
-          ),
-          onPressed: () {
-            context.pop();
-            onConfirm();
-          },
-          child: Text(
-            context.locale.confirm,
-            style: context.textStyle.labelLarge.copyWith(
-              color: context.color.onPrimary,
-            ),
-          ),
+          ],
         ),
       ],
     );

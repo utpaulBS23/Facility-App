@@ -14,7 +14,7 @@ class StockItemModel with StockItemModelMappable {
     required this.itemCode,
     required this.name,
     this.nameBn,
-    required this.category,
+    this.category,
     required this.unit,
     required this.unitPrice,
     required this.isActive,
@@ -26,7 +26,7 @@ class StockItemModel with StockItemModelMappable {
   final String itemCode;
   final String name;
   final String? nameBn;
-  final String category;
+  final String? category;
   final String unit;
   final double unitPrice;
   final bool isActive;

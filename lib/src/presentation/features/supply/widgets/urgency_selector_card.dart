@@ -38,19 +38,20 @@ class _UrgencySelectorCard extends StatelessWidget {
               color: color.scaffoldBackground,
               borderRadius: BorderRadius.circular(radius.r16),
             ),
-            child: Row(
-              children: [
-                for (final urgency in SupplyUrgency.values) ...[
-                  if (urgency != SupplyUrgency.values.first) Gap(spacing.s4),
-                  Expanded(
-                    child: _UrgencySegmentButton(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final urgency in SupplyUrgency.values) ...[
+                    if (urgency != SupplyUrgency.values.first) Gap(spacing.s4),
+                    _UrgencySegmentButton(
                       label: urgency.localizedName(context),
                       isSelected: selectedUrgency == urgency,
                       onTap: () => onChanged(urgency),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],
@@ -79,17 +80,21 @@ class _UrgencySegmentButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: spacing.s40,
+        padding: EdgeInsets.symmetric(
+          horizontal: spacing.s12,
+          vertical: spacing.s8,
+        ),
         decoration: BoxDecoration(
-          color: isSelected ? color.onPrimary : Colors.transparent,
+          color: isSelected ? color.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(radius.r12),
-          border: isSelected ? Border.all(color: color.borderSubtle) : null,
+          border: isSelected ? Border.all(color: color.primary) : Border.all(color: color.borderSubtle),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
+          textAlign: TextAlign.center,
           style: context.textStyle.labelLarge.copyWith(
-            color: isSelected ? color.text.primary : color.text.secondary,
+            color: isSelected ? Colors.white : color.text.secondary,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),

@@ -43,6 +43,11 @@ abstract base class SupplyRepository extends Repository {
     RejectSupplyRequestEntity request,
   );
 
+  Future<Result<bool, Failure>> deleteSupplyRequest({
+    required int partnerId,
+    required int supplyRequestId,
+  });
+
   Future<Result<DeliveryEntity, Failure>> dispatchSupplyRequest({
     required int partnerId,
     required int supplyRequestId,

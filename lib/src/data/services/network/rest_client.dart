@@ -728,6 +728,12 @@ abstract class RestClient {
     @Body() Map<String, dynamic> body = const {},
   });
 
+  @DELETE(Endpoints.deleteSupplyRequest)
+  Future<HttpResponse> deleteSupplyRequest({
+    @Path('partnerId') required int partnerId,
+    @Path('supplyRequestId') required int supplyRequestId,
+  });
+
   @POST(Endpoints.dispatchSupplyRequest)
   Future<HttpResponse> dispatchSupplyRequest({
     @Path('partnerId') required int partnerId,

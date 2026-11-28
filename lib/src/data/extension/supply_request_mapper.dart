@@ -44,6 +44,7 @@ extension SupplyRequestModelMapper on SupplyRequestModel {
       facilityId: facilityId,
       facilityName: facilityName,
       facilityNameBn: facilityNameBn ?? '',
+      requestedById: requestedBy,
       requestedByName: requestedByName,
       requestedByNameBn: requestedByNameBn ?? '',
       initiatedByRole: initiatedByRole,
@@ -131,7 +132,7 @@ extension StockItemModelMapper on StockItemModel {
       name: name,
 
       nameBn: nameBn ?? '',
-      category: category,
+      category: category ?? '',
       unit: unit,
       unitPrice: unitPrice,
       isActive: isActive,
