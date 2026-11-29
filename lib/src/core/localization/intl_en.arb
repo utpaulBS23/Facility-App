@@ -1717,5 +1717,8 @@
   "rejectSupplyMessage": "Are you sure you want to reject this supply request?",
   "deleteSupplyMessage": "Are you sure you want to delete this supply request? This action cannot be undone.",
   "delete": "Delete",
-  "deleteSuccess": "Supply request deleted successfully"
+  "deleteSuccess": "Supply request deleted successfully",
+  "healthy": "Healthy",
+  "low": "Low",
+  "outOfStock": "Out of Stock"
 }

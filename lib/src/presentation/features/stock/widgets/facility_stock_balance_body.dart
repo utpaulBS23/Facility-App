@@ -62,6 +62,8 @@ class FacilityStockBalanceBody extends ConsumerWidget {
                   child: StockStatTile(
                     value: context.numbers.integer(summary.outCount),
                     label: context.locale.outOfStock,
+                    backgroundColor: color.errorAlt,
+                    textColor: color.error,
                   ),
                 ),
                 Gap(spacing.s12),
@@ -69,6 +71,8 @@ class FacilityStockBalanceBody extends ConsumerWidget {
                   child: StockStatTile(
                     value: context.numbers.integer(summary.lowCount),
                     label: context.locale.lowStock,
+                    backgroundColor: color.warningAlt,
+                    textColor: color.warning,
                   ),
                 ),
                 Gap(spacing.s12),
@@ -76,6 +80,8 @@ class FacilityStockBalanceBody extends ConsumerWidget {
                   child: StockStatTile(
                     value: context.numbers.integer(summary.okCount),
                     label: context.locale.healthy,
+                    backgroundColor: color.successAlt,
+                    textColor: color.success,
                   ),
                 ),
               ],

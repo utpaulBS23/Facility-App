@@ -8,10 +8,14 @@ class StockStatTile extends StatelessWidget {
     super.key,
     required this.value,
     required this.label,
+    this.backgroundColor,
+    this.textColor,
   });
 
   final String value;
   final String label;
+  final Color? backgroundColor;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -19,34 +23,34 @@ class StockStatTile extends StatelessWidget {
     final radius = context.dimensions.radius;
     final color = context.color;
 
+    final bgColor = backgroundColor ?? color.onPrimary;
+    final txtColor = textColor ?? color.primary;
+    final hasBg = backgroundColor != null;
+
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: spacing.s12,
-        vertical: spacing.s12,
-      ),
+      padding: EdgeInsets.all(spacing.s10),
       decoration: BoxDecoration(
-        color: color.onPrimary,
-        border: Border.all(color: color.borderSubtle),
-        borderRadius: BorderRadius.circular(radius.r12),
+        color: bgColor,
+        border: hasBg ? null : Border.all(color: color.borderSubtle),
+        borderRadius: BorderRadius.circular(radius.r10),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             value,
             style: context.textStyle.titleMedium.copyWith(
-              color: color.primary,
+              color: txtColor,
               fontWeight: FontWeight.bold,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
           ),
-          Gap(spacing.s2),
+          Gap(spacing.s4),
           Text(
             label,
-            style: context.textStyle.labelSmall.copyWith(
-              color: color.text.secondary,
+            style: context.textStyle.bodySmall.copyWith(
+              color: hasBg ? color.text.secondary : color.text.secondary,
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),

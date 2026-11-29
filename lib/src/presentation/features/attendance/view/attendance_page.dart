@@ -98,8 +98,11 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
     return _selectedMonth;
   }
 
-  String? get _fromDay =>
-      _selectedDate != null ? DateFormat('yyyy-MM-dd').format(_selectedDate!) : null;
+  String? get _fromDay {
+    if (_selectedDate == null) return null;
+    final date = _selectedDate!;
+    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
 
   String? get _toDay => _fromDay;
 
