@@ -16,8 +16,8 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/facility_filter_button.dart';
-import '../../../core/widgets/facility_picker_sheet.dart';
+import '../../../core/widgets/filter_icon_button.dart';
+import '../../../core/widgets/filter_sheet.dart';
 import '../../../core/widgets/horizontal_date_picker.dart';
 import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/staff_tile.dart';
@@ -70,6 +70,12 @@ String _occurrenceStatusFilterLabel(
   _OccurrenceStatusFilter.late => context.locale.occurrenceStatsLate,
   _OccurrenceStatusFilter.missed => context.locale.occurrenceStatsMissed,
 };
+
+/// The facility and status the board is scoped to.
+typedef _OccurrenceFilter = ({
+  int? facilityId,
+  _OccurrenceStatusFilter status,
+});
 
 class OccurrencePage extends ConsumerStatefulWidget {
   const OccurrencePage({super.key});
@@ -133,30 +139,67 @@ class _OccurrencePageState extends ConsumerState<OccurrencePage> {
     }
   }
 
-  void _onFacilityChanged(int facilityId) {
-    if (facilityId == _selectedFacilityId) return;
-    setState(() => _selectedFacilityId = facilityId);
-    _fetch(_selectedDate);
-  }
-
   void _openChecklist(BuildContext context, TaskOccurrenceEntity occurrence) {
     context.pushNamed(Routes.occurrenceChecklist, extra: occurrence);
   }
 
-  Future<void> _pickFacility(
-    BuildContext context,
-    List<AccessibleFacilityEntity> facilities,
-  ) async {
-    final result = await showModalBottomSheet<({int? facilityId})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FacilityPickerSheet(
-        facilities: facilities,
-        selectedFacilityId: _selectedFacilityId,
-      ),
+  _OccurrenceFilter get _currentFilter =>
+      (facilityId: _selectedFacilityId, status: _selectedFilter);
+
+  // WHY the primary facility: what the page opens on, so Reset and the
+  // active-filter dot measure against it.
+  _OccurrenceFilter get _defaultFilter => (
+    facilityId: _defaultFacilityId,
+    status: _OccurrenceStatusFilter.all,
+  );
+
+  Future<void> _openFilters(List<AccessibleFacilityEntity> facilities) async {
+    final result = await showFilterSheet<_OccurrenceFilter>(
+      context,
+      initial: _currentFilter,
+      defaults: _defaultFilter,
+      sectionsBuilder: (context, draft, onChanged) => [
+        FilterSection(
+          title: context.locale.facilityName,
+          // WHY no "All" row: the board loads one facility at a time.
+          child: FilterOptionList<int?>(
+            options: [
+              for (final facility in facilities)
+                (
+                  value: facility.id,
+                  label: facility.localizedName(context.languageCode),
+                ),
+            ],
+            selected: draft.facilityId,
+            onSelected: (id) =>
+                onChanged((facilityId: id, status: draft.status)),
+          ),
+        ),
+        FilterSection(
+          title: context.locale.status,
+          child: FilterOptionList<_OccurrenceStatusFilter>(
+            options: [
+              for (final status in _OccurrenceStatusFilter.values)
+                (
+                  value: status,
+                  label: _occurrenceStatusFilterLabel(context, status),
+                ),
+            ],
+            selected: draft.status,
+            onSelected: (status) =>
+                onChanged((facilityId: draft.facilityId, status: status)),
+          ),
+        ),
+      ],
     );
-    if (result?.facilityId != null) _onFacilityChanged(result!.facilityId!);
+    if (result == null) return;
+
+    final facilityChanged = result.facilityId != _selectedFacilityId;
+    setState(() {
+      _selectedFacilityId = result.facilityId;
+      _selectedFilter = result.status;
+    });
+    if (facilityChanged) _fetch(_selectedDate);
   }
 
   Future<void> _pickStatusFilter(BuildContext context) async {
@@ -184,33 +227,19 @@ class _OccurrencePageState extends ConsumerState<OccurrencePage> {
         fallbackTitle: context.locale.task,
         isTabByDefault: true,
         actions: [
+          // WHY two shapes: with one facility the status is the only filter,
+          // and a lone filter keeps its own picker; two go in the filter
+          // sheet.
           if (facilities.length > 1)
-            FacilityFilterButton(
-              hasSelection: _selectedFacilityId != null,
-              onTap: () => _pickFacility(context, facilities),
+            FilterIconButton(
+              hasActiveFilter: _currentFilter != _defaultFilter,
+              onPressed: () => _openFilters(facilities),
+            )
+          else
+            FilterIconButton(
+              hasActiveFilter: _selectedFilter != _OccurrenceStatusFilter.all,
+              onPressed: () => _pickStatusFilter(context),
             ),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                onPressed: () => _pickStatusFilter(context),
-                icon: const Icon(Icons.filter_list_rounded),
-              ),
-              if (_selectedFilter != _OccurrenceStatusFilter.all)
-                Positioned(
-                  top: spacing.s8,
-                  right: spacing.s8,
-                  child: Container(
-                    width: spacing.s8,
-                    height: spacing.s8,
-                    decoration: BoxDecoration(
-                      color: context.color.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-            ],
-          ),
           Gap(spacing.s8),
         ],
       ),

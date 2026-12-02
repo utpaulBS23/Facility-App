@@ -5,7 +5,6 @@ import '../../../core/extensions/app_localization.dart';
 import '../theme/theme.dart';
 import 'category_filter_chips.dart';
 import 'selection_option_tile.dart';
-import 'text/typography.dart';
 
 /// One filter inside a [showFilterSheet] modal: a chip in the row, and the
 /// [child] shown under the row while that chip is selected.
@@ -115,12 +114,33 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
                   borderRadius: BorderRadius.circular(radius.r4),
                 ),
               ),
-              Gap(spacing.s16),
+              Gap(spacing.s8),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: spacing.s16),
-                child: Center(child: LabelLargeText(context.locale.filters)),
+                padding: EdgeInsetsDirectional.only(
+                  start: spacing.s16,
+                  end: spacing.s4,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.locale.filters,
+                        style: context.textStyle.titleMedium.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: context.color.text.primary,
+                        ),
+                      ),
+                    ),
+                    // WHY a close button besides the drag handle: dismissing
+                    // by swipe or scrim tap is not obvious to everyone.
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
               ),
-              Gap(spacing.s12),
+              Gap(spacing.s4),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: spacing.s16),
                 child: CategoryFilterChips<int>(

@@ -14,8 +14,8 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/shimmer/shimmer.dart';
-import '../../../core/widgets/facility_filter_button.dart';
-import '../../../core/widgets/facility_picker_sheet.dart';
+import '../../../core/widgets/filter_icon_button.dart';
+import '../../../core/widgets/filter_sheet.dart';
 import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/text/typography.dart';
@@ -35,7 +35,18 @@ extension on _TaskTab {
     _TaskTab.inProgress => 'in_progress',
     _TaskTab.resolved => 'resolved',
   };
+
+  String label(BuildContext context) => switch (this) {
+    _TaskTab.open => context.locale.open,
+    _TaskTab.inProgress => context.locale.inProgress,
+    _TaskTab.resolved => context.locale.resolved,
+  };
 }
+
+/// The status and facility the list is scoped to; a null facility is all.
+typedef _TaskFilter = ({_TaskTab status, int? facilityId});
+
+const _TaskFilter _defaultFilter = (status: _TaskTab.open, facilityId: null);
 
 class TaskPage extends ConsumerStatefulWidget {
   const TaskPage({super.key});
@@ -98,19 +109,50 @@ class _TaskPageState extends ConsumerState<TaskPage> {
     }
   }
 
-  Future<void> _onPickFacility(List<AccessibleFacilityEntity> facilities) async {
-    final result = await showModalBottomSheet<({int? facilityId})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FacilityPickerSheet(
-        facilities: facilities,
-        selectedFacilityId: _selectedFacilityId,
-        includeAllOption: true,
-      ),
+  _TaskFilter get _currentFilter =>
+      (status: _selectedTab, facilityId: _selectedFacilityId);
+
+  Future<void> _openFilters(List<AccessibleFacilityEntity> facilities) async {
+    final result = await showFilterSheet<_TaskFilter>(
+      context,
+      initial: _currentFilter,
+      defaults: _defaultFilter,
+      sectionsBuilder: (context, draft, onChanged) => [
+        FilterSection(
+          title: context.locale.facilityName,
+          child: FilterOptionList<int?>(
+            options: [
+              (value: null, label: context.locale.all),
+              for (final facility in facilities)
+                (
+                  value: facility.id,
+                  label: facility.localizedName(context.languageCode),
+                ),
+            ],
+            selected: draft.facilityId,
+            onSelected: (id) =>
+                onChanged((status: draft.status, facilityId: id)),
+          ),
+        ),
+        FilterSection(
+          title: context.locale.status,
+          child: FilterOptionList<_TaskTab>(
+            options: [
+              for (final tab in _TaskTab.values)
+                (value: tab, label: tab.label(context)),
+            ],
+            selected: draft.status,
+            onSelected: (tab) =>
+                onChanged((status: tab, facilityId: draft.facilityId)),
+          ),
+        ),
+      ],
     );
-    if (result == null || result.facilityId == _selectedFacilityId) return;
-    setState(() => _selectedFacilityId = result.facilityId);
+    if (result == null) return;
+    setState(() {
+      _selectedTab = result.status;
+      _selectedFacilityId = result.facilityId;
+    });
     _fetch();
   }
 
@@ -199,6 +241,7 @@ class _TaskPageState extends ConsumerState<TaskPage> {
     final facilities =
         ref.watch(userSessionProvider)?.accessibleFacilities ??
         const <AccessibleFacilityEntity>[];
+    final hasFacilityFilter = facilities.length > 1;
 
     return Scaffold(
       backgroundColor: context.color.scaffoldBackground,
@@ -207,17 +250,21 @@ class _TaskPageState extends ConsumerState<TaskPage> {
         fallbackTitle: context.locale.issues.trim(),
         isTabByDefault: true,
         actions: [
-          if (facilities.length > 1)
-            FacilityFilterButton(
-              hasSelection: _selectedFacilityId != null,
-              onTap: () => _onPickFacility(facilities),
+          // WHY two shapes: with one facility the status is the only filter,
+          // and a lone filter keeps its own control (the tab bar below); two
+          // go in the filter sheet.
+          if (hasFacilityFilter)
+            FilterIconButton(
+              hasActiveFilter: _currentFilter != _defaultFilter,
+              onPressed: () => _openFilters(facilities),
             ),
         ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _TaskTabBar(selectedTab: _selectedTab, onTabChanged: _onTabChanged),
+          if (!hasFacilityFilter)
+            _TaskTabBar(selectedTab: _selectedTab, onTabChanged: _onTabChanged),
           Expanded(
             child: taskState.when(
               loading: () => ListPageShimmer(
