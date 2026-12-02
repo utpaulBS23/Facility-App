@@ -23,7 +23,10 @@ class FacilityStockBalanceBody extends ConsumerWidget {
 
     // WHY the same skeleton while the facility id is still unknown: the page
     // is about to load the balance for it.
+    // WHY shrinkWrap: the page wraps this body in a SingleChildScrollView, so
+    // the height is unbounded.
     final shimmer = ListPageShimmer(
+      shrinkWrap: true,
       padding: EdgeInsets.zero,
       header: const StatTilesShimmer(),
       itemBuilder: (_) => const TwoLineItemShimmer(),
