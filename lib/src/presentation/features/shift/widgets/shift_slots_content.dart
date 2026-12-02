@@ -36,8 +36,9 @@ class _ShiftSlotsContent extends ConsumerWidget {
         HorizontalDatePicker.week(onDateSelected: onDateChanged),
         Expanded(
           child: slotsState.when(
-            loading: () =>
-                const Center(child: CircularProgressIndicator.adaptive()),
+            loading: () => ListPageShimmer(
+              itemBuilder: (_) => const SlotItemShimmer(),
+            ),
             error: (err, _) =>
                 _ShiftSlotsMessage(message: err.localizedMessage(context)),
             data: (data) => RefreshIndicator(

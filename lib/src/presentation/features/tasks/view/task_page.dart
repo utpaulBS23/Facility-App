@@ -13,6 +13,7 @@ import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/facility_filter_button.dart';
 import '../../../core/widgets/facility_picker_sheet.dart';
 import '../../../core/widgets/permission_gate.dart';
@@ -219,8 +220,9 @@ class _TaskPageState extends ConsumerState<TaskPage> {
           _TaskTabBar(selectedTab: _selectedTab, onTabChanged: _onTabChanged),
           Expanded(
             child: taskState.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator.adaptive()),
+              loading: () => ListPageShimmer(
+                itemBuilder: (_) => const TaskItemShimmer(),
+              ),
               error: (err, _) => Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

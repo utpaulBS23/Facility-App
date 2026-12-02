@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../domain/entities/stock/facility_stock_balance_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../riverpod/facility_stock_balance_provider.dart';
 import 'facility_balance_card.dart';
@@ -20,16 +21,22 @@ class FacilityStockBalanceBody extends ConsumerWidget {
     final spacing = context.dimensions.spacing;
     final color = context.color;
 
-    if (facilityId == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    // WHY the same skeleton while the facility id is still unknown: the page
+    // is about to load the balance for it.
+    final shimmer = ListPageShimmer(
+      padding: EdgeInsets.zero,
+      header: const StatTilesShimmer(),
+      itemBuilder: (_) => const TwoLineItemShimmer(),
+    );
+
+    if (facilityId == null) return shimmer;
 
     final balanceAsync = ref.watch(
       facilityStockBalanceProvider(facilityId: facilityId),
     );
 
     return balanceAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => shimmer,
       error: (err, _) => AppErrorWidget(
         message: err.toString(),
         onRetry: () => ref.invalidate(

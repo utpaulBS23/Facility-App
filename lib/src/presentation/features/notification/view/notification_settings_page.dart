@@ -9,6 +9,7 @@ import '../../../../domain/entities/notification/notification_preference_entity.
 import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../riverpod/notification_preferences_provider.dart';
@@ -53,7 +54,10 @@ class NotificationSettingsPage extends ConsumerWidget {
         subtitle: _subtitle(context, role),
       ),
       body: preferences.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListPageShimmer(
+          count: 5,
+          itemBuilder: (_) => const TwoLineItemShimmer(),
+        ),
         error: (error, _) => AppErrorWidget(
           message: error.localizedMessage(context),
           onRetry: () => ref.invalidate(notificationPreferencesProvider),

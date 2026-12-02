@@ -12,6 +12,7 @@ import '../../../../domain/entities/shift_entity.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/app_dropdown_button_form_field.dart';
 import '../../../core/widgets/facility_picker_sheet.dart';

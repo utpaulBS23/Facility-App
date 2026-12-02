@@ -10,6 +10,7 @@ import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/visit_entity.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/text/typography.dart';
 import '../riverpod/visit_check_in_provider.dart';
@@ -122,8 +123,7 @@ class _VisitDetailPageState extends ConsumerState<VisitDetailPage> {
       backgroundColor: context.color.scaffoldBackground,
       appBar: DetailAppBar(title: appBarTitle),
       body: detailState.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator.adaptive()),
+        loading: () => const DetailPageShimmer(),
         error: (err, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

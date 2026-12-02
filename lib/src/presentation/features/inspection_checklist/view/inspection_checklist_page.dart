@@ -14,6 +14,7 @@ import '../../../../domain/entities/visit_entity.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/text/typography.dart';
@@ -112,7 +113,7 @@ class _InspectionChecklistPageState
       backgroundColor: context.color.scaffoldBackground,
       appBar: DetailAppBar(title: context.locale.inspectionChecklist),
       body: checklistState.isLoadingChecklist
-          ? const Center(child: CircularProgressIndicator.adaptive())
+          ? ListPageShimmer(itemBuilder: (_) => const TwoLineItemShimmer())
           : checklistState.checklistError != null
           ? Center(
               child: Column(

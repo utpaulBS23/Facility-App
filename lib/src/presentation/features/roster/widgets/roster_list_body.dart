@@ -9,7 +9,9 @@ class _RosterListBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return rosterState.when(
-      loading: () => const Center(child: CircularProgressIndicator.adaptive()),
+      loading: () => ListPageShimmer(
+        itemBuilder: (_) => const RosterItemShimmer(),
+      ),
       error: (err, _) =>
           Center(child: _ErrorText(err.localizedMessage(context))),
       data: (data) =>

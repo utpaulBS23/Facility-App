@@ -7,6 +7,7 @@ import '../../../../core/extensions/failure_localization.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../../domain/entities/issue_detail_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../riverpod/issue_detail_provider.dart';
@@ -24,7 +25,7 @@ class IssueDetailPage extends ConsumerWidget {
       backgroundColor: context.color.scaffoldBackground,
       appBar: DetailAppBar(title: context.locale.issueManagement),
       body: issueAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const DetailPageShimmer(),
         error: (error, _) => AppErrorWidget(
           message: error.localizedMessage(context),
           onRetry: () => ref.invalidate(issueDetailByIdProvider(issueId)),

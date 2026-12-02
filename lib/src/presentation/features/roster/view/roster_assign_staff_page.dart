@@ -10,6 +10,7 @@ import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/partner_staff_entity.dart';
 import '../../../../domain/entities/shift_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/slot_lead_confirm_dialog.dart';
@@ -130,8 +131,9 @@ class _RosterAssignStaffPageState extends ConsumerState<RosterAssignStaffPage> {
             ),
             Expanded(
               child: staffState.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator.adaptive()),
+                loading: () => ListPageShimmer(
+                  itemBuilder: (_) => const StaffTileShimmer(),
+                ),
                 error: (err, _) => Center(
                   child: Text(
                     err.localizedMessage(context),

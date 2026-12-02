@@ -10,9 +10,9 @@ import '../../../../domain/entities/dashboard_entity.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/category_filter_chips.dart';
-import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/month_filter_button.dart';
 import '../../notification/riverpod/app_notifications_provider.dart';
 import '../riverpod/dashboard_provider.dart';
@@ -111,7 +111,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         : ref
               .watch(dashboardProvider(month: _monthParam))
               .when(
-                loading: () => const Center(child: LoadingIndicator()),
+                loading: () => const _DashboardShimmer(),
                 error: (e, _) => AppErrorWidget(
                   message: e.localizedMessage(context),
                   onRetry: () =>
@@ -186,6 +186,60 @@ class _Message extends StatelessWidget {
         style: context.textStyle.bodyMedium.copyWith(
           color: context.color.text.secondary,
         ),
+      ),
+    );
+  }
+}
+
+/// Skeleton of [_DashboardBody]: a hero card, two figure tiles, then section
+/// cards. Roles differ in their sections, so it stays a role-neutral outline.
+class _DashboardShimmer extends StatelessWidget {
+  const _DashboardShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.dimensions.spacing;
+    final radius = context.dimensions.radius;
+
+    return AppShimmer(
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.all(spacing.s16),
+        children: [
+          ShimmerBox(
+            height: spacing.s120 + spacing.s32,
+            borderRadius: BorderRadius.circular(radius.r12),
+          ),
+          SizedBox(height: spacing.s12),
+          Row(
+            children: [
+              for (var i = 0; i < 2; i++) ...[
+                if (i > 0) SizedBox(width: spacing.s12),
+                Expanded(
+                  child: ShimmerBox(
+                    height: spacing.s80,
+                    borderRadius: BorderRadius.circular(radius.r12),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          for (var i = 0; i < 3; i++) ...[
+            SizedBox(height: spacing.s12),
+            ShimmerCardFrame(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShimmerBox(width: spacing.s120, height: spacing.s16),
+                  SizedBox(height: spacing.s12),
+                  ShimmerBox(width: spacing.s200, height: spacing.s12),
+                  SizedBox(height: spacing.s8),
+                  ShimmerBox(width: spacing.s120, height: spacing.s12),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

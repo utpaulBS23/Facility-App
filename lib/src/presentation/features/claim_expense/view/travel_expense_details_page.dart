@@ -11,6 +11,7 @@ import '../../../../domain/entities/travel_expense_status.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -70,7 +71,7 @@ class TravelExpenseDetailsPage extends ConsumerWidget {
         _ => null,
       },
       body: detailAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const DetailPageShimmer(),
         error: (err, _) => AppErrorWidget(
           message: err.localizedMessage(context),
           onRetry: () => ref.invalidate(

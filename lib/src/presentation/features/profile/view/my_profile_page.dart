@@ -13,6 +13,7 @@ import '../../../../domain/entities/profile_payloads.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/photo_picker_card.dart' show maxPhotoBytes;
@@ -50,7 +51,7 @@ class MyProfilePage extends ConsumerWidget {
         fallbackTitle: context.locale.myProfile,
       ),
       body: profileState.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const DetailPageShimmer(sections: 1, rows: 5),
         error: (err, stack) => AppErrorWidget(
           message: err is Failure
               ? err.localizedMessage(context)

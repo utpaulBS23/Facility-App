@@ -13,7 +13,7 @@ class _RequestDetailsLoading extends StatelessWidget {
         title: context.locale.requestDetailsTitle,
         onBack: onBack,
       ),
-      body: const Center(child: CircularProgressIndicator()),
+      body: const DetailPageShimmer(),
     );
   }
 }

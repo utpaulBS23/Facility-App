@@ -23,6 +23,7 @@ import '../../../core/widgets/filter_icon_button.dart';
 import '../../../core/widgets/filter_sheet.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/month_filter_button.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/picker_sheet_states.dart';
 import '../../../core/widgets/app_time_field.dart';
 import '../../my_attendance/widgets/my_attendance_item.dart';
@@ -349,7 +350,10 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
                 onItemTap: _onSupervisorTap,
                 onRefresh: () async => ref.invalidate(supervisorsProvider),
               ),
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => ListPageShimmer(
+                header: const SummaryCardShimmer(),
+                itemBuilder: (_) => const AttendanceItemShimmer(),
+              ),
               error: (err, _) =>
                   Center(child: Text(err.localizedMessage(context))),
             )
@@ -366,7 +370,10 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
                   scrollController: _scrollController,
                 ),
               ),
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => ListPageShimmer(
+                header: const SummaryCardShimmer(),
+                itemBuilder: (_) => const AttendantItemShimmer(),
+              ),
               error: (err, _) =>
                   Center(child: Text(err.localizedMessage(context))),
             ),

@@ -9,6 +9,7 @@ import '../../../../domain/entities/app_permission.dart';
 import '../../../../domain/entities/task_entity.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/assign_staff_button.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/permission_gate.dart';
@@ -97,8 +98,7 @@ class _TaskDetailPageState extends ConsumerState<TaskDetailPage> {
       backgroundColor: context.color.scaffoldBackground,
       appBar: DetailAppBar(title: context.locale.issueDetails),
       body: detailState.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator.adaptive()),
+        loading: () => const DetailPageShimmer(),
         error: (err, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
