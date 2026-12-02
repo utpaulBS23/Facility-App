@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/app_localization.dart';
-import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_segmented_switch.dart';
 
 enum LeaveApplicationType { own, onBehalf }
 
@@ -17,38 +17,21 @@ class ApplicationTypeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.color;
-    final textStyle = context.textStyle;
-
-    return SegmentedButton<LeaveApplicationType>(
+    return AppSegmentedSwitch<LeaveApplicationType>(
       segments: [
-        ButtonSegment<LeaveApplicationType>(
+        (
           value: LeaveApplicationType.own,
-          label: Text(context.locale.own),
-          icon: const Icon(Icons.person_outline),
+          label: context.locale.own,
+          icon: Icons.person_outline,
         ),
-        ButtonSegment<LeaveApplicationType>(
+        (
           value: LeaveApplicationType.onBehalf,
-          label: Text(context.locale.onBehalf),
-          icon: const Icon(Icons.people_outline),
+          label: context.locale.onBehalf,
+          icon: Icons.people_outline,
         ),
       ],
-      selected: {selectedType},
-      showSelectedIcon: false,
-      onSelectionChanged: (newSelection) {
-        onTypeChanged(newSelection.first);
-      },
-      style: SegmentedButton.styleFrom(
-        backgroundColor: color.onPrimary,
-        selectedBackgroundColor: color.primary.withValues(alpha: 0.15),
-        selectedForegroundColor: color.primary,
-        foregroundColor: color.text.secondary,
-        textStyle: textStyle.labelLarge.copyWith(fontWeight: FontWeight.bold),
-        side: BorderSide(color: color.borderSubtle),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
-        ),
-      ),
+      selected: selectedType,
+      onChanged: onTypeChanged,
     );
   }
 }

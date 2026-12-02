@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
 import '../theme/theme.dart';
+import 'selection_option_tile.dart';
 import 'text/typography.dart';
 
 /// Generic single-select list-tile picker bottom sheet — tap a row to pick
@@ -77,25 +78,11 @@ class SelectionPickerSheet<T> extends StatelessWidget {
                   separatorBuilder: (_, _) => Gap(spacing.s8),
                   itemBuilder: (context, index) {
                     final option = options[index];
-                    final selected = isSelected(option.value);
-                    return ListTile(
+                    return SelectionOptionTile(
+                      label: option.label,
+                      selected: isSelected(option.value),
                       onTap: () =>
                           Navigator.of(context).pop((value: option.value)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(radius.r10),
-                        side: BorderSide(
-                          color: selected
-                              ? context.color.primary
-                              : context.color.borderSubtle,
-                        ),
-                      ),
-                      title: Text(option.label),
-                      trailing: selected
-                          ? Icon(
-                              Icons.check_circle_rounded,
-                              color: context.color.primary,
-                            )
-                          : null,
                     );
                   },
                 ),

@@ -355,6 +355,8 @@
   "all": "সব",
   "filters": "ফিল্টার",
   "applyFilters": "প্রয়োগ করুন",
+  "reset": "রিসেট",
+  "filterType": "ধরন",
   "totalLabel": "মোট",
   "claimExpense": "ভ্রমণ খরচ",
   "claimExpenseSubtitle": "ভ্রমণ খরচের দাবি জমা দিন",

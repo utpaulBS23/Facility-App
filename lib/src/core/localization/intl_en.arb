@@ -621,6 +621,8 @@
   "all": "All",
   "filters": "Filters",
   "applyFilters": "Apply",
+  "reset": "Reset",
+  "filterType": "Type",
   "totalLabel": "Total",
   "claimExpense": "Travel Expense",
   "claimExpenseSubtitle": "Submit travel expense claims",

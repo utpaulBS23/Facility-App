@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/extensions/app_localization.dart';
 import '../theme/theme.dart';
+import 'app_segmented_switch.dart';
 
 /// Opens the month picker dialog; [onSelected] gets the first day of the
 /// chosen month.
@@ -60,61 +61,12 @@ class MonthFilterButton extends StatelessWidget {
 
 enum _PickerMode { month, day }
 
-/// One trigger + dialog that picks either a whole month or a single day —
-/// shared by any list page that can scope its data either way (Attendance).
-class MonthOrDateFilterButton extends StatelessWidget {
-  const MonthOrDateFilterButton({
+/// The month-or-day picker body — a Month/Date switch over a month grid or a
+/// calendar. The host decides what a pick does; the filter sheet records it in
+/// its draft and stays open.
+class MonthOrDatePickerPanel extends StatefulWidget {
+  const MonthOrDatePickerPanel({
     super.key,
-    required this.month,
-    required this.date,
-    required this.lastDate,
-    required this.onMonthSelected,
-    required this.onDateSelected,
-  });
-
-  /// The first day of the currently selected month (used when [date] is
-  /// null).
-  final DateTime month;
-
-  /// The specific day selected, if any — takes precedence over [month] when
-  /// set.
-  final DateTime? date;
-  final DateTime lastDate;
-  final ValueChanged<DateTime> onMonthSelected;
-  final ValueChanged<DateTime> onDateSelected;
-
-  Future<void> _pick(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (_) => _MonthOrDatePickerDialog(
-        initialMonth: month,
-        initialDate: date,
-        lastDate: lastDate,
-        onMonthSelected: onMonthSelected,
-        onDateSelected: onDateSelected,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final label = date != null
-        ? DateFormat('d MMM yyyy').format(date!)
-        : DateFormat('MMM yyyy').format(month);
-
-    return TextButton.icon(
-      onPressed: () => _pick(context),
-      icon: Icon(
-        date != null ? Icons.event_outlined : Icons.calendar_month_outlined,
-        size: 18,
-      ),
-      label: Text(label),
-    );
-  }
-}
-
-class _MonthOrDatePickerDialog extends StatefulWidget {
-  const _MonthOrDatePickerDialog({
     required this.initialMonth,
     required this.initialDate,
     required this.lastDate,
@@ -129,11 +81,10 @@ class _MonthOrDatePickerDialog extends StatefulWidget {
   final ValueChanged<DateTime> onDateSelected;
 
   @override
-  State<_MonthOrDatePickerDialog> createState() =>
-      _MonthOrDatePickerDialogState();
+  State<MonthOrDatePickerPanel> createState() => _MonthOrDatePickerPanelState();
 }
 
-class _MonthOrDatePickerDialogState extends State<_MonthOrDatePickerDialog> {
+class _MonthOrDatePickerPanelState extends State<MonthOrDatePickerPanel> {
   late _PickerMode _mode;
   late DateTime _current;
 
@@ -156,33 +107,28 @@ class _MonthOrDatePickerDialogState extends State<_MonthOrDatePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: SegmentedButton<_PickerMode>(
-        segments: [
-          ButtonSegment(
-            value: _PickerMode.month,
-            label: Text(context.locale.month),
-          ),
-          ButtonSegment(
-            value: _PickerMode.day,
-            label: Text(context.locale.date),
-          ),
-        ],
-        selected: {_mode},
-        style: SegmentedButton.styleFrom(
-          selectedBackgroundColor: context.color.primary,
-          selectedForegroundColor: context.color.onPrimary,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppSegmentedSwitch<_PickerMode>(
+          segments: [
+            (
+              value: _PickerMode.month,
+              label: context.locale.month,
+              icon: Icons.calendar_month_outlined,
+            ),
+            (
+              value: _PickerMode.day,
+              label: context.locale.date,
+              icon: Icons.event_outlined,
+            ),
+          ],
+          selected: _mode,
+          onChanged: (mode) => setState(() => _mode = mode),
         ),
-        showSelectedIcon: false,
-        onSelectionChanged: (selection) =>
-            setState(() => _mode = selection.first),
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: _mode == _PickerMode.month
-            ? _monthGrid(context)
-            : _dayGrid(context),
-      ),
+        SizedBox(height: context.dimensions.spacing.s16),
+        if (_mode == _PickerMode.month) _monthGrid(context) else _dayGrid(context),
+      ],
     );
   }
 
@@ -230,10 +176,8 @@ class _MonthOrDatePickerDialogState extends State<_MonthOrDatePickerDialog> {
             return TextButton(
               onPressed: disabled
                   ? null
-                  : () {
-                      widget.onMonthSelected(DateTime(_current.year, month));
-                      Navigator.of(context).pop();
-                    },
+                  : () =>
+                        widget.onMonthSelected(DateTime(_current.year, month)),
               style: TextButton.styleFrom(
                 backgroundColor: isSelected ? context.color.primary : null,
                 foregroundColor: isSelected ? context.color.onPrimary : null,
@@ -256,14 +200,15 @@ class _MonthOrDatePickerDialogState extends State<_MonthOrDatePickerDialog> {
           onPrimary: context.color.onPrimary,
         ),
       ),
+      // WHY keyed on the picked day: the sheet keeps this panel alive across
+      // a month pick, and the calendar would otherwise keep showing the old
+      // day as selected.
       child: CalendarDatePicker(
+        key: ValueKey(widget.initialDate),
         initialDate: widget.initialDate ?? widget.lastDate,
         firstDate: DateTime(2020),
         lastDate: widget.lastDate,
-        onDateChanged: (picked) {
-          widget.onDateSelected(picked);
-          Navigator.of(context).pop();
-        },
+        onDateChanged: widget.onDateSelected,
       ),
     );
   }

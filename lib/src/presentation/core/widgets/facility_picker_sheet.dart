@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import '../../../core/extensions/app_localization.dart';
 import '../../../domain/entities/accessible_facility_entity.dart';
 import '../theme/theme.dart';
+import 'selection_option_tile.dart';
 import 'text/typography.dart';
 
 /// Facility picker shown as a modal bottom sheet from an AppBar filter
@@ -97,25 +98,11 @@ class FacilityPickerSheet extends StatelessWidget {
                     final label = isAllRow
                         ? context.locale.all
                         : facility!.localizedName(context.languageCode);
-                    final isSelected = facilityId == selectedFacilityId;
-                    return ListTile(
+                    return SelectionOptionTile(
+                      label: label,
+                      selected: facilityId == selectedFacilityId,
                       onTap: () =>
                           Navigator.of(context).pop((facilityId: facilityId)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(radius.r10),
-                        side: BorderSide(
-                          color: isSelected
-                              ? context.color.primary
-                              : context.color.borderSubtle,
-                        ),
-                      ),
-                      title: Text(label),
-                      trailing: isSelected
-                          ? Icon(
-                              Icons.check_circle_rounded,
-                              color: context.color.primary,
-                            )
-                          : null,
                     );
                   },
                 ),
