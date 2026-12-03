@@ -284,7 +284,6 @@ class _EditRow extends StatelessWidget {
           QuantityStepperField(
             value: consumed,
             max: line.opening,
-            highlighted: edited,
             semanticLabel: '${context.locale.stockConsumed}: ${line.name}',
             onChanged: onChanged,
           ),

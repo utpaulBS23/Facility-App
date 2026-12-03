@@ -136,7 +136,6 @@ class StockEntryItemCard extends StatelessWidget {
                 QuantityStepperField(
                   value: consumed,
                   max: line.opening,
-                  highlighted: true,
                   fieldWidth: 64,
                   fontSize: 18,
                   gap: 8,

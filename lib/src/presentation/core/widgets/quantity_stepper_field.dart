@@ -18,7 +18,6 @@ class QuantityStepperField extends StatefulWidget {
     this.max,
     this.enabled = true,
     this.semanticLabel,
-    this.highlighted = false,
     this.fieldWidth = 52,
     this.fontSize = 17,
     this.gap = 6,
@@ -32,10 +31,6 @@ class QuantityStepperField extends StatefulWidget {
 
   /// Names the field for screen readers, e.g. "Consumed for Hand Wash".
   final String? semanticLabel;
-
-  /// Outlines the value in the brand colour (a changed or required value)
-  /// instead of the neutral border.
-  final bool highlighted;
 
   /// Width of the outlined value box; its height is fixed at the button size.
   final double fieldWidth;
@@ -116,8 +111,6 @@ class _QuantityStepperFieldState extends State<QuantityStepperField> {
     final canIncrement =
         widget.enabled && (widget.max == null || widget.value < widget.max!);
 
-    final outline = widget.highlighted ? color.primary : color.border;
-
     OutlineInputBorder border(Color c, double width) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
       borderSide: BorderSide(color: c, width: width),
@@ -163,7 +156,7 @@ class _QuantityStepperFieldState extends State<QuantityStepperField> {
                 filled: true,
                 fillColor: color.onPrimary,
                 contentPadding: EdgeInsets.zero,
-                enabledBorder: border(outline, 1.5),
+                enabledBorder: border(color.border, 1.5),
                 disabledBorder: border(color.border, 1.5),
                 focusedBorder: border(color.borderBrandFocus, 2),
               ),
