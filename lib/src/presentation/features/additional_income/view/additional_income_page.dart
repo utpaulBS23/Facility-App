@@ -17,6 +17,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/filter_icon_button.dart';
+import '../../../core/widgets/load_more.dart';
 import '../../../core/widgets/month_facility_filter.dart';
 import '../../../core/widgets/month_filter_button.dart';
 import '../../../core/widgets/permission_gate.dart';
@@ -171,24 +172,36 @@ class _AdditionalIncomePageState extends ConsumerState<AdditionalIncomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(spacing.s16, spacing.s16, spacing.s16, 0),
+            padding: EdgeInsets.fromLTRB(
+              spacing.s16,
+              spacing.s16,
+              spacing.s16,
+              0,
+            ),
             child: _IncomeListTabSwitch(
               selectedTab: _tab,
               onTabChanged: _onTabChanged,
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(spacing.s16, spacing.s4, spacing.s16, spacing.s4),
+            padding: EdgeInsets.fromLTRB(
+              spacing.s16,
+              spacing.s4,
+              spacing.s16,
+              spacing.s4,
+            ),
             child: isProductTab
                 ? switch (productSaleListAsync) {
-                    AsyncData(:final value) =>
-                      _ProductSaleStatsRow(summary: value.summary),
+                    AsyncData(:final value) => _ProductSaleStatsRow(
+                      summary: value.summary,
+                    ),
                     AsyncError() => const SizedBox.shrink(),
                     _ => const _IncomeStatsRowShimmer(),
                   }
                 : switch (incomeListAsync) {
-                    AsyncData(:final value) =>
-                      _IncomeStatsRow(summary: value.summary),
+                    AsyncData(:final value) => _IncomeStatsRow(
+                      summary: value.summary,
+                    ),
                     AsyncError() => const SizedBox.shrink(),
                     _ => const _IncomeStatsRowShimmer(),
                   },

@@ -1,29 +1,39 @@
 part of '../view/roster_list_page.dart';
 
-class _RosterListBody extends StatelessWidget {
+class _RosterListBody extends ConsumerWidget {
   const _RosterListBody({required this.rosterState, required this.onRosterTap});
 
   final AsyncValue<RosterListEntity?> rosterState;
   final ValueChanged<RosterEntity> onRosterTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return rosterState.when(
-      loading: () => ListPageShimmer(
-        itemBuilder: (_) => const RosterItemShimmer(),
-      ),
+      loading: () =>
+          ListPageShimmer(itemBuilder: (_) => const RosterItemShimmer()),
       error: (err, _) =>
           Center(child: _ErrorText(err.localizedMessage(context))),
-      data: (data) =>
-          _RosterList(rosters: data?.rosters ?? const [], onTap: onRosterTap),
+      data: (data) => LoadMoreListener(
+        onLoadMore: () => ref.read(rosterListProvider.notifier).loadMore(),
+        child: _RosterList(
+          rosters: data?.rosters ?? const [],
+          hasMore: data != null && data.currentPage < data.lastPage,
+          onTap: onRosterTap,
+        ),
+      ),
     );
   }
 }
 
 class _RosterList extends StatelessWidget {
-  const _RosterList({required this.rosters, required this.onTap});
+  const _RosterList({
+    required this.rosters,
+    required this.hasMore,
+    required this.onTap,
+  });
 
   final List<RosterEntity> rosters;
+  final bool hasMore;
   final ValueChanged<RosterEntity> onTap;
 
   @override
@@ -47,12 +57,16 @@ class _RosterList extends StatelessWidget {
         spacing.s16,
         spacing.s96,
       ),
-      itemCount: rosters.length,
+      itemCount: rosters.length + (hasMore ? 1 : 0),
       separatorBuilder: (context, index) => Gap(spacing.s12),
-      itemBuilder: (context, index) => _RosterCard(
-        roster: rosters[index],
-        onTap: () => onTap(rosters[index]),
-      ),
+      itemBuilder: (context, index) {
+        if (index == rosters.length) return const LoadMoreFooter();
+
+        return _RosterCard(
+          roster: rosters[index],
+          onTap: () => onTap(rosters[index]),
+        );
+      },
     );
   }
 }

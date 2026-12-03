@@ -18,6 +18,7 @@ import '../../../core/widgets/status_dot_tag.dart';
 import '../../supply/widgets/shimmer/shimmer_box.dart';
 import '../extensions/training_status_extension.dart';
 import '../riverpod/training_sessions_list_provider.dart';
+import '../../../core/widgets/load_more.dart';
 import '../../../core/widgets/menu_item_app_bar.dart';
 import '../../../../domain/entities/menu_item_key.dart';
 

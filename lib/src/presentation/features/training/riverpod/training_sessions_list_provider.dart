@@ -11,6 +11,7 @@ part 'training_sessions_list_provider.g.dart';
 @riverpod
 class TrainingSessionsList extends _$TrainingSessionsList {
   TrainingFilter _selectedFilter = TrainingFilter.all;
+  bool _loadingMore = false;
 
   @override
   Future<PaginatedListEntity<TrainingSessionEntity>> build() async {
@@ -26,11 +27,7 @@ class TrainingSessionsList extends _$TrainingSessionsList {
 
     final result = await ref
         .read(getTrainingSessionsUseCaseProvider)
-        .call(
-          TrainingSessionQueryFilter(
-            status: filter.toRequestStatus(),
-          ),
-        );
+        .call(TrainingSessionQueryFilter(status: filter.toRequestStatus()));
 
     final paginated = result.when(
       success: (data) => data ?? const PaginatedListEntity.empty(),
@@ -43,5 +40,33 @@ class TrainingSessionsList extends _$TrainingSessionsList {
 
   void filter(TrainingFilter filter) {
     fetch(filter: filter);
+  }
+
+  /// Appends the next page. Does nothing while one is loading or at the end.
+  Future<void> loadMore() async {
+    final current = state.valueOrNull;
+    if (current == null || !current.hasMore || _loadingMore) return;
+
+    _loadingMore = true;
+    try {
+      final result = await ref
+          .read(getTrainingSessionsUseCaseProvider)
+          .call(
+            TrainingSessionQueryFilter(
+              status: _selectedFilter.toRequestStatus(),
+              page: current.currentPage + 1,
+            ),
+          );
+
+      // WHY identical check: a filter change while this page was in flight
+      // must not get the old filter's page appended.
+      if (!identical(state.valueOrNull, current)) return;
+      // WHY quiet on error: the next scroll to the end tries again.
+      if (result case Success(:final data) when data != null) {
+        state = AsyncValue.data(current.appended(data));
+      }
+    } finally {
+      _loadingMore = false;
+    }
   }
 }

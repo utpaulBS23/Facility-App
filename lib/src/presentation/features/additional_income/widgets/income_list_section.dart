@@ -25,13 +25,18 @@ class _IncomeListSection extends StatelessWidget {
           );
         }
 
-        return ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
-          separatorBuilder: (_, _) => Gap(spacing.s12),
-          itemBuilder: (context, index) =>
-              _IncomeListCard(income: items[index]),
+        return Column(
+          children: [
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: items.length,
+              separatorBuilder: (_, _) => Gap(spacing.s12),
+              itemBuilder: (context, index) =>
+                  _IncomeListCard(income: items[index]),
+            ),
+            if (result.list.hasMore) const LoadMoreFooter(),
+          ],
         );
       },
       loading: () => const _IncomeListShimmer(),
