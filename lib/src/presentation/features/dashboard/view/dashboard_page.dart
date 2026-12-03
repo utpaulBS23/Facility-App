@@ -7,6 +7,7 @@ import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
 import '../../../../core/utils/api_date.dart';
 import '../../../../domain/entities/dashboard_entity.dart';
+import '../../../../domain/entities/login_entity.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
@@ -88,7 +89,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final name = user?.localizedName(language) ?? '';
 
     final unreadNotifications = ref.watch(
-      appNotificationsProvider.select((inbox) => inbox.valueOrNull?.unreadCount ?? 0),
+      appNotificationsProvider.select(
+        (inbox) => inbox.valueOrNull?.unreadCount ?? 0,
+      ),
     );
     final header = DashboardHeader(
       greeting: name.isEmpty
@@ -165,12 +168,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
   static String _roleLabel(BuildContext context, UserRole? role) =>
       switch (role) {
-    UserRole.partnerOwner => context.locale.dashRolePartnerOwner,
-    UserRole.opsManager => context.locale.dashRoleOpsManager,
-    UserRole.supervisor => context.locale.dashRoleSupervisor,
-    UserRole.attendant => context.locale.dashRoleAttendant,
-    null => '',
-  };
+        UserRole.partnerOwner => context.locale.dashRolePartnerOwner,
+        UserRole.opsManager => context.locale.dashRoleOpsManager,
+        UserRole.supervisor => context.locale.dashRoleSupervisor,
+        UserRole.attendant => context.locale.dashRoleAttendant,
+        null => '',
+      };
 }
 
 class _Message extends StatelessWidget {
@@ -293,6 +296,25 @@ class _DashboardBody extends StatelessWidget {
 
 // ---------------------------------------------------------------- shared
 
+bool _can(BuildContext context, UserPermission permission) =>
+    ProviderScope.containerOf(
+      context,
+    ).read(userSessionProvider)?.can(permission) ??
+    false;
+
+/// Opens a bottom-bar page; null (no link shown) when the role cannot see it.
+VoidCallback? _openTab(
+  BuildContext context,
+  String route,
+  UserPermission permission,
+) => _can(context, permission) ? () => context.goNamed(route) : null;
+
+/// Opens the profit report; null when the role cannot see it.
+VoidCallback? _openProfitReport(BuildContext context) =>
+    _can(context, UserPermission.reportExecutiveView)
+    ? () => context.pushNamed(Routes.report)
+    : null;
+
 String _money(BuildContext context, num v) => '৳ ${context.numbers.integer(v)}';
 
 String _signedPct(BuildContext context, num v) =>
@@ -333,7 +355,9 @@ class _ShortageAlert extends ConsumerWidget {
           facility: i.localizedFacility(language),
           slot: i.shiftLabel,
           when: startText(i.shiftStartTime),
-          peopleText: context.locale.dashPersonCount(n.integer(i.shortageCount)),
+          peopleText: context.locale.dashPersonCount(
+            n.integer(i.shortageCount),
+          ),
           assignLabel: context.locale.dashAssignStaffFor(
             i.localizedFacility(language),
           ),
@@ -440,6 +464,7 @@ class _IssueSections extends StatelessWidget {
           gap,
           RecentIssuesCard(
             title: context.locale.dashRecentIssues,
+            onSeeAll: _openTab(context, Routes.issue, UserPermission.issueView),
             issues: [
               for (final i in issues.recent)
                 IssueRow(
@@ -462,9 +487,8 @@ class _IssueSections extends StatelessWidget {
 
 // ------------------------------------------------------------ supervisor
 
-/// The supervisor's own attendance today. Display only: the check-in and
-/// check-out buttons are off because the dashboard API describes no action
-/// for them (this attendance comes from visit check-ins).
+/// The supervisor's own attendance today. The check-in and check-out buttons
+/// open the shift tab, where the check-in itself happens.
 class _CheckInOut extends StatelessWidget {
   const _CheckInOut(this.data);
 
@@ -497,6 +521,12 @@ class _CheckInOut extends StatelessWidget {
       ),
     };
 
+    final openShiftTab =
+        _can(context, UserPermission.shiftView) ||
+            _can(context, UserPermission.shiftSlotView)
+        ? () => context.goNamed(Routes.shift)
+        : null;
+
     return CheckInOutCard(
       checkInText: time(data.checkInAt),
       checkOutText: time(data.checkOutAt),
@@ -504,6 +534,9 @@ class _CheckInOut extends StatelessWidget {
       statusTone: tone,
       canCheckIn: data.status == DashboardCheckInStatus.notCheckedIn,
       canCheckOut: data.status == DashboardCheckInStatus.checkedIn,
+      // WHY the shift tab: that is where the check-in and check-out happen.
+      onCheckIn: openShiftTab,
+      onCheckOut: openShiftTab,
     );
   }
 }
@@ -578,6 +611,11 @@ class _SupervisorSectionsState extends State<_SupervisorSections> {
     final gap = SizedBox(height: spacing.s12);
     final language = Localizations.localeOf(context).languageCode;
     final s = d.stats;
+    final openAttendance = _openTab(
+      context,
+      Routes.attendance,
+      UserPermission.attendanceView,
+    );
 
     Widget row(Widget a, Widget b) => IntrinsicHeight(
       child: Row(
@@ -606,12 +644,14 @@ class _SupervisorSectionsState extends State<_SupervisorSections> {
             label: context.locale.dashTodayWorking,
             tone: DashboardTone.green,
             hint: context.locale.dashOfRostered(n.integer(s.todayRostered)),
+            onTap: openAttendance,
           ),
           DashboardStatTile(
             value: n.integer(s.pendingApproval),
             label: context.locale.dashPendingApproval,
             tone: DashboardTone.orange,
             hint: context.locale.dashNeedsYourReview,
+            onTap: openAttendance,
           ),
         ),
         SizedBox(height: spacing.s10),
@@ -621,18 +661,21 @@ class _SupervisorSectionsState extends State<_SupervisorSections> {
             label: context.locale.dashNotCheckedIn,
             tone: DashboardTone.blue,
             hint: context.locale.dashShiftNotStarted,
+            onTap: openAttendance,
           ),
           DashboardStatTile(
             value: n.integer(s.late),
             label: context.locale.dashLate,
             tone: DashboardTone.red,
             hint: context.locale.dashPastStartTime,
+            onTap: openAttendance,
           ),
         ),
         gap,
         if (d.collection.isNotEmpty) ...[
           TrendChart(
             title: context.locale.dashCollectionThisWeek,
+            onSeeAll: _openProfitReport(context),
             subtitle: context.locale.dashAchievedVsDailyTarget,
             labels: [for (final p in d.collection) _weekday(context, p.date)],
             valuePrefix: '৳ ',
@@ -749,6 +792,7 @@ class _OpsManagerSectionsState extends State<_OpsManagerSections> {
           ColumnChart(
             title: context.locale.dashTargetVsAchievement,
             subtitle: context.locale.dashMonthlyByExecutive,
+            onSeeAll: _openProfitReport(context),
             labels: [for (final e in d.executiveTargets) _firstName(e.name)],
             mode: ColumnChartMode.grouped,
             valuePrefix: '৳ ',
@@ -871,11 +915,13 @@ class _OwnerSectionsState extends State<_OwnerSections> {
           footnote: context.locale.dashAcrossFacilities(
             n.integer(t.facilityCount),
           ),
+          onTap: _openProfitReport(context),
         ),
         if (d.revenueTrend.isNotEmpty) ...[
           gap,
           TrendChart(
             title: context.locale.dashRevenueTrend,
+            onSeeAll: _openProfitReport(context),
             subtitle: context.locale.dashLast6MonthsVsTarget,
             labels: [for (final m in d.revenueTrend) m.label],
             valuePrefix: '৳ ',
@@ -924,6 +970,7 @@ class _OwnerSectionsState extends State<_OwnerSections> {
               ),
               deltaPositive: shown[i].changePct >= 0,
               tone: top ? DashboardTone.green : DashboardTone.red,
+              onTap: () => _openFacilityDetails(context, shown[i].facilityId),
             ),
           ],
         ],

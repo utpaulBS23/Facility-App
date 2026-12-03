@@ -18,12 +18,16 @@ class ColumnChart extends StatefulWidget {
     required this.labels,
     required this.series,
     this.subtitle,
+    this.onSeeAll,
     this.mode = ColumnChartMode.stacked,
     this.valuePrefix = '',
   });
 
   final String title;
   final String? subtitle;
+
+  /// Shows a "See all" link in the card header.
+  final VoidCallback? onSeeAll;
   final List<String> labels;
   final List<ChartSeries> series;
   final ColumnChartMode mode;
@@ -46,6 +50,7 @@ class _ColumnChartState extends State<ColumnChart> {
       return ChartCard(
         title: widget.title,
         subtitle: widget.subtitle,
+        onSeeAll: widget.onSeeAll,
         child: const SizedBox.shrink(),
       );
     }
@@ -74,6 +79,7 @@ class _ColumnChartState extends State<ColumnChart> {
     return ChartCard(
       title: widget.title,
       subtitle: widget.subtitle,
+      onSeeAll: widget.onSeeAll,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

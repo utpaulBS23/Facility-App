@@ -11,6 +11,7 @@ class KpiHeroCard extends StatelessWidget {
     required this.deltaText,
     required this.deltaPositive,
     this.footnote,
+    this.onTap,
   });
 
   final String label;
@@ -20,6 +21,9 @@ class KpiHeroCard extends StatelessWidget {
   final String deltaText;
   final bool deltaPositive;
   final String? footnote;
+
+  /// Opens the page behind the figure.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -32,70 +36,80 @@ class KpiHeroCard extends StatelessWidget {
       0.45,
     );
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: spacing.s16,
-        vertical: spacing.s16 + 2,
-      ),
-      decoration: BoxDecoration(
-        color: c.primary,
-        borderRadius: BorderRadius.circular(context.dimensions.radius.r16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: context.textStyle.labelMedium12.copyWith(
-              color: c.onPrimary.withValues(alpha: 0.9),
-              fontWeight: FontWeight.w500,
-            ),
+    final radius = BorderRadius.circular(context.dimensions.radius.r16);
+
+    // WHY Material + InkWell around the padding: the ripple paints on the
+    // Material, so the brand fill must be its colour, not a Container's.
+    return Material(
+      color: c.primary,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: spacing.s16,
+            vertical: spacing.s16 + 2,
           ),
-          SizedBox(height: spacing.s6),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              height: 1.1,
-              color: c.onPrimary,
-            ),
-          ),
-          SizedBox(height: spacing.s8),
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: spacing.s10,
-                  vertical: spacing.s4,
-                ),
-                decoration: BoxDecoration(
-                  color: c.onPrimary,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  deltaText,
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
                   style: context.textStyle.labelMedium12.copyWith(
-                    color: deltaColor,
-                    fontWeight: FontWeight.w700,
+                    color: c.onPrimary.withValues(alpha: 0.9),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ),
-              if (footnote != null) ...[
-                SizedBox(width: spacing.s8),
-                Flexible(
-                  child: Text(
-                    footnote,
-                    style: context.textStyle.bodySmall.copyWith(
-                      color: c.onPrimary.withValues(alpha: 0.9),
-                    ),
+                SizedBox(height: spacing.s6),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                    color: c.onPrimary,
                   ),
+                ),
+                SizedBox(height: spacing.s8),
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: spacing.s10,
+                        vertical: spacing.s4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.onPrimary,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        deltaText,
+                        style: context.textStyle.labelMedium12.copyWith(
+                          color: deltaColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (footnote != null) ...[
+                      SizedBox(width: spacing.s8),
+                      Flexible(
+                        child: Text(
+                          footnote,
+                          style: context.textStyle.bodySmall.copyWith(
+                            color: c.onPrimary.withValues(alpha: 0.9),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
-            ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
