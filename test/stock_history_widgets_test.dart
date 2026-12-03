@@ -4,6 +4,8 @@ import 'package:facility_management_app/src/presentation/core/widgets/app_calend
 import 'package:facility_management_app/src/presentation/core/widgets/category_filter_chips.dart';
 import 'package:facility_management_app/src/presentation/core/widgets/item_stepper_input.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/widgets/stock_action_pill.dart';
+import 'package:facility_management_app/src/domain/entities/stock/facility_stock_balance_entity.dart';
+import 'package:facility_management_app/src/presentation/features/stock/widgets/facility_balance_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -186,5 +188,29 @@ void main() {
           w is ColoredBox && w.color.a > 0 && (w.color.a - 0.12).abs() < 0.01,
     );
     expect(tinted, findsNWidgets(1 + 9 * 2 + 1));
+  });
+
+  testWidgets('a stock balance card opens only when it has a handler', (
+    tester,
+  ) async {
+    const item = FacilityStockBalanceEntity(
+      facilityId: 1,
+      facilityName: 'Main',
+      stockItemId: 8,
+      itemCode: 'ST-008',
+      itemName: 'Detergent',
+      unit: 'piece',
+      currentQty: 5,
+      status: FacilityStockStatus.ok,
+    );
+    var taps = 0;
+
+    await _pump(tester, FacilityBalanceCard(item: item, onTap: () => taps++));
+    await tester.tap(find.text('Detergent'));
+    expect(taps, 1);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+
+    await _pump(tester, const FacilityBalanceCard(item: item));
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 }

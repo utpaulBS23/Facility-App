@@ -8,9 +8,12 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/status_pill.dart';
 
 class FacilityBalanceCard extends StatelessWidget {
-  const FacilityBalanceCard({super.key, required this.item});
+  const FacilityBalanceCard({super.key, required this.item, this.onTap});
 
   final FacilityStockBalanceEntity item;
+
+  /// Opens the item's history. Null = the card is plain (no permission).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -22,83 +25,95 @@ class FacilityBalanceCard extends StatelessWidget {
         ? item.currentQty.toInt().toString()
         : item.currentQty.toString();
 
-    return Container(
-      padding: EdgeInsets.all(spacing.s16),
-      decoration: BoxDecoration(
-        color: color.onPrimary,
-        border: Border.all(color: color.borderSubtle),
+    return Material(
+      color: color.onPrimary,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: color.borderSubtle),
         borderRadius: BorderRadius.circular(radius.r12),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            padding: EdgeInsets.all(spacing.s10),
-            decoration: BoxDecoration(
-              color: color.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(radius.r10),
-            ),
-            child: Icon(
-              Icons.inventory_2_outlined,
-              color: color.primary,
-              size: spacing.s20,
-            ),
-          ),
-          Gap(spacing.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.localizedItemName(context.languageCode),
-                  style: context.textStyle.bodyLarge.copyWith(
-                    color: color.text.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(spacing.s16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                padding: EdgeInsets.all(spacing.s10),
+                decoration: BoxDecoration(
+                  color: color.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(radius.r10),
                 ),
-                Gap(spacing.s4),
-                Row(
+                child: Icon(
+                  Icons.inventory_2_outlined,
+                  color: color.primary,
+                  size: spacing.s20,
+                ),
+              ),
+              Gap(spacing.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$formattedQty ${item.unit}',
-                      style: context.textStyle.bodyMedium.copyWith(
-                        color: color.primary,
+                      item.localizedItemName(context.languageCode),
+                      style: context.textStyle.bodyLarge.copyWith(
+                        color: color.text.primary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    if (item.thresholdQty != null) ...[
-                      Gap(spacing.s8),
-                      Text(
-                        '/ ${context.numbers.number(item.thresholdQty)} ${item.unit}',
-                        style: context.textStyle.bodySmall.copyWith(
-                          color: color.text.secondary,
+                    Gap(spacing.s4),
+                    Row(
+                      children: [
+                        Text(
+                          '$formattedQty ${item.unit}',
+                          style: context.textStyle.bodyMedium.copyWith(
+                            color: color.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                    ],
+                        if (item.thresholdQty != null) ...[
+                          Gap(spacing.s8),
+                          Text(
+                            '/ ${context.numbers.number(item.thresholdQty)} ${item.unit}',
+                            style: context.textStyle.bodySmall.copyWith(
+                              color: color.text.secondary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          Gap(spacing.s12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              _StockStatusPill(status: item.status),
-              if (item.lastCountedAt != null) ...[
+              ),
+              Gap(spacing.s12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _StockStatusPill(status: item.status),
+                  if (item.lastCountedAt != null) ...[
+                    Gap(spacing.s4),
+                    Text(
+                      DateFormatter.shortDate(
+                        DateTime.parse(item.lastCountedAt!).toLocal(),
+                      ),
+                      style: context.textStyle.bodySmall.copyWith(
+                        color: color.text.secondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              // WHY the chevron: it is the only hint that the card opens the
+              // item's history.
+              if (onTap != null) ...[
                 Gap(spacing.s4),
-                Text(
-                  DateFormatter.shortDate(
-                    DateTime.parse(item.lastCountedAt!).toLocal(),
-                  ),
-                  style: context.textStyle.bodySmall.copyWith(
-                    color: color.text.secondary,
-                  ),
-                ),
+                Icon(Icons.chevron_right_rounded, color: color.icon),
               ],
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -115,20 +130,20 @@ class _StockStatusPill extends StatelessWidget {
 
     return switch (status) {
       FacilityStockStatus.ok => StatusPill(
-          label: context.locale.healthy,
-          background: color.successAlt,
-          foreground: color.success,
-        ),
+        label: context.locale.healthy,
+        background: color.successAlt,
+        foreground: color.success,
+      ),
       FacilityStockStatus.low => StatusPill(
-          label: context.locale.lowStock,
-          background: color.warningAlt,
-          foreground: color.warning,
-        ),
+        label: context.locale.lowStock,
+        background: color.warningAlt,
+        foreground: color.warning,
+      ),
       FacilityStockStatus.out => StatusPill(
-          label: context.locale.outOfStock,
-          background: color.errorAlt,
-          foreground: color.error,
-        ),
+        label: context.locale.outOfStock,
+        background: color.errorAlt,
+        foreground: color.error,
+      ),
       _ => const SizedBox.shrink(),
     };
   }

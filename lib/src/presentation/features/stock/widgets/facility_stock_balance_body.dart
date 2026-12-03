@@ -4,7 +4,11 @@ import 'package:gap/gap.dart';
 
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../domain/entities/stock/facility_stock_balance_entity.dart';
+import '../../../../domain/entities/login_entity.dart';
+import '../../../core/router/app_navigation.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../riverpod/facility_stock_balance_provider.dart';
@@ -60,8 +64,10 @@ class FacilityStockBalanceBody extends ConsumerWidget {
         }
 
         final sortedItems = List<FacilityStockBalanceEntity>.from(items)
-          ..sort((a, b) =>
-              statusPriority(a.status).compareTo(statusPriority(b.status)));
+          ..sort(
+            (a, b) =>
+                statusPriority(a.status).compareTo(statusPriority(b.status)),
+          );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,8 +118,22 @@ class FacilityStockBalanceBody extends ConsumerWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: sortedItems.length,
                 separatorBuilder: (context, index) => Gap(spacing.s12),
-                itemBuilder: (context, index) =>
-                    FacilityBalanceCard(item: sortedItems[index]),
+                itemBuilder: (context, index) {
+                  final item = sortedItems[index];
+
+                  return PermissionSetScope(
+                    builder: (context, held) => FacilityBalanceCard(
+                      item: item,
+                      onTap:
+                          held.contains(UserPermission.facilityStockTargetView)
+                          ? () => context.openPage(
+                              Routes.stockHistory,
+                              extra: (item.facilityId, item.stockItemId),
+                            )
+                          : null,
+                    ),
+                  );
+                },
               ),
           ],
         );
