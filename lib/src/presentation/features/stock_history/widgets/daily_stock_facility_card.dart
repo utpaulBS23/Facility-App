@@ -6,6 +6,7 @@ import '../../../../domain/entities/stock_history/daily_stock_facility_entity.da
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../utils/stock_history_format.dart';
+import 'stock_action_pill.dart';
 
 /// A facility with how current its daily stock is; opens its days.
 class DailyStockFacilityCard extends StatelessWidget {
@@ -140,10 +141,8 @@ class DailyStockFacilityCard extends StatelessWidget {
                         ),
                       ),
                       if (facility.needsUpdate)
-                        StatusPill(
+                        StockActionPill.filled(
                           label: context.locale.updateStock,
-                          background: color.primary,
-                          foreground: color.onPrimary,
                         ),
                     ],
                   ),

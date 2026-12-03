@@ -29,98 +29,123 @@ class StockEntryItemCard extends StatelessWidget {
     final textStyle = context.textStyle;
 
     return Container(
-      padding: EdgeInsets.all(spacing.s12),
       decoration: BoxDecoration(
         color: color.onPrimary,
         borderRadius: BorderRadius.circular(radius.r12),
         border: Border.all(color: color.borderSubtle),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          Row(
-            children: [
-              Container(
-                width: spacing.s36,
-                height: spacing.s36,
-                decoration: BoxDecoration(
-                  color: color.brandSubtle,
-                  borderRadius: BorderRadius.circular(radius.r10),
+          Padding(
+            padding: EdgeInsets.all(spacing.s12),
+            child: Row(
+              children: [
+                Container(
+                  width: spacing.s44,
+                  height: spacing.s44,
+                  decoration: BoxDecoration(
+                    color: color.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(radius.r10),
+                  ),
+                  child: Icon(Icons.inventory_2_outlined, color: color.primary),
                 ),
-                child: Icon(
-                  Icons.inventory_2_outlined,
-                  size: spacing.s20,
-                  color: color.primary,
+                Gap(spacing.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        line.name,
+                        style: textStyle.titleSmall.copyWith(
+                          color: color.text.primary,
+                        ),
+                      ),
+                      Text(
+                        line.code,
+                        style: textStyle.bodySmall.copyWith(
+                          color: color.text.secondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Gap(spacing.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      line.name,
-                      style: textStyle.titleSmall.copyWith(
-                        color: color.text.primary,
-                      ),
-                    ),
-                    Text(
-                      line.code,
+                      context.locale.stockCurrentBalance,
                       style: textStyle.bodySmall.copyWith(
                         color: color.text.secondary,
                       ),
                     ),
+                    Text(
+                      context.stockQty(line.opening),
+                      style: textStyle.titleSmall.copyWith(
+                        color: color.text.primary,
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    context.locale.stockCurrentBalance,
-                    style: textStyle.bodySmall.copyWith(
-                      color: color.text.secondary,
-                    ),
-                  ),
-                  Text(
-                    context.stockQty(line.opening),
-                    style: textStyle.titleMedium.copyWith(
-                      color: color.text.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
-          Divider(height: spacing.s24, color: color.borderSubtle),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.locale.stockConsumed,
-                      style: textStyle.titleSmall.copyWith(
-                        color: color.text.primary,
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: spacing.s12,
+              vertical: spacing.s8,
+            ),
+            decoration: BoxDecoration(
+              color: color.scaffoldBackground,
+              border: Border(top: BorderSide(color: color.borderSubtle)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.locale.stockConsumed,
+                        style: textStyle.titleSmall.copyWith(
+                          color: color.text.primary,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${context.locale.stockNewBalance} '
-                      '${context.locale.stockQtyWithUnit(context.stockQty(line.opening - consumed), line.unit)}',
-                      style: textStyle.bodySmall.copyWith(
-                        color: color.text.secondary,
+                      Text.rich(
+                        TextSpan(
+                          text: '${context.locale.stockNewBalance} ',
+                          children: [
+                            TextSpan(
+                              text: context.stockQty(line.opening - consumed),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: color.text.primary,
+                              ),
+                            ),
+                            TextSpan(text: ' ${line.unit}'),
+                          ],
+                        ),
+                        style: textStyle.bodySmall.copyWith(
+                          color: color.text.secondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              QuantityStepperField(
-                value: consumed,
-                max: line.opening,
-                semanticLabel: '${context.locale.stockConsumed}: ${line.name}',
-                onChanged: onChanged,
-              ),
-            ],
+                Gap(spacing.s12),
+                QuantityStepperField(
+                  value: consumed,
+                  max: line.opening,
+                  highlighted: true,
+                  fieldWidth: 64,
+                  fontSize: 18,
+                  gap: 8,
+                  semanticLabel:
+                      '${context.locale.stockConsumed}: ${line.name}',
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -1624,5 +1624,9 @@
   "stockSelectEntryDate": "এন্ট্রির তারিখ বাছুন",
   "stockDayHasEntry": "এই দিনে এন্ট্রি আছে",
   "stockFutureNote": "ভবিষ্যতের দিনের এন্ট্রি দেওয়া যায় না।",
-  "stockSelectDate": "তারিখ বাছুন"
+  "stockSelectDate": "তারিখ বাছুন",
+  "stockNoteNewBalance": "নতুন ব্যালেন্স {qty}",
+  "@stockNoteNewBalance": {"placeholders": {"qty": {"type": "String"}}},
+  "stockNoteWasNewBalance": "ছিল {was} · নতুন ব্যালেন্স {qty}",
+  "@stockNoteWasNewBalance": {"placeholders": {"was": {"type": "String"}, "qty": {"type": "String"}}}
 }

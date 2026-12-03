@@ -6,8 +6,8 @@ import '../../../../core/extensions/app_localization.dart';
 import '../../../../domain/entities/stock_history/daily_stock_day_entity.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/status_dot_tag.dart';
-import '../../../core/widgets/status_pill.dart';
 import '../utils/stock_history_format.dart';
+import 'stock_action_pill.dart';
 
 /// One day of a facility: its status, who updated it and how much was used,
 /// or an "Add entry" prompt when it is missing.
@@ -111,11 +111,7 @@ class DailyStockDayTile extends StatelessWidget {
                 ),
                 Gap(spacing.s8),
                 if (missing)
-                  StatusPill(
-                    label: context.locale.stockAddEntry,
-                    background: color.primary,
-                    foreground: color.onPrimary,
-                  )
+                  StockActionPill.tinted(label: context.locale.stockAddEntry)
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,

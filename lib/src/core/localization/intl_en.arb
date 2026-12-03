@@ -1820,5 +1820,9 @@
   "stockSelectEntryDate": "Select entry date",
   "stockDayHasEntry": "Day already has an entry",
   "stockFutureNote": "Future days can't be entered.",
-  "stockSelectDate": "Select date"
+  "stockSelectDate": "Select date",
+  "stockNoteNewBalance": "New balance {qty}",
+  "@stockNoteNewBalance": {"placeholders": {"qty": {"type": "String"}}},
+  "stockNoteWasNewBalance": "Was {was} · New balance {qty}",
+  "@stockNoteWasNewBalance": {"placeholders": {"was": {"type": "String"}, "qty": {"type": "String"}}}
 }

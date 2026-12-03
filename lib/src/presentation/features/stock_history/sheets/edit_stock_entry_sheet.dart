@@ -143,39 +143,26 @@ class _EditStockEntrySheetState extends ConsumerState<EditStockEntrySheet> {
             ],
           ),
           Gap(spacing.s12),
-          for (final line in detail.lines) ...[
-            Row(
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: color.borderSubtle),
+              borderRadius: BorderRadius.circular(radius.r12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        line.name,
-                        style: textStyle.titleSmall.copyWith(
-                          color: color.text.primary,
-                        ),
-                      ),
-                      Text(
-                        '${context.locale.stockCurrentBalance}: ${context.stockQty(line.opening)}',
-                        style: textStyle.bodySmall.copyWith(
-                          color: color.text.secondary,
-                        ),
-                      ),
-                    ],
+                for (final (i, line) in detail.lines.indexed)
+                  _EditRow(
+                    line: line,
+                    consumed: _consumed[line.itemId]!,
+                    showDivider: i > 0,
+                    onChanged: (v) =>
+                        setState(() => _consumed[line.itemId] = v),
                   ),
-                ),
-                QuantityStepperField(
-                  value: _consumed[line.itemId]!,
-                  max: line.opening,
-                  semanticLabel:
-                      '${context.locale.stockConsumed}: ${line.name}',
-                  onChanged: (v) => setState(() => _consumed[line.itemId] = v),
-                ),
               ],
             ),
-            Divider(height: spacing.s24, color: color.borderSubtle),
-          ],
+          ),
+          Gap(spacing.s12),
           Container(
             padding: EdgeInsets.all(spacing.s12),
             decoration: BoxDecoration(
@@ -226,6 +213,81 @@ class _EditStockEntrySheetState extends ConsumerState<EditStockEntrySheet> {
             onChanged: (_) => setState(() {}),
           ),
           Gap(spacing.s8),
+        ],
+      ),
+    );
+  }
+}
+
+/// One item of the edit sheet: its note ("Was 2 · New balance 10") and the
+/// stepper. A row that differs from the saved entry is tinted and outlined.
+class _EditRow extends StatelessWidget {
+  const _EditRow({
+    required this.line,
+    required this.consumed,
+    required this.showDivider,
+    required this.onChanged,
+  });
+
+  final StockEntryLineEntity line;
+  final int consumed;
+  final bool showDivider;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.dimensions.spacing;
+    final color = context.color;
+    final textStyle = context.textStyle;
+    final edited = consumed != line.consumed;
+    final balance = context.stockQty(line.opening - consumed);
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.s12,
+        vertical: spacing.s6,
+      ),
+      decoration: BoxDecoration(
+        color: edited ? color.primary.withValues(alpha: 0.08) : color.onPrimary,
+        border: showDivider
+            ? Border(top: BorderSide(color: color.borderSubtle))
+            : null,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  line.name,
+                  style: textStyle.titleSmall.copyWith(
+                    color: color.text.primary,
+                  ),
+                ),
+                Text(
+                  edited
+                      ? context.locale.stockNoteWasNewBalance(
+                          context.stockQty(line.consumed),
+                          balance,
+                        )
+                      : context.locale.stockNoteNewBalance(balance),
+                  style: textStyle.bodySmall.copyWith(
+                    color: edited ? color.primary : color.text.secondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Gap(spacing.s8),
+          QuantityStepperField(
+            value: consumed,
+            max: line.opening,
+            highlighted: edited,
+            semanticLabel: '${context.locale.stockConsumed}: ${line.name}',
+            onChanged: onChanged,
+          ),
         ],
       ),
     );

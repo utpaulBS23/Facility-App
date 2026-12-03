@@ -117,16 +117,17 @@ class _AppCalendarGridState extends State<AppCalendarGrid> {
       }
       final day = DateTime(_month.year, _month.month, dayNumber);
 
+      final isRange = start != null && end != null && start != end;
+
       return _CalendarDay(
         day: day,
         enabled: _isEnabled(day),
         marked: marked.contains(day),
         isEdge: day == start || day == end,
-        isInRange:
-            start != null &&
-            end != null &&
-            day.isAfter(start) &&
-            day.isBefore(end),
+        // WHY halves: the band must run edge to edge between the two ends, and
+        // start only on the inner side of each end's circle.
+        bandLeft: isRange && day.isAfter(start) && !day.isAfter(end),
+        bandRight: isRange && !day.isBefore(start) && day.isBefore(end),
         isToday: day == _dayOf(DateTime.now()),
         onTap: () => widget.onDayTap(day),
       );
@@ -194,10 +195,15 @@ class _CalendarDay extends StatelessWidget {
     required this.enabled,
     required this.marked,
     required this.isEdge,
-    required this.isInRange,
+    required this.bandLeft,
+    required this.bandRight,
     required this.isToday,
     required this.onTap,
   });
+
+  /// Height of a calendar row; the circle inside is a little smaller.
+  static const _cellHeight = 44.0;
+  static const _circleSize = 40.0;
 
   final DateTime day;
   final bool enabled;
@@ -205,7 +211,10 @@ class _CalendarDay extends StatelessWidget {
 
   /// The selected day, or either end of the selected range.
   final bool isEdge;
-  final bool isInRange;
+
+  /// Which halves of the cell carry the range band.
+  final bool bandLeft;
+  final bool bandRight;
   final bool isToday;
   final VoidCallback onTap;
 
@@ -213,6 +222,7 @@ class _CalendarDay extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.color;
     final label = DateFormat('d', context.languageCode).format(day);
+    final band = color.primary.withValues(alpha: 0.12);
     final textColor = !enabled
         ? color.text.disabled
         : isEdge
@@ -228,45 +238,65 @@ class _CalendarDay extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? onTap : null,
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: Container(
-            margin: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: isEdge
-                  ? color.primary
-                  : isInRange
-                  ? color.brandSubtle
-                  : null,
-              shape: BoxShape.circle,
-              border: isToday && !isEdge
-                  ? Border.all(color: color.borderBrand)
-                  : null,
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  label,
-                  style: context.textStyle.bodyMedium.copyWith(
-                    color: textColor,
-                    fontWeight: isEdge ? FontWeight.w600 : FontWeight.w400,
+        child: SizedBox(
+          height: _cellHeight,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: ColoredBox(
+                      color: bandLeft ? band : Colors.transparent,
+                      child: const SizedBox.expand(),
+                    ),
                   ),
+                  Expanded(
+                    child: ColoredBox(
+                      color: bandRight ? band : Colors.transparent,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                width: _circleSize,
+                height: _circleSize,
+                decoration: BoxDecoration(
+                  color: isEdge ? color.primary : null,
+                  shape: BoxShape.circle,
+                  border: isToday && !isEdge
+                      ? Border.all(color: color.borderBrand)
+                      : null,
                 ),
-                if (marked)
-                  Positioned(
-                    bottom: 5,
-                    child: Container(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      style: context.textStyle.bodyMedium.copyWith(
+                        color: textColor,
+                        fontWeight: isEdge ? FontWeight.w600 : FontWeight.w500,
+                        height: 16 / 14,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Container(
                       width: 4,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: isEdge ? color.onPrimary : color.primary,
+                        color: !marked
+                            ? Colors.transparent
+                            : isEdge
+                            ? color.onPrimary
+                            : color.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
-                  ),
-              ],
-            ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

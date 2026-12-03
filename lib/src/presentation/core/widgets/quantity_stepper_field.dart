@@ -18,6 +18,10 @@ class QuantityStepperField extends StatefulWidget {
     this.max,
     this.enabled = true,
     this.semanticLabel,
+    this.highlighted = false,
+    this.fieldWidth = 52,
+    this.fontSize = 17,
+    this.gap = 6,
   });
 
   final int value;
@@ -28,6 +32,17 @@ class QuantityStepperField extends StatefulWidget {
 
   /// Names the field for screen readers, e.g. "Consumed for Hand Wash".
   final String? semanticLabel;
+
+  /// Outlines the value in the brand colour (a changed or required value)
+  /// instead of the neutral border.
+  final bool highlighted;
+
+  /// Width of the outlined value box; its height is fixed at the button size.
+  final double fieldWidth;
+  final double fontSize;
+
+  /// Space between the buttons and the value box.
+  final double gap;
 
   @override
   State<QuantityStepperField> createState() => _QuantityStepperFieldState();
@@ -96,11 +111,17 @@ class _QuantityStepperFieldState extends State<QuantityStepperField> {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.dimensions.spacing;
     final color = context.color;
     final canDecrement = widget.enabled && widget.value > widget.min;
     final canIncrement =
         widget.enabled && (widget.max == null || widget.value < widget.max!);
+
+    final outline = widget.highlighted ? color.primary : color.border;
+
+    OutlineInputBorder border(Color c, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
+      borderSide: BorderSide(color: c, width: width),
+    );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -110,8 +131,10 @@ class _QuantityStepperFieldState extends State<QuantityStepperField> {
           tooltip: context.locale.decrease,
           onTap: canDecrement ? () => _step(-1) : null,
         ),
+        SizedBox(width: widget.gap),
         SizedBox(
-          width: spacing.s56,
+          width: widget.fieldWidth,
+          height: _StepButton.size,
           child: Semantics(
             label: widget.semanticLabel,
             child: TextField(
@@ -119,6 +142,7 @@ class _QuantityStepperFieldState extends State<QuantityStepperField> {
               focusNode: _focus,
               enabled: widget.enabled,
               textAlign: TextAlign.center,
+              textAlignVertical: TextAlignVertical.center,
               keyboardType: TextInputType.number,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp('[0-9০-৯]')),
@@ -126,19 +150,22 @@ class _QuantityStepperFieldState extends State<QuantityStepperField> {
               onChanged: _onTyped,
               style: context.textStyle.titleMedium.copyWith(
                 color: color.text.primary,
+                fontSize: widget.fontSize,
+                fontWeight: FontWeight.w700,
               ),
               decoration: InputDecoration(
                 isDense: true,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: color.borderBrand),
-                ),
-                contentPadding: EdgeInsets.symmetric(vertical: spacing.s8),
+                filled: true,
+                fillColor: color.onPrimary,
+                contentPadding: EdgeInsets.zero,
+                enabledBorder: border(outline, 1.5),
+                disabledBorder: border(color.border, 1.5),
+                focusedBorder: border(color.borderBrandFocus, 2),
               ),
             ),
           ),
         ),
+        SizedBox(width: widget.gap),
         _StepButton(
           icon: Icons.add_rounded,
           tooltip: context.locale.increase,
@@ -156,6 +183,9 @@ class _StepButton extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Tap target of the round buttons, and the height of the value box.
+  static const double size = 44;
+
   final IconData icon;
   final String tooltip;
   final VoidCallback? onTap;
@@ -172,18 +202,17 @@ class _StepButton extends StatelessWidget {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Container(
-          width: spacing.s36,
-          height: spacing.s36,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(
-              color: enabled ? color.borderBrand : color.border,
-            ),
+            color: color.onPrimary,
+            border: Border.all(color: color.border),
           ),
           child: Icon(
             icon,
             size: spacing.s20,
-            color: enabled ? color.primary : color.text.disabled,
+            color: enabled ? color.text.primary : color.text.disabled,
           ),
         ),
       ),
