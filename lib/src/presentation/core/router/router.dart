@@ -74,6 +74,7 @@ import '../../features/stock_history/view/daily_stock_days_page.dart';
 import '../../features/stock_history/view/daily_stock_facilities_page.dart';
 import '../../features/stock_history/view/stock_entry_page.dart';
 import '../../features/stock_history/view/stock_history_page.dart';
+import '../../features/stock_history/widgets/stock_history_access_gate.dart';
 import '../../features/supply_request/view/supply_request_page.dart';
 import '../../features/tasks/view/assign_task_staff_page.dart';
 import '../../features/tasks/view/task_detail_page.dart';

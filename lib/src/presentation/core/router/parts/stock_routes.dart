@@ -45,20 +45,26 @@ List<RouteBase> _stockRoutes(Ref ref) => [
         path: Routes.stockHistory,
         name: Routes.stockHistory,
         pageBuilder: (context, state) => MaterialPage(
-          child: StockHistoryPage(itemId: state.extra! as int),
+          child: StockHistoryAccessGate(
+            child: StockHistoryPage(itemId: state.extra! as int),
+          ),
         ),
       ),
       GoRoute(
         path: Routes.dailyStock,
         name: Routes.dailyStock,
         pageBuilder: (context, state) =>
-            const MaterialPage(child: DailyStockFacilitiesPage()),
+            const MaterialPage(
+          child: StockHistoryAccessGate(child: DailyStockFacilitiesPage()),
+        ),
       ),
       GoRoute(
         path: Routes.dailyStockDays,
         name: Routes.dailyStockDays,
         pageBuilder: (context, state) => MaterialPage(
-          child: DailyStockDaysPage(facilityId: state.extra! as int),
+          child: StockHistoryAccessGate(
+            child: DailyStockDaysPage(facilityId: state.extra! as int),
+          ),
         ),
       ),
       GoRoute(
@@ -67,9 +73,11 @@ List<RouteBase> _stockRoutes(Ref ref) => [
         pageBuilder: (context, state) {
           final args = state.extra! as ({int facilityId, DateTime date});
           return MaterialPage(
-            child: DailyStockDayDetailPage(
-              facilityId: args.facilityId,
-              date: args.date,
+            child: StockHistoryAccessGate(
+              child: DailyStockDayDetailPage(
+                facilityId: args.facilityId,
+                date: args.date,
+              ),
             ),
           );
         },
@@ -80,9 +88,11 @@ List<RouteBase> _stockRoutes(Ref ref) => [
         pageBuilder: (context, state) {
           final args = state.extra! as ({int facilityId, DateTime? date});
           return MaterialPage(
-            child: StockEntryPage(
-              facilityId: args.facilityId,
-              date: args.date,
+            child: StockHistoryAccessGate(
+              child: StockEntryPage(
+                facilityId: args.facilityId,
+                date: args.date,
+              ),
             ),
           );
         },
