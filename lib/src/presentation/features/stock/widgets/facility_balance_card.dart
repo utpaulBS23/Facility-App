@@ -129,20 +129,17 @@ class _StockStatusPill extends StatelessWidget {
     final color = context.color;
 
     return switch (status) {
-      FacilityStockStatus.ok => StatusPill(
+      FacilityStockStatus.ok => StatusPill.tone(
         label: context.locale.healthy,
-        background: color.successAlt,
-        foreground: color.success,
+        color: color.success,
       ),
-      FacilityStockStatus.low => StatusPill(
+      FacilityStockStatus.low => StatusPill.tone(
         label: context.locale.lowStock,
-        background: color.warningAlt,
-        foreground: color.warning,
+        color: color.warning,
       ),
-      FacilityStockStatus.out => StatusPill(
+      FacilityStockStatus.out => StatusPill.tone(
         label: context.locale.outOfStock,
-        background: color.errorAlt,
-        foreground: color.error,
+        color: color.error,
       ),
       _ => const SizedBox.shrink(),
     };

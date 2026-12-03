@@ -32,7 +32,7 @@ class FacilityStockBalanceBody extends ConsumerWidget {
     final shimmer = ListPageShimmer(
       shrinkWrap: true,
       padding: EdgeInsets.zero,
-      header: const StatTilesShimmer(),
+      header: const SummaryCardShimmer(count: 3),
       itemBuilder: (_) => const TwoLineItemShimmer(),
     );
 
@@ -72,35 +72,50 @@ class FacilityStockBalanceBody extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: StockStatTile(
-                    value: context.numbers.integer(summary.outCount),
-                    label: context.locale.outOfStock,
-                    backgroundColor: color.errorAlt,
-                    textColor: color.error,
-                  ),
+            // WHY one bordered card: the leave and supply summaries are drawn
+            // this way (outer card, tinted tiles inside).
+            Container(
+              padding: EdgeInsets.all(spacing.s8),
+              decoration: BoxDecoration(
+                color: color.onPrimary,
+                border: Border.all(color: color.borderSubtle),
+                borderRadius: BorderRadius.circular(
+                  context.dimensions.radius.r12,
                 ),
-                Gap(spacing.s12),
-                Expanded(
-                  child: StockStatTile(
-                    value: context.numbers.integer(summary.lowCount),
-                    label: context.locale.lowStock,
-                    backgroundColor: color.warningAlt,
-                    textColor: color.warning,
-                  ),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: StockStatTile(
+                        value: context.numbers.integer(summary.outCount),
+                        label: context.locale.outOfStock,
+                        backgroundColor: color.errorAlt,
+                        textColor: color.error,
+                      ),
+                    ),
+                    Gap(spacing.s6),
+                    Expanded(
+                      child: StockStatTile(
+                        value: context.numbers.integer(summary.lowCount),
+                        label: context.locale.lowStock,
+                        backgroundColor: color.warningAlt,
+                        textColor: color.warning,
+                      ),
+                    ),
+                    Gap(spacing.s6),
+                    Expanded(
+                      child: StockStatTile(
+                        value: context.numbers.integer(summary.okCount),
+                        label: context.locale.healthy,
+                        backgroundColor: color.successAlt,
+                        textColor: color.success,
+                      ),
+                    ),
+                  ],
                 ),
-                Gap(spacing.s12),
-                Expanded(
-                  child: StockStatTile(
-                    value: context.numbers.integer(summary.okCount),
-                    label: context.locale.healthy,
-                    backgroundColor: color.successAlt,
-                    textColor: color.success,
-                  ),
-                ),
-              ],
+              ),
             ),
             Gap(spacing.s16),
             if (sortedItems.isEmpty)
