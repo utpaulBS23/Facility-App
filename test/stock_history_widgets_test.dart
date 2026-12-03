@@ -97,6 +97,46 @@ void main() {
     },
   );
 
+  testWidgets('a stepper tap works while the field is being typed in', (
+    tester,
+  ) async {
+    var value = 3;
+    await _pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => ItemStepperInput(
+          quantity: value,
+          editable: true,
+          min: 0,
+          max: 10,
+          onChanged: (v) => setState(() => value = v),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '6');
+    await tester.pump();
+    expect(value, 6);
+
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pump();
+    expect(value, 7);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '7',
+    );
+
+    await tester.tap(find.byIcon(Icons.remove_rounded));
+    await tester.pump();
+    expect(value, 6);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '6',
+    );
+  });
+
   testWidgets('action pills have an even height with the label centred', (
     tester,
   ) async {

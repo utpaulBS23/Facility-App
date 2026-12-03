@@ -177,9 +177,14 @@ class _EditableValueState extends State<_EditableValue> {
   @override
   void didUpdateWidget(_EditableValue old) {
     super.didUpdateWidget(old);
-    // WHY not while focused: rewriting the text under the caret would fight
-    // the user's typing.
-    if (old.value != widget.value && !_focus.hasFocus) _syncText();
+    // WHY compare with the text: typing already updates the value, so the
+    // text matches and is left alone (rewriting it would fight the caret). A
+    // stepper tap while the field is focused changes the value but not the
+    // text, so it must be written through.
+    if (old.value != widget.value &&
+        Digits.parseInt(_controller.text) != widget.value) {
+      _syncText();
+    }
   }
 
   @override
@@ -190,7 +195,11 @@ class _EditableValueState extends State<_EditableValue> {
   }
 
   void _syncText() {
-    _controller.text = Digits.localize('${widget.value}', context.languageCode);
+    final text = Digits.localize('${widget.value}', context.languageCode);
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 
   void _onTyped(String text) {
@@ -241,9 +250,9 @@ class _EditableValueState extends State<_EditableValue> {
           decoration: InputDecoration(
             isDense: true,
             contentPadding: EdgeInsets.zero,
-            enabledBorder: border(color.borderSubtle, 1),
-            disabledBorder: border(color.borderSubtle, 1),
-            focusedBorder: border(color.borderBrandFocus, 1.5),
+            enabledBorder: border(color.borderSubtle, 0.5),
+            disabledBorder: border(color.borderSubtle, 0.5),
+            focusedBorder: border(color.borderBrandFocus, 1),
           ),
         ),
       ),
