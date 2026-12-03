@@ -213,4 +213,33 @@ void main() {
     await _pump(tester, const FacilityBalanceCard(item: item));
     expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
+
+  testWidgets('more than four short chips are centred; long ones scroll', (
+    tester,
+  ) async {
+    Future<void> pumpChips(List<String> labels) => _pump(
+      tester,
+      CategoryFilterChips<String>(
+        categories: labels,
+        selectedCategory: labels.first,
+        onSelected: (_) {},
+      ),
+    );
+
+    await pumpChips(['A', 'B', 'C', 'D', 'E']);
+    final bar = tester.getRect(find.byType(CategoryFilterChips<String>));
+    final first = tester.getRect(find.text('A'));
+    final last = tester.getRect(find.text('E'));
+    final gapLeft = first.left - bar.left;
+    final gapRight = bar.right - last.right;
+    expect((gapLeft - gapRight).abs(), lessThan(2));
+    expect(gapLeft, greaterThan(20));
+
+    await pumpChips([for (var i = 0; i < 8; i++) 'Long label $i']);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.text('Long label 0')).left,
+      lessThan(bar.left + 24),
+    );
+  });
 }

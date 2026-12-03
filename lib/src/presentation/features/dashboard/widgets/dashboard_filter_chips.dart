@@ -50,20 +50,29 @@ class DashboardFilterChips extends StatelessWidget {
       );
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(vertical: spacing.s2),
-      child: Row(
-        children: [
-          for (var i = 0; i < options.length; i++) ...[
-            if (i > 0) SizedBox(width: spacing.s8),
-            _Chip(
-              label: labelBuilder?.call(context, options[i]) ?? options[i],
-              selected: options[i] == selected,
-              onTap: () => onSelected(options[i]),
-            ),
-          ],
-        ],
+    // WHY the min width: a short row stays centred, a long one scrolls.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(vertical: spacing.s2),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: constraints.hasBoundedWidth ? constraints.maxWidth : 0,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < options.length; i++) ...[
+                if (i > 0) SizedBox(width: spacing.s8),
+                _Chip(
+                  label: labelBuilder?.call(context, options[i]) ?? options[i],
+                  selected: options[i] == selected,
+                  onTap: () => onSelected(options[i]),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -24,7 +24,8 @@ class CategoryFilterChips<T> extends StatelessWidget {
   final bool fitContent;
 
   /// Up to this many chips share the width equally, each centred. More than
-  /// this scroll instead, so long labels are never squeezed.
+  /// this keep their own width and scroll when they overflow, centred when
+  /// they fit, so long labels are never squeezed.
   static const _maxEqualChips = 4;
 
   String _getLabel(BuildContext context, T category) {
@@ -95,6 +96,7 @@ class CategoryFilterChips<T> extends StatelessWidget {
         builder: (context, constraints) {
           Widget row({required bool expand}) => Row(
             mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [for (final c in categories) chip(c, expand: expand)],
           );
@@ -105,9 +107,18 @@ class CategoryFilterChips<T> extends StatelessWidget {
             return row(expand: true);
           }
 
+          // WHY the min width: a short row stays centred, and a long one
+          // simply scrolls from its start.
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: row(expand: false),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.hasBoundedWidth
+                    ? constraints.maxWidth
+                    : 0,
+              ),
+              child: row(expand: false),
+            ),
           );
         },
       ),
