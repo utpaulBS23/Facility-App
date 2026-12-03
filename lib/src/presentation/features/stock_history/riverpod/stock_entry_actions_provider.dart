@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/base/base.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../domain/entities/stock_history/stock_history_payloads.dart';
 import 'daily_stock_day_detail_provider.dart';
 import 'daily_stock_days_provider.dart';
 import 'daily_stock_overview_provider.dart';
@@ -29,11 +30,13 @@ class StockEntryActions extends _$StockEntryActions {
     facilityId,
     date,
     () => ref
-        .read(saveStockEntryUseCaseProvider)
+        .read(saveStockDayUseCaseProvider)
         .call(
-          facilityId: facilityId,
-          date: date,
-          consumedByItem: consumedByItem,
+          SaveStockDayRequestEntity(
+            facilityId: facilityId,
+            date: date,
+            consumedByItem: consumedByItem,
+          ),
         ),
   );
 
@@ -46,12 +49,14 @@ class StockEntryActions extends _$StockEntryActions {
     facilityId,
     date,
     () => ref
-        .read(editStockEntryUseCaseProvider)
+        .read(saveStockDayUseCaseProvider)
         .call(
-          facilityId: facilityId,
-          date: date,
-          consumedByItem: consumedByItem,
-          reason: reason,
+          SaveStockDayRequestEntity(
+            facilityId: facilityId,
+            date: date,
+            consumedByItem: consumedByItem,
+            reason: reason,
+          ),
         ),
   );
 
@@ -61,7 +66,7 @@ class StockEntryActions extends _$StockEntryActions {
         date,
         () => ref
             .read(lockStockDayUseCaseProvider)
-            .call(facilityId: facilityId, date: date),
+            .call(StockDayRequestEntity(facilityId: facilityId, date: date)),
       );
 
   Future<Failure?> _run(

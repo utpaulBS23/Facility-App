@@ -4,7 +4,7 @@ import '../../domain/entities/stock_history/daily_stock_day_entity.dart';
 import '../../domain/entities/stock_history/daily_stock_facility_entity.dart';
 import '../../domain/entities/stock_history/stock_entry_form_entity.dart';
 import '../../domain/entities/stock_history/stock_history_entry_entity.dart';
-import '../../domain/entities/stock_history/stock_history_filter.dart';
+import '../../domain/entities/stock_history/stock_history_filters.dart';
 import '../../domain/entities/stock_history/stock_history_item_entity.dart';
 import '../../domain/entities/stock_history/stock_history_result_entity.dart';
 

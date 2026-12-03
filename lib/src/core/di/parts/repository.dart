@@ -262,9 +262,12 @@ StockHistoryMockDataSource stockHistoryMockDataSource(Ref ref) {
   );
 }
 
+// WHY the mock: the screens run on mock data until they move to the API.
+// Switching is this one provider: return
+// `StockHistoryRepositoryImpl(remote: ref.read(restClientServiceProvider))`.
 @Riverpod(keepAlive: true)
 StockHistoryRepository stockHistoryRepository(Ref ref) {
-  return StockHistoryRepositoryImpl(
+  return StockHistoryMockRepositoryImpl(
     source: ref.read(stockHistoryMockDataSourceProvider),
   );
 }

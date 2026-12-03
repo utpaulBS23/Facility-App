@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
 import '../../../../core/extensions/app_localization.dart';
-import '../../../../domain/entities/stock_history/stock_history_filter.dart';
+import '../../../../domain/entities/stock_history/stock_history_filters.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_calendar_grid.dart';
 import '../../../core/widgets/app_sheet_frame.dart';

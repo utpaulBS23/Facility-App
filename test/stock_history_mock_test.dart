@@ -1,6 +1,6 @@
 import 'package:facility_management_app/src/data/datasources/stock_history_mock_datasource.dart';
 import 'package:facility_management_app/src/domain/entities/stock_history/daily_stock_day_entity.dart';
-import 'package:facility_management_app/src/domain/entities/stock_history/stock_history_filter.dart';
+import 'package:facility_management_app/src/domain/entities/stock_history/stock_history_filters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -73,14 +73,14 @@ void main() {
   test('the ledger pages and keeps counts for the whole item', () async {
     final first = await source.getItemHistory(
       itemId: 8,
-      filter: const StockHistoryFilter(perPage: 10),
+      filter: const StockHistoryFilter(itemId: 8, perPage: 10),
     );
     expect(first.entries.items, hasLength(10));
     expect(first.entries.hasMore, isTrue);
 
     final second = await source.getItemHistory(
       itemId: 8,
-      filter: const StockHistoryFilter(perPage: 10, page: 2),
+      filter: const StockHistoryFilter(itemId: 8, perPage: 10, page: 2),
     );
     expect(second.entries.items.first.id, isNot(first.entries.items.first.id));
     // The calendar dots do not depend on the scope.
@@ -88,7 +88,10 @@ void main() {
 
     final week = await source.getItemHistory(
       itemId: 8,
-      filter: const StockHistoryFilter(range: StockHistoryRange.last7Days),
+      filter: const StockHistoryFilter(
+        itemId: 8,
+        range: StockHistoryRange.last7Days,
+      ),
     );
     expect(week.entries.items.length, lessThanOrEqualTo(7));
     expect(week.entries.hasMore, isFalse);

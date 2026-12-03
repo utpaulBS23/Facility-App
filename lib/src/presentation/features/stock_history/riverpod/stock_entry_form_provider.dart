@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/base/base.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../domain/entities/stock_history/stock_entry_form_entity.dart';
+import '../../../../domain/entities/stock_history/stock_history_payloads.dart';
 
 part 'stock_entry_form_provider.g.dart';
 
@@ -16,7 +17,7 @@ Future<StockEntryFormEntity> stockEntryForm(
 }) async {
   final result = await ref
       .read(getStockEntryFormUseCaseProvider)
-      .call(facilityId: facilityId, date: date);
+      .call(StockDayRequestEntity(facilityId: facilityId, date: date));
 
   return switch (result) {
     Success(:final data?) => data,

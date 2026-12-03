@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/base/base.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../domain/entities/stock_history/daily_stock_day_entity.dart';
+import '../../../../domain/entities/stock_history/stock_history_filters.dart';
 
 part 'daily_stock_days_provider.g.dart';
 
@@ -23,10 +24,12 @@ class DailyStockDays extends _$DailyStockDays {
 
   @override
   Future<DailyStockDaysResultEntity> build(int facilityId) async {
-    final filter = ref.watch(dailyStockDayFilterControllerProvider(facilityId));
+    final status = ref.watch(dailyStockDayFilterControllerProvider(facilityId));
     final result = await ref
         .read(getDailyStockDaysUseCaseProvider)
-        .call(facilityId: facilityId, filter: filter);
+        .call(
+          DailyStockDaysQueryFilter(facilityId: facilityId, status: status),
+        );
 
     return switch (result) {
       Success(:final data?) => data,
@@ -44,9 +47,13 @@ class DailyStockDays extends _$DailyStockDays {
       final result = await ref
           .read(getDailyStockDaysUseCaseProvider)
           .call(
-            facilityId: facilityId,
-            filter: ref.read(dailyStockDayFilterControllerProvider(facilityId)),
-            page: current.days.currentPage + 1,
+            DailyStockDaysQueryFilter(
+              facilityId: facilityId,
+              status: ref.read(
+                dailyStockDayFilterControllerProvider(facilityId),
+              ),
+              page: current.days.currentPage + 1,
+            ),
           );
 
       if (!identical(state.valueOrNull, current)) return;

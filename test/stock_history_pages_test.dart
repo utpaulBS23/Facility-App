@@ -1,8 +1,8 @@
 import 'package:facility_management_app/src/core/di/dependency_injection.dart';
 import 'package:facility_management_app/src/core/gen/l10n/app_localizations.dart';
 import 'package:facility_management_app/src/data/datasources/stock_history_mock_datasource.dart';
-import 'package:facility_management_app/src/domain/entities/app_permission.dart';
 import 'package:facility_management_app/src/domain/entities/login_entity.dart';
+import 'package:facility_management_app/src/domain/repositories/authentication_repository.dart';
 import 'package:facility_management_app/src/presentation/core/application_state/session_provider/session_provider.dart';
 import 'package:facility_management_app/src/presentation/core/theme/theme.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/view/daily_stock_day_detail_page.dart';
@@ -26,6 +26,19 @@ class _Session extends UserSession {
     permissions: _permissions,
     accessibleFacilities: const [],
   );
+}
+
+/// Gives the use cases the active partner they scope every request by.
+final class _FakeAuth extends AuthenticationRepository {
+  @override
+  UserSessionEntity? get currentSession => UserSessionEntity(
+    permissions: const {},
+    accessibleFacilities: const [],
+    activePartnerId: 1,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 const _allStockPermissions = {
@@ -59,6 +72,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         userSessionProvider.overrideWith(() => _Session(permissions)),
+        authenticationRepositoryProvider.overrideWithValue(_FakeAuth()),
         // No latency, so the data arrives on the next frame.
         stockHistoryMockDataSourceProvider.overrideWithValue(
           StockHistoryMockDataSource(),

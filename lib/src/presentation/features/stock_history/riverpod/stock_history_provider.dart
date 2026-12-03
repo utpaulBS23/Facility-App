@@ -2,7 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/base/base.dart';
 import '../../../../core/di/dependency_injection.dart';
-import '../../../../domain/entities/stock_history/stock_history_filter.dart';
+import '../../../../domain/entities/stock_history/stock_history_filters.dart';
 import '../../../../domain/entities/stock_history/stock_history_result_entity.dart';
 
 part 'stock_history_provider.g.dart';
@@ -11,7 +11,7 @@ part 'stock_history_provider.g.dart';
 @riverpod
 class StockHistoryFilterController extends _$StockHistoryFilterController {
   @override
-  StockHistoryFilter build(int itemId) => const StockHistoryFilter();
+  StockHistoryFilter build(int itemId) => StockHistoryFilter(itemId: itemId);
 
   void apply(StockHistoryFilter filter) => state = filter;
 }
@@ -27,7 +27,7 @@ class StockHistory extends _$StockHistory {
     final filter = ref.watch(stockHistoryFilterControllerProvider(itemId));
     final result = await ref
         .read(getStockItemHistoryUseCaseProvider)
-        .call(itemId: itemId, filter: filter);
+        .call(filter);
 
     return switch (result) {
       Success(:final data?) => data,
@@ -48,7 +48,7 @@ class StockHistory extends _$StockHistory {
           .copyWith(page: current.entries.currentPage + 1);
       final result = await ref
           .read(getStockItemHistoryUseCaseProvider)
-          .call(itemId: itemId, filter: filter);
+          .call(filter);
 
       // WHY identical check: a scope change while this page was in flight
       // must not get the old scope's page appended.
