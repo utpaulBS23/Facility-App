@@ -8,6 +8,7 @@ class StockHistoryResultEntity {
     required this.item,
     required this.entries,
     required this.countsByDay,
+    required this.countsLogged,
   });
 
   final StockHistoryItemEntity item;
@@ -17,11 +18,15 @@ class StockHistoryResultEntity {
   /// and the "Show N counts" button. Not limited to the current range.
   final Map<DateTime, int> countsByDay;
 
+  /// How many counts the item has in all, for the "All (N)" chip.
+  final int countsLogged;
+
   StockHistoryResultEntity withNextPage(StockHistoryResultEntity next) {
     return StockHistoryResultEntity(
       item: item,
       entries: entries.appended(next.entries),
       countsByDay: countsByDay,
+      countsLogged: countsLogged,
     );
   }
 }

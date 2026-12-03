@@ -1,6 +1,7 @@
 import 'package:facility_management_app/src/core/di/dependency_injection.dart';
 import 'package:facility_management_app/src/core/gen/l10n/app_localizations.dart';
 import 'package:facility_management_app/src/data/datasources/stock_history_mock_datasource.dart';
+import 'package:facility_management_app/src/data/repositories/stock_history_mock_repository_impl.dart';
 import 'package:facility_management_app/src/domain/entities/login_entity.dart';
 import 'package:facility_management_app/src/domain/repositories/authentication_repository.dart';
 import 'package:facility_management_app/src/presentation/core/application_state/session_provider/session_provider.dart';
@@ -75,8 +76,8 @@ Future<void> _pump(
         userSessionProvider.overrideWith(() => _Session(permissions)),
         authenticationRepositoryProvider.overrideWithValue(_FakeAuth()),
         // No latency, so the data arrives on the next frame.
-        stockHistoryMockDataSourceProvider.overrideWithValue(
-          StockHistoryMockDataSource(),
+        stockHistoryRepositoryProvider.overrideWithValue(
+          StockHistoryMockRepositoryImpl(source: StockHistoryMockDataSource()),
         ),
       ],
       child: MaterialApp(
@@ -102,7 +103,7 @@ void main() {
   testWidgets('item ledger: loads, groups by day, opens the range sheet', (
     tester,
   ) async {
-    await _pump(tester, const StockHistoryPage(itemId: 8));
+    await _pump(tester, const StockHistoryPage(facilityId: 1, itemId: 8));
     expect(find.text('Stock History'), findsOneWidget);
 
     await _settle(tester);
@@ -130,7 +131,7 @@ void main() {
   });
 
   testWidgets('item ledger: last 7 days narrows the list', (tester) async {
-    await _pump(tester, const StockHistoryPage(itemId: 8));
+    await _pump(tester, const StockHistoryPage(facilityId: 1, itemId: 8));
     await _settle(tester);
 
     await tester.tap(find.text('Last 7 days'));
@@ -209,7 +210,7 @@ void main() {
   testWidgets('Bangla: ledger renders without errors', (tester) async {
     await _pump(
       tester,
-      const StockHistoryPage(itemId: 8),
+      const StockHistoryPage(facilityId: 1, itemId: 8),
       locale: const Locale('bn'),
     );
     await _settle(tester);

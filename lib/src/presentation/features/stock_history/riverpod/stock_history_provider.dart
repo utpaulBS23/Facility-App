@@ -11,7 +11,8 @@ part 'stock_history_provider.g.dart';
 @riverpod
 class StockHistoryFilterController extends _$StockHistoryFilterController {
   @override
-  StockHistoryFilter build(int itemId) => StockHistoryFilter(itemId: itemId);
+  StockHistoryFilter build(int facilityId, int itemId) =>
+      StockHistoryFilter(facilityId: facilityId, itemId: itemId);
 
   void apply(StockHistoryFilter filter) => state = filter;
 }
@@ -23,8 +24,10 @@ class StockHistory extends _$StockHistory {
   bool _loadingMore = false;
 
   @override
-  Future<StockHistoryResultEntity> build(int itemId) async {
-    final filter = ref.watch(stockHistoryFilterControllerProvider(itemId));
+  Future<StockHistoryResultEntity> build(int facilityId, int itemId) async {
+    final filter = ref.watch(
+      stockHistoryFilterControllerProvider(facilityId, itemId),
+    );
     final result = await ref
         .read(getStockItemHistoryUseCaseProvider)
         .call(filter);
@@ -44,7 +47,7 @@ class StockHistory extends _$StockHistory {
     _loadingMore = true;
     try {
       final filter = ref
-          .read(stockHistoryFilterControllerProvider(itemId))
+          .read(stockHistoryFilterControllerProvider(facilityId, itemId))
           .copyWith(page: current.entries.currentPage + 1);
       final result = await ref
           .read(getStockItemHistoryUseCaseProvider)

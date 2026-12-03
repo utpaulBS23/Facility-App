@@ -178,6 +178,7 @@ class StockHistoryMockDataSource {
         hasMore: start + slice.length < scoped.length,
       ),
       countsByDay: counts,
+      countsLogged: counts.values.fold(0, (a, b) => a + b),
     );
   }
 

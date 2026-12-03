@@ -253,22 +253,10 @@ ItemCatalogRepository itemCatalogRepository(Ref ref) {
   return ItemCatalogRepositoryImpl(remote: ref.read(restClientServiceProvider));
 }
 
-// WHY keepAlive: the mock keeps the day entries the user saves, so the days
-// list, the day detail and the ledger all read one copy for the whole session.
-@Riverpod(keepAlive: true)
-StockHistoryMockDataSource stockHistoryMockDataSource(Ref ref) {
-  return StockHistoryMockDataSource(
-    latency: const Duration(milliseconds: 900),
-  );
-}
-
-// WHY the mock: the screens run on mock data until they move to the API.
-// Switching is this one provider: return
-// `StockHistoryRepositoryImpl(remote: ref.read(restClientServiceProvider))`.
 @Riverpod(keepAlive: true)
 StockHistoryRepository stockHistoryRepository(Ref ref) {
-  return StockHistoryMockRepositoryImpl(
-    source: ref.read(stockHistoryMockDataSourceProvider),
+  return StockHistoryRepositoryImpl(
+    remote: ref.read(restClientServiceProvider),
   );
 }
 

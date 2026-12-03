@@ -195,6 +195,7 @@ extension StockHistoryResponseToEntity on StockHistoryResponseModel {
       ),
       entries: d.meta.toPaginated<StockHistoryEntryEntity>(entries),
       countsByDay: countsByDay,
+      countsLogged: d.countsLogged ?? d.entries.length,
     );
   }
 }

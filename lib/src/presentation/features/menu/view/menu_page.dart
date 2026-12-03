@@ -196,7 +196,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                                   title: context.locale.stockHistory,
                                   onTap: () => context.openPage(
                                     Routes.stockHistory,
-                                    extra: 8,
+                                    extra: (1, 8),
                                   ),
                                 ),
                               ),
