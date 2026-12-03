@@ -141,6 +141,11 @@ class _QuantityStepperFieldState extends State<QuantityStepperField> {
               controller: _controller,
               focusNode: _focus,
               enabled: widget.enabled,
+              // WHY expands: otherwise the outline hugs the text line instead of
+              // filling the 44px box.
+              expands: true,
+              maxLines: null,
+              minLines: null,
               textAlign: TextAlign.center,
               textAlignVertical: TextAlignVertical.center,
               keyboardType: TextInputType.number,

@@ -85,6 +85,10 @@ void main() {
     expect(box.height, 44);
     expect(box.width, 52);
 
+    // The painted outline must fill the box, not hug the text line.
+    final outline = tester.getRect(find.byType(InputDecorator));
+    expect(outline.height, 44);
+
     await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
     expect(value, 4);
