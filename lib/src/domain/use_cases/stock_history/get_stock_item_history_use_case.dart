@@ -16,6 +16,8 @@ final class GetStockItemHistoryUseCase extends PartnerUseCase {
   Future<Result<StockHistoryResultEntity, Failure>> call(
     StockHistoryFilter filter,
   ) async {
+    // WHY: the endpoint is per facility; a user with none has no history.
+    if (filter.facilityId == null) return Error(Failure.noAccessibleFacility);
     final partnerId = getPartnerId();
     final result = await stockHistoryRepository.getItemHistory(
       filter.copyWith(partnerId: partnerId),

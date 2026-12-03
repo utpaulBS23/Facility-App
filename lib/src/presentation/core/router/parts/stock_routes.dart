@@ -44,13 +44,9 @@ List<RouteBase> _stockRoutes(Ref ref) => [
       GoRoute(
         path: Routes.stockHistory,
         name: Routes.stockHistory,
-        pageBuilder: (context, state) {
-          final (facilityId, itemId) = state.extra! as (int, int);
-
-          return MaterialPage(
-            child: StockHistoryPage(facilityId: facilityId, itemId: itemId),
-          );
-        },
+        pageBuilder: (context, state) => MaterialPage(
+          child: StockHistoryPage(itemId: state.extra! as int),
+        ),
       ),
       GoRoute(
         path: Routes.dailyStock,

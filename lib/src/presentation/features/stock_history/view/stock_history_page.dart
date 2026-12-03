@@ -20,13 +20,8 @@ import '../widgets/stock_history_shimmer.dart';
 
 /// The count history of one stock item, grouped by day.
 class StockHistoryPage extends ConsumerWidget {
-  const StockHistoryPage({
-    super.key,
-    required this.facilityId,
-    required this.itemId,
-  });
+  const StockHistoryPage({super.key, required this.itemId});
 
-  final int facilityId;
   final int itemId;
 
   Future<void> _openRange(
@@ -41,18 +36,14 @@ class StockHistoryPage extends ConsumerWidget {
       countsByDay: data.countsByDay,
     );
     if (next == null) return;
-    ref
-        .read(stockHistoryFilterControllerProvider(facilityId, itemId).notifier)
-        .apply(next);
+    ref.read(stockHistoryFilterControllerProvider(itemId).notifier).apply(next);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spacing = context.dimensions.spacing;
-    final historyAsync = ref.watch(stockHistoryProvider(facilityId, itemId));
-    final filter = ref.watch(
-      stockHistoryFilterControllerProvider(facilityId, itemId),
-    );
+    final historyAsync = ref.watch(stockHistoryProvider(itemId));
+    final filter = ref.watch(stockHistoryFilterControllerProvider(itemId));
     // WHY valueOrNull: while the scope changes the previous page stays, so only
     // the list is swapped for its shimmer and the controls do not flicker.
     final data = historyAsync.valueOrNull;
@@ -61,7 +52,7 @@ class StockHistoryPage extends ConsumerWidget {
     if (historyAsync.hasError && data == null) {
       body = AppErrorWidget(
         message: historyAsync.error!.localizedMessage(context),
-        onRetry: () => ref.invalidate(stockHistoryProvider(facilityId, itemId)),
+        onRetry: () => ref.invalidate(stockHistoryProvider(itemId)),
       );
     } else if (data == null) {
       body = ListView(
@@ -79,13 +70,10 @@ class StockHistoryPage extends ConsumerWidget {
         isReloading: historyAsync.isLoading,
         onOpenRange: () => _openRange(context, ref, filter, data),
         onPreset: (range) => ref
-            .read(
-              stockHistoryFilterControllerProvider(facilityId, itemId).notifier,
-            )
+            .read(stockHistoryFilterControllerProvider(itemId).notifier)
             .apply(filter.withRange(range)),
-        onLoadMore: () => ref
-            .read(stockHistoryProvider(facilityId, itemId).notifier)
-            .loadMore(),
+        onLoadMore: () =>
+            ref.read(stockHistoryProvider(itemId).notifier).loadMore(),
       );
     }
 
