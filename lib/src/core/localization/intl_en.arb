@@ -1702,6 +1702,8 @@
   "useAnotherAccount": "Use another account",
   "manageAccounts": "Manage accounts",
   "manageAccountsHelper": "Saved on this device. Removing an account only signs it out here.",
+  "maxSavedAccountsNote": "Only {count} accounts are saved. Signing in on a new account removes the oldest one.",
+  "@maxSavedAccountsNote": {"placeholders": {"count": {"type": "int"}}},
   "done": "Done",
   "removeAccountTitle": "Remove {name}?",
   "@removeAccountTitle": {"placeholders": {"name": {"type": "String"}}},

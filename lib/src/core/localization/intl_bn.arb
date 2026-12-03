@@ -1506,6 +1506,8 @@
   "useAnotherAccount": "অন্য অ্যাকাউন্ট ব্যবহার করুন",
   "manageAccounts": "অ্যাকাউন্ট পরিচালনা",
   "manageAccountsHelper": "এই ডিভাইসে সংরক্ষিত। অ্যাকাউন্ট সরালে শুধু এখান থেকে সাইন আউট হবে।",
+  "maxSavedAccountsNote": "সর্বোচ্চ {count}টি অ্যাকাউন্ট সংরক্ষিত থাকে। নতুন অ্যাকাউন্টে সাইন ইন করলে সবচেয়ে পুরনোটি মুছে যাবে।",
+  "@maxSavedAccountsNote": {"placeholders": {"count": {"type": "int"}}},
   "done": "সম্পন্ন",
   "removeAccountTitle": "{name} কে সরাবেন?",
   "@removeAccountTitle": {"placeholders": {"name": {"type": "String"}}},
