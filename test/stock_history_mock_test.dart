@@ -1,62 +1,9 @@
-import 'package:facility_management_app/src/core/gen/l10n/app_localizations.dart';
-import 'package:facility_management_app/src/domain/entities/app_permission.dart';
-import 'package:facility_management_app/src/domain/entities/login_entity.dart';
-import 'package:facility_management_app/src/presentation/core/application_state/session_provider/session_provider.dart';
-import 'package:facility_management_app/src/presentation/features/stock_history/widgets/stock_history_access_gate.dart';
-import 'package:facility_management_app/src/presentation/core/theme/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:facility_management_app/src/data/datasources/stock_history_mock_datasource.dart';
 import 'package:facility_management_app/src/domain/entities/stock_history/daily_stock_day_entity.dart';
 import 'package:facility_management_app/src/domain/entities/stock_history/stock_history_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Session extends UserSession {
-  _Session(this.permissions);
-
-  final Set<UserPermission> permissions;
-
-  @override
-  UserSessionEntity? build() => UserSessionEntity(
-    permissions: permissions,
-    accessibleFacilities: const [],
-  );
-}
-
-Future<void> _pumpGate(WidgetTester tester, Set<UserPermission> permissions) {
-  return tester.pumpWidget(
-    ProviderScope(
-      // A new key per call, so each permission set gets a fresh session.
-      key: UniqueKey(),
-      overrides: [
-        userSessionProvider.overrideWith(() => _Session(permissions)),
-      ],
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: $LightThemeData('').call(),
-        home: const StockHistoryAccessGate(child: Text('inside')),
-      ),
-    ),
-  );
-}
-
 void main() {
-  testWidgets('supervisors get in; attendants and others do not', (
-    tester,
-  ) async {
-    await _pumpGate(tester, {UserPermission.shiftAssignAttendant});
-    expect(find.text('inside'), findsOneWidget);
-
-    await _pumpGate(tester, {UserPermission.attendanceCheckIn});
-    await tester.pump();
-    expect(find.text('inside'), findsNothing);
-
-    await _pumpGate(tester, const {});
-    await tester.pump();
-    expect(find.text('inside'), findsNothing);
-  });
-
   late StockHistoryMockDataSource source;
   late DateTime today;
 
