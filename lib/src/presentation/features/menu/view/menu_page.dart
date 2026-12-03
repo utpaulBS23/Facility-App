@@ -46,19 +46,6 @@ class MenuPage extends ConsumerStatefulWidget {
 }
 
 class _MenuPageState extends ConsumerState<MenuPage> {
-  // TEMP: item 8 until the ledger opens from a Stock Balance row. The
-  // facility is the user's primary one (or the first they can access).
-  void _openStockHistory() {
-    final facilities =
-        ref.read(userSessionProvider)?.accessibleFacilities ?? const [];
-    if (facilities.isEmpty) return;
-    final facility = facilities.firstWhere(
-      (f) => f.isPrimary,
-      orElse: () => facilities.first,
-    );
-    context.openPage(Routes.stockHistory, extra: (facility.id, 8));
-  }
-
   void _onLogoutTap() {
     showDialog<void>(
       context: context,
@@ -207,7 +194,10 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                                 child: _MenuItemTile(
                                   config: _tempDailyStockConfig,
                                   title: context.locale.stockHistory,
-                                  onTap: _openStockHistory,
+                                  onTap: () => context.openPage(
+                                    Routes.stockHistory,
+                                    extra: (1, 8),
+                                  ),
                                 ),
                               ),
                               // WHY: notificationView permission not yet
