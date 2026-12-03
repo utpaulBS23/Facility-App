@@ -3,6 +3,7 @@ import 'package:facility_management_app/src/domain/entities/app_permission.dart'
 import 'package:facility_management_app/src/domain/entities/login_entity.dart';
 import 'package:facility_management_app/src/presentation/core/application_state/session_provider/session_provider.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/widgets/stock_history_access_gate.dart';
+import 'package:facility_management_app/src/presentation/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:facility_management_app/src/data/datasources/stock_history_mock_datasource.dart';
@@ -33,6 +34,7 @@ Future<void> _pumpGate(WidgetTester tester, Set<UserPermission> permissions) {
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        theme: $LightThemeData('').call(),
         home: const StockHistoryAccessGate(child: Text('inside')),
       ),
     ),
