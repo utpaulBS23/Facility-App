@@ -2,7 +2,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/base/base.dart';
 import '../../../../core/di/dependency_injection.dart';
-import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../../domain/entities/stock_history/stock_history_filters.dart';
 import '../../../../domain/entities/stock_history/stock_history_result_entity.dart';
 
@@ -12,17 +11,8 @@ part 'stock_history_provider.g.dart';
 @riverpod
 class StockHistoryFilterController extends _$StockHistoryFilterController {
   @override
-  StockHistoryFilter build(int itemId) {
-    // WHY the session: the user's facilities come from login. The history
-    // endpoint needs one, so take the primary facility, else the first.
-    final facilities =
-        ref.watch(userSessionProvider)?.accessibleFacilities ?? const [];
-    final facility =
-        facilities.where((f) => f.isPrimary).firstOrNull ??
-        facilities.firstOrNull;
-
-    return StockHistoryFilter(facilityId: facility?.id, itemId: itemId);
-  }
+  StockHistoryFilter build(int facilityId, int itemId) =>
+      StockHistoryFilter(facilityId: facilityId, itemId: itemId);
 
   void apply(StockHistoryFilter filter) => state = filter;
 }
@@ -34,8 +24,10 @@ class StockHistory extends _$StockHistory {
   bool _loadingMore = false;
 
   @override
-  Future<StockHistoryResultEntity> build(int itemId) async {
-    final filter = ref.watch(stockHistoryFilterControllerProvider(itemId));
+  Future<StockHistoryResultEntity> build(int facilityId, int itemId) async {
+    final filter = ref.watch(
+      stockHistoryFilterControllerProvider(facilityId, itemId),
+    );
     final result = await ref
         .read(getStockItemHistoryUseCaseProvider)
         .call(filter);
@@ -55,7 +47,7 @@ class StockHistory extends _$StockHistory {
     _loadingMore = true;
     try {
       final filter = ref
-          .read(stockHistoryFilterControllerProvider(itemId))
+          .read(stockHistoryFilterControllerProvider(facilityId, itemId))
           .copyWith(page: current.entries.currentPage + 1);
       final result = await ref
           .read(getStockItemHistoryUseCaseProvider)

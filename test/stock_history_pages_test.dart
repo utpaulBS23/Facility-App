@@ -26,9 +26,7 @@ class _Session extends UserSession {
   @override
   UserSessionEntity? build() => UserSessionEntity(
     permissions: _permissions,
-    accessibleFacilities: const [
-      AccessibleFacilityEntity(id: 1, name: 'Main', isPrimary: true),
-    ],
+    accessibleFacilities: const [],
   );
 }
 
@@ -105,7 +103,7 @@ void main() {
   testWidgets('item ledger: loads, groups by day, opens the range sheet', (
     tester,
   ) async {
-    await _pump(tester, const StockHistoryPage(itemId: 8));
+    await _pump(tester, const StockHistoryPage(facilityId: 1, itemId: 8));
     expect(find.text('Stock History'), findsOneWidget);
 
     await _settle(tester);
@@ -133,7 +131,7 @@ void main() {
   });
 
   testWidgets('item ledger: last 7 days narrows the list', (tester) async {
-    await _pump(tester, const StockHistoryPage(itemId: 8));
+    await _pump(tester, const StockHistoryPage(facilityId: 1, itemId: 8));
     await _settle(tester);
 
     await tester.tap(find.text('Last 7 days'));
@@ -212,7 +210,7 @@ void main() {
   testWidgets('Bangla: ledger renders without errors', (tester) async {
     await _pump(
       tester,
-      const StockHistoryPage(itemId: 8),
+      const StockHistoryPage(facilityId: 1, itemId: 8),
       locale: const Locale('bn'),
     );
     await _settle(tester);
