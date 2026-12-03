@@ -963,6 +963,7 @@
   "itemsNeeded": "Items Needed",
   "item": "Item",
   "selectItem": "Select item",
+  "supplyNoItemsToRequest": "No items need restocking",
   "quantityAbbrev": "Qty",
   "addMoreItems": "Add More Items",
   "itemChangesSavedSuccessfully": "Item changes saved successfully",

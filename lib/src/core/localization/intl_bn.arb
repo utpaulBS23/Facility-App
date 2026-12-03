@@ -932,6 +932,7 @@
   "itemsNeeded": "প্রয়োজনীয় আইটেম",
   "item": "আইটেম",
   "selectItem": "আইটেম নির্বাচন করুন",
+  "supplyNoItemsToRequest": "পুনরায় স্টক করার মতো কোনো আইটেম নেই",
   "quantityAbbrev": "পরিমাণ",
   "addMoreItems": "আরও আইটেম যোগ করুন",
   "itemChangesSavedSuccessfully": "আইটেম পরিবর্তন সফলভাবে সংরক্ষিত হয়েছে",

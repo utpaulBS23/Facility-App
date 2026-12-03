@@ -7,7 +7,7 @@ import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/accessible_facility_entity.dart';
 import '../../../../domain/entities/app_permission.dart';
-import '../../../../domain/entities/supply/stock_item_entity.dart';
+import '../../../../domain/entities/stock/facility_stock_balance_entity.dart';
 import '../../../../domain/entities/supply/supply_request_entity.dart';
 import '../../../../domain/entities/supply/supply_request_payloads.dart';
 import '../../../../domain/entities/supply/supply_request_status.dart';
@@ -18,11 +18,10 @@ import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/facility_picker_sheet.dart';
 import '../../../core/widgets/form_selector_card.dart';
 import '../../../core/widgets/permission_gate.dart';
-import '../../../core/widgets/selection_picker_sheet.dart';
 import '../extensions/supply_status_extension.dart';
 import '../riverpod/create_supply_request_provider.dart';
-import '../riverpod/item_catalog_provider.dart';
 import '../../../core/widgets/item_stepper_input.dart';
+import '../widgets/item_picker_sheet.dart';
 import '../widgets/request_item_entry.dart';
 import '../widgets/request_notes_card.dart';
 
@@ -78,11 +77,11 @@ class _NewRequestPageState extends ConsumerState<NewRequestPage> {
     );
   }
 
-  void _onItemSelected(int index, StockItemEntity item) {
+  void _onItemSelected(int index, FacilityStockBalanceEntity item) {
     setState(() {
       _items[index] = _items[index].copyWith(
-        stockItemId: item.id,
-        itemName: item.localizedName(context.languageCode),
+        stockItemId: item.stockItemId,
+        itemName: item.localizedItemName(context.languageCode),
         unit: item.unit,
       );
     });
@@ -115,16 +114,20 @@ class _NewRequestPageState extends ConsumerState<NewRequestPage> {
 
     final notes = _notesController.text.trim();
 
-    ref.read(createSupplyRequestProvider.notifier).create(
+    ref
+        .read(createSupplyRequestProvider.notifier)
+        .create(
           CreateSupplyRequestEntity(
             facilityId: facilityId,
             urgency: _selectedUrgency,
             notes: notes.isEmpty ? null : notes,
             items: selectedItems
-                .map((item) => CreateSupplyRequestItemEntity(
-                      stockItemId: item.stockItemId!,
-                      qtyRequested: item.quantity.toDouble(),
-                    ))
+                .map(
+                  (item) => CreateSupplyRequestItemEntity(
+                    stockItemId: item.stockItemId!,
+                    qtyRequested: item.quantity.toDouble(),
+                  ),
+                )
                 .toList(),
           ),
         );
@@ -137,16 +140,17 @@ class _NewRequestPageState extends ConsumerState<NewRequestPage> {
     final createRequestState = ref.watch(createSupplyRequestProvider);
 
     final facilities = ref.watch(
-      userSessionProvider.select((session) => session?.accessibleFacilities ?? const []),
+      userSessionProvider.select(
+        (session) => session?.accessibleFacilities ?? const [],
+      ),
     );
     _selectedFacilityId ??= facilities.isNotEmpty
-        ? (facilities.where((f) => f.isPrimary).firstOrNull ?? facilities.first).id
+        ? (facilities.where((f) => f.isPrimary).firstOrNull ?? facilities.first)
+              .id
         : null;
 
-    final itemCatalogAsync = ref.watch(itemCatalogProvider(true));
-    final availableItems = itemCatalogAsync.valueOrNull?.items ?? const <StockItemEntity>[];
-
-    final canSubmit = _selectedFacilityId != null &&
+    final canSubmit =
+        _selectedFacilityId != null &&
         _items.any((item) => item.stockItemId != null) &&
         !createRequestState.isLoading;
 
@@ -156,9 +160,12 @@ class _NewRequestPageState extends ConsumerState<NewRequestPage> {
       body: _NewRequestBody(
         selectedFacilityId: _selectedFacilityId,
         facilities: facilities,
-        onFacilityChanged: (val) => setState(() => _selectedFacilityId = val),
+        onFacilityChanged: (val) => setState(() {
+          _selectedFacilityId = val;
+          // WHY: the chosen items belong to the previous facility.
+          _items = [const RequestItemEntry()];
+        }),
         items: _items,
-        availableItems: availableItems,
         onItemSelected: _onItemSelected,
         onQuantityChanged: _onQuantityChanged,
         onAddItem: _onAddItem,

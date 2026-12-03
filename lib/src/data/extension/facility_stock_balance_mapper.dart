@@ -1,7 +1,9 @@
+import 'paginated_list_mapper.dart';
 import '../../domain/entities/stock/facility_stock_balance_entity.dart';
 import '../models/stock/facility_stock_balance_model.dart';
 
-extension FacilityStockBalanceModelMapperExtension on FacilityStockBalanceModel {
+extension FacilityStockBalanceModelMapperExtension
+    on FacilityStockBalanceModel {
   FacilityStockBalanceEntity toEntity() {
     return FacilityStockBalanceEntity(
       facilityId: facilityId,
@@ -22,7 +24,8 @@ extension FacilityStockBalanceModelMapperExtension on FacilityStockBalanceModel 
   }
 }
 
-extension FacilityStockBalanceSummaryModelMapperExtension on FacilityStockBalanceSummaryModel {
+extension FacilityStockBalanceSummaryModelMapperExtension
+    on FacilityStockBalanceSummaryModel {
   FacilityStockBalanceSummaryEntity toEntity() {
     return FacilityStockBalanceSummaryEntity(
       outCount: outCount ?? 0,
@@ -39,10 +42,14 @@ extension FacilityStockBalanceListResponseModelMapperExtension
   }
 
   FacilityStockBalanceResultEntity toEntity() {
+    final page = meta?.toPaginated(toEntityList());
+
     return FacilityStockBalanceResultEntity(
       items: toEntityList(),
-      summary: summary?.toEntity() ??
-          const FacilityStockBalanceSummaryEntity.zero(),
+      currentPage: page?.currentPage ?? 1,
+      hasMore: page?.hasMore ?? false,
+      summary:
+          summary?.toEntity() ?? const FacilityStockBalanceSummaryEntity.zero(),
     );
   }
 }

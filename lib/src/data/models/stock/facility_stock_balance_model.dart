@@ -1,5 +1,7 @@
 import 'package:dart_mappable/dart_mappable.dart';
 
+import '../common/pagination_meta_model.dart';
+
 part 'facility_stock_balance_model.mapper.dart';
 
 @MappableClass(
@@ -73,14 +75,15 @@ class FacilityStockBalanceListResponseModel
     this.success = true,
     this.message = '',
     required this.data,
+    this.meta,
     this.summary,
   });
 
   final bool success;
   final String message;
   final List<FacilityStockBalanceModel> data;
+  final PaginationMetaModel? meta;
   final FacilityStockBalanceSummaryModel? summary;
 
-  static const fromJson =
-      FacilityStockBalanceListResponseModelMapper.fromJson;
+  static const fromJson = FacilityStockBalanceListResponseModelMapper.fromJson;
 }
