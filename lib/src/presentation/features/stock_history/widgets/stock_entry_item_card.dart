@@ -4,7 +4,7 @@ import 'package:gap/gap.dart';
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../domain/entities/stock_history/daily_stock_day_detail_entity.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/widgets/quantity_stepper_field.dart';
+import '../../../core/widgets/item_stepper_input.dart';
 import '../utils/stock_history_format.dart';
 
 /// One item on the entry form: its balance, a stepper for what was consumed,
@@ -133,12 +133,11 @@ class StockEntryItemCard extends StatelessWidget {
                   ),
                 ),
                 Gap(spacing.s12),
-                QuantityStepperField(
-                  value: consumed,
+                ItemStepperInput(
+                  quantity: consumed,
+                  editable: true,
+                  min: 0,
                   max: line.opening,
-                  fieldWidth: 64,
-                  fontSize: 18,
-                  gap: 8,
                   semanticLabel:
                       '${context.locale.stockConsumed}: ${line.name}',
                   onChanged: onChanged,

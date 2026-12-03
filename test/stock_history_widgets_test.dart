@@ -2,7 +2,7 @@ import 'package:facility_management_app/src/core/gen/l10n/app_localizations.dart
 import 'package:facility_management_app/src/presentation/core/theme/theme.dart';
 import 'package:facility_management_app/src/presentation/core/widgets/app_calendar_grid.dart';
 import 'package:facility_management_app/src/presentation/core/widgets/category_filter_chips.dart';
-import 'package:facility_management_app/src/presentation/core/widgets/quantity_stepper_field.dart';
+import 'package:facility_management_app/src/presentation/core/widgets/item_stepper_input.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/widgets/stock_action_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,32 +68,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('stepper value is a 44 high outlined box', (tester) async {
-    var value = 3;
-    await _pump(
-      tester,
-      StatefulBuilder(
-        builder: (context, setState) => QuantityStepperField(
-          value: value,
-          max: 10,
-          onChanged: (v) => setState(() => value = v),
+  testWidgets(
+    'editable stepper value is an outlined box that fills its height',
+    (tester) async {
+      var value = 3;
+      await _pump(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => ItemStepperInput(
+            quantity: value,
+            editable: true,
+            min: 0,
+            max: 10,
+            onChanged: (v) => setState(() => value = v),
+          ),
         ),
-      ),
-    );
+      );
 
-    final box = tester.getRect(find.byType(TextField));
-    expect(box.height, 44);
-    expect(box.width, 52);
+      // The painted outline must fill the box, not hug the text line.
+      final outline = tester.getRect(find.byType(InputDecorator));
+      expect(outline.height, 36);
+      expect(outline.width, 44);
 
-    // The painted outline must fill the box, not hug the text line.
-    final outline = tester.getRect(find.byType(InputDecorator));
-    expect(outline.height, 44);
-
-    await tester.tap(find.byIcon(Icons.add_rounded));
-    await tester.pump();
-    expect(value, 4);
-    expect(find.text('4'), findsOneWidget);
-  });
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pump();
+      expect(value, 4);
+      expect(find.text('4'), findsOneWidget);
+    },
+  );
 
   testWidgets('action pills have an even height with the label centred', (
     tester,

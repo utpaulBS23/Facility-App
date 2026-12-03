@@ -8,7 +8,7 @@ import '../../../../domain/entities/stock_history/daily_stock_day_detail_entity.
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_sheet_frame.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/quantity_stepper_field.dart';
+import '../../../core/widgets/item_stepper_input.dart';
 import '../riverpod/stock_entry_actions_provider.dart';
 import '../utils/stock_history_format.dart';
 import '../widgets/daily_stock_day_summary.dart';
@@ -281,8 +281,10 @@ class _EditRow extends StatelessWidget {
             ),
           ),
           Gap(spacing.s8),
-          QuantityStepperField(
-            value: consumed,
+          ItemStepperInput(
+            quantity: consumed,
+            editable: true,
+            min: 0,
             max: line.opening,
             semanticLabel: '${context.locale.stockConsumed}: ${line.name}',
             onChanged: onChanged,
