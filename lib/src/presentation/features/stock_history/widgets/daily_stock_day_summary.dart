@@ -119,9 +119,12 @@ class DailyStockDaySummary extends StatelessWidget {
 
 /// The item table: name and code, opening -> present, and what was used.
 class DailyStockLinesTable extends StatelessWidget {
-  const DailyStockLinesTable({super.key, required this.lines});
+  const DailyStockLinesTable({super.key, required this.lines, this.onLineTap});
 
   final List<StockEntryLineEntity> lines;
+
+  /// Opens the item's history. Null = the rows are plain (no permission).
+  final ValueChanged<StockEntryLineEntity>? onLineTap;
 
   @override
   Widget build(BuildContext context) {
@@ -158,56 +161,59 @@ class DailyStockLinesTable extends StatelessWidget {
           ),
           for (final line in lines) ...[
             Divider(height: 1, color: color.borderSubtle),
-            Padding(
-              padding: EdgeInsets.all(spacing.s12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          line.name,
-                          style: textStyle.titleSmall.copyWith(
-                            color: color.text.primary,
+            InkWell(
+              onTap: onLineTap == null ? null : () => onLineTap!(line),
+              child: Padding(
+                padding: EdgeInsets.all(spacing.s12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            line.name,
+                            style: textStyle.titleSmall.copyWith(
+                              color: color.text.primary,
+                            ),
                           ),
-                        ),
-                        Text(
-                          line.code,
-                          style: textStyle.bodySmall.copyWith(
-                            color: color.text.secondary,
+                          Text(
+                            line.code,
+                            style: textStyle.bodySmall.copyWith(
+                              color: color.text.secondary,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text.rich(
-                    TextSpan(
-                      text: '${context.stockQty(line.opening)} → ',
-                      children: [
-                        TextSpan(
-                          text: context.stockQty(line.present),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                    style: textStyle.bodyMedium.copyWith(
-                      color: color.text.primary,
-                    ),
-                  ),
-                  SizedBox(
-                    width: spacing.s48,
-                    child: Text(
-                      context.stockQty(line.consumed),
-                      textAlign: TextAlign.end,
-                      style: textStyle.titleSmall.copyWith(
-                        color: line.consumed > 0
-                            ? color.primary
-                            : color.text.secondary,
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    Text.rich(
+                      TextSpan(
+                        text: '${context.stockQty(line.opening)} → ',
+                        children: [
+                          TextSpan(
+                            text: context.stockQty(line.present),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                      style: textStyle.bodyMedium.copyWith(
+                        color: color.text.primary,
+                      ),
+                    ),
+                    SizedBox(
+                      width: spacing.s48,
+                      child: Text(
+                        context.stockQty(line.consumed),
+                        textAlign: TextAlign.end,
+                        style: textStyle.titleSmall.copyWith(
+                          color: line.consumed > 0
+                              ? color.primary
+                              : color.text.secondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

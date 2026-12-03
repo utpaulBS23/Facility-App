@@ -32,7 +32,7 @@ part '../widgets/menu_item_tile.dart';
 part '../widgets/menu_language_toggle.dart';
 part '../widgets/menu_logout_tile.dart';
 
-// TEMP: see the stock history rows in [_MenuPageState.build].
+// TEMP: see the daily stock row in [_MenuPageState.build].
 const _tempDailyStockConfig = MenuItemConfig(
   itemKey: MenuItemKey.stockBalance,
   route: Routes.dailyStock,
@@ -175,9 +175,9 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                           child: Column(
                             children: [
                               ...rows,
-                              // TEMP: hardcoded entry points for the stock
-                              // history module while it runs on mock data.
-                              // Remove once the server menu lists it.
+                              // TEMP: hardcoded entry point for the daily
+                              // stock module. Remove once the server menu
+                              // lists it.
                               PermissionGate(
                                 permissions: const [
                                   UserPermission.shiftStockCountView,
@@ -185,19 +185,6 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                                 child: _MenuItemTile(
                                   config: _tempDailyStockConfig,
                                   title: context.locale.dailyStock,
-                                ),
-                              ),
-                              PermissionGate(
-                                permissions: const [
-                                  UserPermission.facilityStockTargetView,
-                                ],
-                                child: _MenuItemTile(
-                                  config: _tempDailyStockConfig,
-                                  title: context.locale.stockHistory,
-                                  onTap: () => context.openPage(
-                                    Routes.stockHistory,
-                                    extra: (1, 8),
-                                  ),
                                 ),
                               ),
                               // WHY: notificationView permission not yet

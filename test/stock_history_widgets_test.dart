@@ -4,6 +4,8 @@ import 'package:facility_management_app/src/presentation/core/widgets/app_calend
 import 'package:facility_management_app/src/presentation/core/widgets/category_filter_chips.dart';
 import 'package:facility_management_app/src/presentation/core/widgets/item_stepper_input.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/widgets/stock_action_pill.dart';
+import 'package:facility_management_app/src/domain/entities/stock_history/daily_stock_day_detail_entity.dart';
+import 'package:facility_management_app/src/presentation/features/stock_history/widgets/daily_stock_day_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -186,5 +188,33 @@ void main() {
           w is ColoredBox && w.color.a > 0 && (w.color.a - 0.12).abs() < 0.01,
     );
     expect(tinted, findsNWidgets(1 + 9 * 2 + 1));
+  });
+
+  testWidgets('item rows open their history only when a handler is given', (
+    tester,
+  ) async {
+    const lines = [
+      StockEntryLineEntity(
+        itemId: 8,
+        code: 'ST-008',
+        name: 'Detergent',
+        unit: 'piece',
+        opening: 12,
+        present: 10,
+      ),
+    ];
+    StockEntryLineEntity? opened;
+
+    await _pump(
+      tester,
+      DailyStockLinesTable(lines: lines, onLineTap: (l) => opened = l),
+    );
+    await tester.tap(find.text('Detergent'));
+    expect(opened?.itemId, 8);
+
+    opened = null;
+    await _pump(tester, const DailyStockLinesTable(lines: lines));
+    await tester.tap(find.text('Detergent'));
+    expect(opened, isNull);
   });
 }

@@ -6,6 +6,8 @@ import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/login_entity.dart';
 import '../../../../domain/entities/stock_history/daily_stock_day_detail_entity.dart';
+import '../../../core/router/app_navigation.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/detail_app_bar.dart';
@@ -99,6 +101,10 @@ class DailyStockDayDetailPage extends ConsumerWidget {
           isBusy: isBusy,
           onEdit: () => _edit(context, detail),
           onLock: () => _lock(context, ref),
+          onOpenItem: (line) => context.openPage(
+            Routes.stockHistory,
+            extra: (facilityId, line.itemId),
+          ),
         ),
       ),
     );
@@ -111,12 +117,14 @@ class _Content extends StatelessWidget {
     required this.isBusy,
     required this.onEdit,
     required this.onLock,
+    required this.onOpenItem,
   });
 
   final DailyStockDayDetailEntity detail;
   final bool isBusy;
   final VoidCallback onEdit;
   final VoidCallback onLock;
+  final ValueChanged<StockEntryLineEntity> onOpenItem;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +137,14 @@ class _Content extends StatelessWidget {
       children: [
         DailyStockDaySummary(detail: detail),
         Gap(spacing.s16),
-        DailyStockLinesTable(lines: detail.lines),
+        PermissionSetScope(
+          builder: (context, held) => DailyStockLinesTable(
+            lines: detail.lines,
+            onLineTap: held.contains(UserPermission.facilityStockTargetView)
+                ? onOpenItem
+                : null,
+          ),
+        ),
         Gap(spacing.s16),
         Container(
           padding: EdgeInsets.all(spacing.s12),
