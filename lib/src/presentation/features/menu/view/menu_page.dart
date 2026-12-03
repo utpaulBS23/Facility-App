@@ -32,6 +32,12 @@ part '../widgets/menu_item_tile.dart';
 part '../widgets/menu_language_toggle.dart';
 part '../widgets/menu_logout_tile.dart';
 
+// TEMP: see the stock history rows in [_MenuPageState.build].
+const _tempDailyStockConfig = MenuItemConfig(
+  itemKey: MenuItemKey.stockBalance,
+  route: Routes.dailyStock,
+);
+
 class MenuPage extends ConsumerStatefulWidget {
   const MenuPage({super.key});
 
@@ -169,6 +175,21 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                           child: Column(
                             children: [
                               ...rows,
+                              // TEMP: hardcoded entry points for the stock
+                              // history module while it runs on mock data.
+                              // Remove once the server menu lists it.
+                              _MenuItemTile(
+                                config: _tempDailyStockConfig,
+                                title: context.locale.dailyStock,
+                              ),
+                              _MenuItemTile(
+                                config: _tempDailyStockConfig,
+                                title: context.locale.stockHistory,
+                                onTap: () => context.openPage(
+                                  Routes.stockHistory,
+                                  extra: 8,
+                                ),
+                              ),
                               // WHY: notificationView permission not yet
                               // granted by backend — show unconditionally
                               // until it is. It's always the last config
