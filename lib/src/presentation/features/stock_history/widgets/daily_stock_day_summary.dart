@@ -156,6 +156,7 @@ class DailyStockLinesTable extends StatelessWidget {
                     style: header,
                   ),
                 ),
+                if (onLineTap != null) SizedBox(width: spacing.s24),
               ],
             ),
           ),
@@ -212,6 +213,17 @@ class DailyStockLinesTable extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // WHY the chevron: it is the only hint that the row
+                    // opens the item's history.
+                    if (onLineTap != null)
+                      SizedBox(
+                        width: spacing.s24,
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          size: spacing.s20,
+                          color: color.icon,
+                        ),
+                      ),
                   ],
                 ),
               ),
