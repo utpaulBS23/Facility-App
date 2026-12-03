@@ -253,6 +253,22 @@ ItemCatalogRepository itemCatalogRepository(Ref ref) {
   return ItemCatalogRepositoryImpl(remote: ref.read(restClientServiceProvider));
 }
 
+// WHY keepAlive: the mock keeps the day entries the user saves, so the days
+// list, the day detail and the ledger all read one copy for the whole session.
+@Riverpod(keepAlive: true)
+StockHistoryMockDataSource stockHistoryMockDataSource(Ref ref) {
+  return StockHistoryMockDataSource(
+    latency: const Duration(milliseconds: 900),
+  );
+}
+
+@Riverpod(keepAlive: true)
+StockHistoryRepository stockHistoryRepository(Ref ref) {
+  return StockHistoryRepositoryImpl(
+    source: ref.read(stockHistoryMockDataSourceProvider),
+  );
+}
+
 @Riverpod(keepAlive: true)
 StockRepository stockRepository(Ref ref) {
   return StockRepositoryImpl(remote: ref.read(restClientServiceProvider));
