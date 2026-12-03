@@ -9,6 +9,7 @@ import '../../../../core/utils/api_date.dart';
 import '../../../../domain/entities/dashboard_entity.dart';
 import '../../../../domain/entities/login_entity.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
+import '../../../core/router/app_navigation.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/shimmer/shimmer.dart';
@@ -307,12 +308,12 @@ VoidCallback? _openTab(
   BuildContext context,
   String route,
   UserPermission permission,
-) => _can(context, permission) ? () => context.goNamed(route) : null;
+) => _can(context, permission) ? () => context.openTab(route) : null;
 
 /// Opens the profit report; null when the role cannot see it.
 VoidCallback? _openProfitReport(BuildContext context) =>
     _can(context, UserPermission.reportExecutiveView)
-    ? () => context.pushNamed(Routes.report)
+    ? () => context.openPage(Routes.report)
     : null;
 
 String _money(BuildContext context, num v) => '৳ ${context.numbers.integer(v)}';
@@ -524,7 +525,7 @@ class _CheckInOut extends StatelessWidget {
     final openShiftTab =
         _can(context, UserPermission.shiftView) ||
             _can(context, UserPermission.shiftSlotView)
-        ? () => context.goNamed(Routes.shift)
+        ? () => context.openTab(Routes.shift)
         : null;
 
     return CheckInOutCard(

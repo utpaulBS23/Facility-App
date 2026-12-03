@@ -15,6 +15,7 @@ import '../../../core/application_state/localization_provider/localization_provi
 import '../../../core/application_state/logout_provider/logout_provider.dart';
 import '../../../core/application_state/menu_configuration_provider/menu_configuration_provider.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
+import '../../../core/router/app_navigation.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/app_snackbar.dart';

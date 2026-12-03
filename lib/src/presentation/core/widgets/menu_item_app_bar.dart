@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/extensions/app_localization.dart';
 import '../../../domain/entities/menu_configuration_entity.dart';
 import '../../../domain/entities/menu_item_key.dart';
 import '../application_state/menu_configuration_provider/menu_configuration_provider.dart';
-import '../router/routes.dart';
+import '../router/app_navigation.dart';
 import '../theme/theme.dart';
 import 'detail_app_bar.dart';
 import 'text/typography.dart';
@@ -38,7 +37,7 @@ class MenuItemAppBar extends ConsumerWidget implements PreferredSizeWidget {
   /// Look used while the server layout does not place this item anywhere.
   final bool isTabByDefault;
 
-  /// Back tap in the pushed-page look; defaults to popping, or to the Menu
+  /// Back tap in the pushed-page look; defaults to popping, or to the previous
   /// tab when there is nothing to pop (a drawer row that opened a tab branch).
   final VoidCallback? onBack;
 
@@ -85,15 +84,7 @@ class MenuItemAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
     return DetailAppBar(
       title: title,
-      onBack:
-          onBack ??
-          () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.goNamed(Routes.menu);
-            }
-          },
+      onBack: onBack ?? context.goBackOrToPreviousTab,
       actions: actions,
     );
   }

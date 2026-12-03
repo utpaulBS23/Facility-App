@@ -26,8 +26,8 @@ class _MenuItemTile extends StatelessWidget {
       onTap:
           onTap ??
           () => config.isShellRoute
-              ? context.goNamed(config.route)
-              : context.pushNamed(config.route),
+              ? context.openTab(config.route)
+              : context.openPage(config.route),
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: context.padding.p16,
