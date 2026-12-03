@@ -4,8 +4,9 @@ import 'package:gap/gap.dart';
 
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
-import '../../../../domain/entities/accessible_facility_entity.dart';
+import '../../../../domain/entities/login_entity.dart';
 import '../../../../domain/entities/stock_history/daily_stock_day_entity.dart';
+import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/router/app_navigation.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
@@ -51,6 +52,14 @@ class _DailyStockDaysPageState extends ConsumerState<DailyStockDaysPage> {
 
   void _openDay(DailyStockDayEntity day) {
     if (day.isMissing) {
+      // WHY: the Add entry pill is hidden without the permission; the whole
+      // row must not be a way around it.
+      final canCreate =
+          ref
+              .read(userSessionProvider)
+              ?.can(UserPermission.shiftStockCountCreate) ??
+          false;
+      if (!canCreate) return;
       context.openPage(
         Routes.stockEntry,
         extra: (facilityId: _facilityId, date: day.date),

@@ -7,8 +7,8 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/base/base.dart';
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
-import '../../../../domain/entities/accessible_facility_entity.dart';
 import '../../../../domain/entities/facility_entity.dart';
+import '../../../../domain/entities/login_entity.dart';
 import '../../../../domain/entities/menu_item_key.dart';
 import '../../../../core/utils/localized_text.dart';
 import '../../../core/application_state/localization_provider/localization_provider.dart';
@@ -178,16 +178,26 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                               // TEMP: hardcoded entry points for the stock
                               // history module while it runs on mock data.
                               // Remove once the server menu lists it.
-                              _MenuItemTile(
-                                config: _tempDailyStockConfig,
-                                title: context.locale.dailyStock,
+                              PermissionGate(
+                                permissions: const [
+                                  UserPermission.shiftStockCountView,
+                                ],
+                                child: _MenuItemTile(
+                                  config: _tempDailyStockConfig,
+                                  title: context.locale.dailyStock,
+                                ),
                               ),
-                              _MenuItemTile(
-                                config: _tempDailyStockConfig,
-                                title: context.locale.stockHistory,
-                                onTap: () => context.openPage(
-                                  Routes.stockHistory,
-                                  extra: 8,
+                              PermissionGate(
+                                permissions: const [
+                                  UserPermission.facilityStockTargetView,
+                                ],
+                                child: _MenuItemTile(
+                                  config: _tempDailyStockConfig,
+                                  title: context.locale.stockHistory,
+                                  onTap: () => context.openPage(
+                                    Routes.stockHistory,
+                                    extra: 8,
+                                  ),
                                 ),
                               ),
                               // WHY: notificationView permission not yet

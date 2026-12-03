@@ -3,7 +3,9 @@ import 'package:gap/gap.dart';
 
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../domain/entities/stock_history/daily_stock_facility_entity.dart';
+import '../../../../domain/entities/login_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../utils/stock_history_format.dart';
 import 'stock_action_pill.dart';
@@ -141,8 +143,13 @@ class DailyStockFacilityCard extends StatelessWidget {
                         ),
                       ),
                       if (facility.needsUpdate)
-                        StockActionPill.filled(
-                          label: context.locale.updateStock,
+                        PermissionGate(
+                          permissions: const [
+                            UserPermission.shiftStockCountCreate,
+                          ],
+                          child: StockActionPill.filled(
+                            label: context.locale.updateStock,
+                          ),
                         ),
                     ],
                   ),

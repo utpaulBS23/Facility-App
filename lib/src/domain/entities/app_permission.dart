@@ -107,6 +107,7 @@ enum UserPermission {
   stockAllocationView('stock_allocation.view'),
   shiftStockCountView('shift_stock_count.view'),
   shiftStockCountCreate('shift_stock_count.create'),
+  shiftStockCountLock('shift_stock_count.lock'),
 
   // Supply request
   supplyRequestView('supply_request.view'),

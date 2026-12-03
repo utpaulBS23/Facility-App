@@ -1,6 +1,9 @@
 import 'package:facility_management_app/src/core/di/dependency_injection.dart';
 import 'package:facility_management_app/src/core/gen/l10n/app_localizations.dart';
 import 'package:facility_management_app/src/data/datasources/stock_history_mock_datasource.dart';
+import 'package:facility_management_app/src/domain/entities/app_permission.dart';
+import 'package:facility_management_app/src/domain/entities/login_entity.dart';
+import 'package:facility_management_app/src/presentation/core/application_state/session_provider/session_provider.dart';
 import 'package:facility_management_app/src/presentation/core/theme/theme.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/view/daily_stock_day_detail_page.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/view/daily_stock_days_page.dart';
@@ -13,12 +16,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+class _Session extends UserSession {
+  _Session(this._permissions);
+
+  final Set<UserPermission> _permissions;
+
+  @override
+  UserSessionEntity? build() => UserSessionEntity(
+    permissions: _permissions,
+    accessibleFacilities: const [],
+  );
+}
+
+const _allStockPermissions = {
+  UserPermission.shiftStockCountView,
+  UserPermission.shiftStockCountCreate,
+  UserPermission.shiftStockCountLock,
+  UserPermission.facilityStockTargetView,
+};
+
 Future<void> _loadFont(String family, String asset) async {
   final loader = FontLoader(family)..addFont(rootBundle.load(asset));
   await loader.load();
 }
 
-Future<void> _pump(WidgetTester tester, Widget page, {Locale? locale}) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Widget page, {
+  Locale? locale,
+  Set<UserPermission> permissions = _allStockPermissions,
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -31,6 +58,7 @@ Future<void> _pump(WidgetTester tester, Widget page, {Locale? locale}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        userSessionProvider.overrideWith(() => _Session(permissions)),
         // No latency, so the data arrives on the next frame.
         stockHistoryMockDataSourceProvider.overrideWithValue(
           StockHistoryMockDataSource(),
@@ -160,5 +188,44 @@ void main() {
 
     expect(find.text('স্টক ইতিহাস'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without create and lock permissions the day has no actions', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    await _pump(
+      tester,
+      DailyStockDayDetailPage(
+        facilityId: 1,
+        date: DateTime(now.year, now.month, now.day),
+      ),
+      permissions: {UserPermission.shiftStockCountView},
+    );
+    await _settle(tester);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Edit entry'), findsNothing);
+    expect(find.text('Lock day'), findsNothing);
+  });
+
+  testWidgets('create without lock shows only Edit entry', (tester) async {
+    final now = DateTime.now();
+    await _pump(
+      tester,
+      DailyStockDayDetailPage(
+        facilityId: 1,
+        date: DateTime(now.year, now.month, now.day),
+      ),
+      permissions: {
+        UserPermission.shiftStockCountView,
+        UserPermission.shiftStockCountCreate,
+      },
+    );
+    await _settle(tester);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Edit entry'), findsOneWidget);
+    expect(find.text('Lock day'), findsNothing);
   });
 }

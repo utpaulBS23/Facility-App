@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../domain/entities/stock_history/daily_stock_day_entity.dart';
+import '../../../../domain/entities/login_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/status_dot_tag.dart';
 import '../utils/stock_history_format.dart';
 import 'stock_action_pill.dart';
@@ -111,7 +113,12 @@ class DailyStockDayTile extends StatelessWidget {
                 ),
                 Gap(spacing.s8),
                 if (missing)
-                  StockActionPill.tinted(label: context.locale.stockAddEntry)
+                  PermissionGate(
+                    permissions: const [UserPermission.shiftStockCountCreate],
+                    child: StockActionPill.tinted(
+                      label: context.locale.stockAddEntry,
+                    ),
+                  )
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,

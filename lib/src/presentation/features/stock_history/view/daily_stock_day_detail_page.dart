@@ -4,10 +4,12 @@ import 'package:gap/gap.dart';
 
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
+import '../../../../domain/entities/login_entity.dart';
 import '../../../../domain/entities/stock_history/daily_stock_day_detail_entity.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/detail_app_bar.dart';
+import '../../../core/widgets/permission_gate.dart';
 import '../riverpod/daily_stock_day_detail_provider.dart';
 import '../riverpod/stock_entry_actions_provider.dart';
 import '../sheets/edit_stock_entry_sheet.dart';
@@ -159,28 +161,41 @@ class _Content extends StatelessWidget {
             ],
           ),
         ),
-        if (!detail.isLocked) ...[
-          Gap(spacing.s12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: isBusy ? null : onEdit,
-                  icon: const Icon(Icons.edit_outlined),
-                  label: Text(context.locale.stockEditEntry),
+        if (!detail.isLocked)
+          PermissionSetScope(
+            builder: (context, held) {
+              final canEdit = held.contains(
+                UserPermission.shiftStockCountCreate,
+              );
+              final canLock = held.contains(UserPermission.shiftStockCountLock);
+              if (!canEdit && !canLock) return const SizedBox.shrink();
+
+              return Padding(
+                padding: EdgeInsets.only(top: spacing.s12),
+                child: Row(
+                  children: [
+                    if (canEdit)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: isBusy ? null : onEdit,
+                          icon: const Icon(Icons.edit_outlined),
+                          label: Text(context.locale.stockEditEntry),
+                        ),
+                      ),
+                    if (canEdit && canLock) Gap(spacing.s12),
+                    if (canLock)
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: isBusy ? null : onLock,
+                          icon: const Icon(Icons.lock_outline_rounded),
+                          label: Text(context.locale.stockLockDay),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-              Gap(spacing.s12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: isBusy ? null : onLock,
-                  icon: const Icon(Icons.lock_outline_rounded),
-                  label: Text(context.locale.stockLockDay),
-                ),
-              ),
-            ],
+              );
+            },
           ),
-        ],
       ],
     );
   }
