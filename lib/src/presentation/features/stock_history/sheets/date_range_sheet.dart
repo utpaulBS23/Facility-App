@@ -12,8 +12,8 @@ import '../utils/stock_history_format.dart';
 DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Opens the date range sheet. Resolves to the scope to apply, or null when
-/// dismissed. [countsByDay] marks the calendar and sizes the "Show N counts"
-/// button.
+/// dismissed. [countsByDay] marks the calendar days that have a count; the
+/// button shows how many days the range covers.
 Future<StockHistoryFilter?> showDateRangeSheet(
   BuildContext context, {
   required StockHistoryFilter initial,
@@ -89,15 +89,19 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
     });
   }
 
-  int get _countInRange {
+  /// How many calendar days the picked range covers, both ends included.
+  int get _selectedDays {
     final from = _from;
     final to = _to ?? from;
+    if (from == null || to == null) return 0;
 
-    return widget.countsByDay.entries
-        .where(
-          (e) => from == null || (!e.key.isBefore(from) && !e.key.isAfter(to!)),
-        )
-        .fold(0, (sum, e) => sum + e.value);
+    // WHY UTC: a local-time difference is off by an hour across a DST change.
+    return DateTime.utc(
+          to.year,
+          to.month,
+          to.day,
+        ).difference(DateTime.utc(from.year, from.month, from.day)).inDays +
+        1;
   }
 
   void _clear() => setState(() => _applyPreset(StockHistoryRange.all));
@@ -132,7 +136,11 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
             flex: 2,
             child: FilledButton(
               onPressed: _submit,
-              child: Text(context.locale.stockShowCounts(_countInRange)),
+              child: Text(
+                _from == null
+                    ? context.locale.stockShowAll
+                    : context.locale.stockShowDays(_selectedDays),
+              ),
             ),
           ),
         ],

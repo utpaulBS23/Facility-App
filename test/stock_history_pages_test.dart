@@ -5,6 +5,7 @@ import 'package:facility_management_app/src/domain/entities/login_entity.dart';
 import 'package:facility_management_app/src/domain/repositories/authentication_repository.dart';
 import 'package:facility_management_app/src/presentation/core/application_state/session_provider/session_provider.dart';
 import 'package:facility_management_app/src/presentation/core/theme/theme.dart';
+import 'package:facility_management_app/src/presentation/features/stock_history/sheets/date_range_sheet.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/view/daily_stock_day_detail_page.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/view/daily_stock_days_page.dart';
 import 'package:facility_management_app/src/presentation/features/stock_history/view/daily_stock_facilities_page.dart';
@@ -112,6 +113,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Select date range'), findsOneWidget);
     expect(find.text('Days with a stock count'), findsOneWidget);
+    expect(find.text('Show all'), findsOneWidget);
+
+    // The button counts the days the range covers, not the counts in them.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DateRangeSheet),
+        matching: find.text('Last 7 days'),
+      ),
+      warnIfMissed: true,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Show 7 days'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
