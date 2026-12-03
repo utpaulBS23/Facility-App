@@ -38,9 +38,17 @@ class StockHistoryMockDataSource {
   ];
 
   static const _facilities = <_MockFacility>[
-    _MockFacility(1, 'Mirpur-10 Public Toilet', 'Mirpur-10 Roundabout, Dhaka 1216'),
+    _MockFacility(
+      1,
+      'Mirpur-10 Public Toilet',
+      'Mirpur-10 Roundabout, Dhaka 1216',
+    ),
     _MockFacility(2, 'Gulshan-2 Toilet', 'Gulshan Circle-2, Dhaka 1212'),
-    _MockFacility(3, 'Farmgate Overbridge Toilet', 'Farmgate, Tejgaon, Dhaka 1215'),
+    _MockFacility(
+      3,
+      'Farmgate Overbridge Toilet',
+      'Farmgate, Tejgaon, Dhaka 1215',
+    ),
     _MockFacility(4, 'Vijay Sarani Metro Toilet', 'Bijoy Sarani, Dhaka 1215'),
   ];
 
@@ -97,7 +105,10 @@ class StockHistoryMockDataSource {
     required StockHistoryFilter filter,
   }) async {
     await _wait();
-    final item = _items.firstWhere((i) => i.id == itemId, orElse: () => _items.first);
+    final item = _items.firstWhere(
+      (i) => i.id == itemId,
+      orElse: () => _items.first,
+    );
     final facility = _facilities.first;
     final days = _records[facility.id]!.keys.toList()..sort();
 
@@ -242,12 +253,18 @@ class StockHistoryMockDataSource {
     // are "missing" (the ones before the last update are real gaps).
     final oldest = (records.keys.toList()..sort()).first;
     final all = <DailyStockDayEntity>[];
-    for (var d = _today; !d.isBefore(oldest); d = d.subtract(const Duration(days: 1))) {
+    for (
+      var d = _today;
+      !d.isBefore(oldest);
+      d = d.subtract(const Duration(days: 1))
+    ) {
       final record = records[d];
       if (record == null) {
         // Days after the last update are not gaps yet, except today's slot
         // for facilities that are behind — they all show as missing.
-        all.add(DailyStockDayEntity(date: d, status: DailyStockDayStatus.missing));
+        all.add(
+          DailyStockDayEntity(date: d, status: DailyStockDayStatus.missing),
+        );
         continue;
       }
       all.add(
@@ -367,7 +384,8 @@ class StockHistoryMockDataSource {
       by: _currentUser,
       updatedAt: DateTime.now(),
       opening: {
-        for (final item in _items) item.id: _openingFor(facilityId, item.id, day),
+        for (final item in _items)
+          item.id: _openingFor(facilityId, item.id, day),
       },
       consumed: {
         for (final item in _items) item.id: consumedByItem[item.id] ?? 0,
@@ -387,7 +405,8 @@ class StockHistoryMockDataSource {
     if (record == null || record.locked) return false;
 
     for (final item in _items) {
-      record.consumed[item.id] = consumedByItem[item.id] ?? record.consumed[item.id]!;
+      record.consumed[item.id] =
+          consumedByItem[item.id] ?? record.consumed[item.id]!;
     }
     record.edited = true;
     record.updatedAt = DateTime.now();
@@ -409,8 +428,10 @@ class StockHistoryMockDataSource {
 
   // ── Helpers ───────────────────────────────────────────────────────────
 
-  _MockFacility _facilityOf(int id) =>
-      _facilities.firstWhere((f) => f.id == id, orElse: () => _facilities.first);
+  _MockFacility _facilityOf(int id) => _facilities.firstWhere(
+    (f) => f.id == id,
+    orElse: () => _facilities.first,
+  );
 
   List<StockEntryLineEntity> _linesOf(_MockRecord record) => [
     for (final item in _items)
