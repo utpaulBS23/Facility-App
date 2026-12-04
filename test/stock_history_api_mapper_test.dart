@@ -47,6 +47,9 @@ void main() {
       expect(f[2].overdueDays, 89);
       expect(f[3].needsUpdate, isTrue);
       expect(f[3].lastBy, '');
+      expect(f[3].lastUpdated, isNull);
+      expect(f[3].lastConsumed, isNull);
+      expect(f[0].lastUpdated, DateTime(2026, 12, 2));
       expect(overview.overdueCount, 2);
       expect(overview.updatedThisWeekCount, 2);
     },

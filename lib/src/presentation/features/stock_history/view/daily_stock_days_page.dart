@@ -111,6 +111,10 @@ class _DailyStockDaysPageState extends ConsumerState<DailyStockDaysPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (facilities.length > 1) ...[
+                  Icon(Icons.apartment_rounded, color: color.primary),
+                  Gap(spacing.s8),
+                ],
                 Flexible(
                   child: Text(
                     title,

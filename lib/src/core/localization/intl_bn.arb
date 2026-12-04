@@ -1590,6 +1590,7 @@
   "stockStatusUpdated": "আপডেট হয়েছে",
   "stockStatusMissing": "এন্ট্রি নেই",
   "stockNoEntryForDay": "এই দিনের কোনো এন্ট্রি নেই",
+  "stockNeverUpdated": "এখনো কোনো এন্ট্রি নেই",
   "stockAddEntry": "এন্ট্রি দিন",
   "stockUsed": "ব্যবহৃত",
   "stockUpdatedByAt": "{by} · আপডেট {time}",

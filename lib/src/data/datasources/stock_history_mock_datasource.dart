@@ -275,6 +275,7 @@ class StockHistoryMockDataSource {
           by: record.by,
           updatedAt: record.updatedAt,
           consumed: record.totalConsumed,
+          isLocked: record.locked,
         ),
       );
     }

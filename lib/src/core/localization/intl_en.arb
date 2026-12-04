@@ -1786,6 +1786,7 @@
   "stockStatusUpdated": "Updated",
   "stockStatusMissing": "Missing entry",
   "stockNoEntryForDay": "No entry for this day",
+  "stockNeverUpdated": "No entries yet",
   "stockAddEntry": "Add entry",
   "stockUsed": "used",
   "stockUpdatedByAt": "{by} · Updated {time}",

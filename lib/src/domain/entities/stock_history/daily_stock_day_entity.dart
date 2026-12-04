@@ -12,6 +12,7 @@ class DailyStockDayEntity {
     this.by,
     this.updatedAt,
     this.consumed,
+    this.isLocked = false,
   });
 
   final DateTime date;
@@ -19,6 +20,9 @@ class DailyStockDayEntity {
   final String? by;
   final DateTime? updatedAt;
   final int? consumed;
+
+  /// A locked day can no longer be edited.
+  final bool isLocked;
 
   bool get isMissing => status == DailyStockDayStatus.missing;
 }

@@ -63,8 +63,12 @@ extension StockDayFacilityModelToEntity on StockDayFacilityModel {
       name: facilityName ?? '',
       address: address ?? '',
       freshness: freshness,
-      lastUpdated: _day(lastUpdatedDate, today),
-      lastConsumed: _qty(consumed),
+      // WHY nullable: a facility that never had an entry reports nulls, which
+      // must not read as "updated today, consumed 0".
+      lastUpdated: lastUpdatedDate == null
+          ? null
+          : _day(lastUpdatedDate, today),
+      lastConsumed: consumed == null ? null : _qty(consumed),
       lastBy: lastUpdatedBy ?? '',
       overdueDays: freshness == DailyStockFreshness.overdue && ago != null
           ? ago - 3
@@ -85,6 +89,7 @@ extension StockDayModelToEntity on StockDayModel {
       by: updatedByName,
       updatedAt: parseLocalIso(updatedAt),
       consumed: missing ? null : _qty(totalUsed),
+      isLocked: isLocked ?? false,
     );
   }
 }
