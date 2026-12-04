@@ -1180,3 +1180,59 @@ RefreshSavedAccountThumbnailUseCase refreshSavedAccountThumbnailUseCase(
     thumbnailRepository: ref.read(thumbnailRepositoryProvider),
   );
 }
+
+@riverpod
+GetStockItemHistoryUseCase getStockItemHistoryUseCase(Ref ref) {
+  return GetStockItemHistoryUseCase(
+    stockHistoryRepository: ref.read(stockHistoryRepositoryProvider),
+    authRepository: ref.read(authenticationRepositoryProvider),
+  );
+}
+
+@riverpod
+GetDailyStockOverviewUseCase getDailyStockOverviewUseCase(Ref ref) {
+  return GetDailyStockOverviewUseCase(
+    stockHistoryRepository: ref.read(stockHistoryRepositoryProvider),
+    authRepository: ref.read(authenticationRepositoryProvider),
+  );
+}
+
+@riverpod
+GetDailyStockDaysUseCase getDailyStockDaysUseCase(Ref ref) {
+  return GetDailyStockDaysUseCase(
+    stockHistoryRepository: ref.read(stockHistoryRepositoryProvider),
+    authRepository: ref.read(authenticationRepositoryProvider),
+  );
+}
+
+@riverpod
+GetDailyStockDayDetailUseCase getDailyStockDayDetailUseCase(Ref ref) {
+  return GetDailyStockDayDetailUseCase(
+    stockHistoryRepository: ref.read(stockHistoryRepositoryProvider),
+    authRepository: ref.read(authenticationRepositoryProvider),
+  );
+}
+
+@riverpod
+GetStockEntryFormUseCase getStockEntryFormUseCase(Ref ref) {
+  return GetStockEntryFormUseCase(
+    stockHistoryRepository: ref.read(stockHistoryRepositoryProvider),
+    authRepository: ref.read(authenticationRepositoryProvider),
+  );
+}
+
+@riverpod
+SaveStockDayUseCase saveStockDayUseCase(Ref ref) {
+  return SaveStockDayUseCase(
+    stockHistoryRepository: ref.read(stockHistoryRepositoryProvider),
+    authRepository: ref.read(authenticationRepositoryProvider),
+  );
+}
+
+@riverpod
+LockStockDayUseCase lockStockDayUseCase(Ref ref) {
+  return LockStockDayUseCase(
+    stockHistoryRepository: ref.read(stockHistoryRepositoryProvider),
+    authRepository: ref.read(authenticationRepositoryProvider),
+  );
+}

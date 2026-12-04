@@ -82,6 +82,11 @@ class Routes {
   static const String stock = '/stock';
   static const String stockAveraging = '/stock-averaging';
   static const String stockAveragingDetails = '/stock-averaging-details';
+  static const String stockHistory = '/stock-history';
+  static const String dailyStock = '/daily-stock';
+  static const String dailyStockDays = '/daily-stock/days';
+  static const String dailyStockDayDetail = '/daily-stock/day';
+  static const String stockEntry = '/stock-entry';
 
   static const String myProfile = '/my-profile';
   static const String editProfile = '/edit-profile';

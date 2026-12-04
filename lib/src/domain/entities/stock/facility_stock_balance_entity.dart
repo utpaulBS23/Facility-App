@@ -86,8 +86,12 @@ class FacilityStockBalanceResultEntity {
   const FacilityStockBalanceResultEntity({
     required this.items,
     required this.summary,
+    this.currentPage = 1,
+    this.hasMore = false,
   });
 
   final List<FacilityStockBalanceEntity> items;
   final FacilityStockBalanceSummaryEntity summary;
+  final int currentPage;
+  final bool hasMore;
 }

@@ -23,6 +23,11 @@ class CategoryFilterChips<T> extends StatelessWidget {
   /// so use it only for a short set that fits, or inside a `FittedBox`.
   final bool fitContent;
 
+  /// Up to this many chips share the width equally, each centred. More than
+  /// this keep their own width and scroll when they overflow, centred when
+  /// they fit, so long labels are never squeezed.
+  static const _maxEqualChips = 4;
+
   String _getLabel(BuildContext context, T category) {
     if (labelBuilder != null) {
       return labelBuilder!(context, category);
@@ -36,60 +41,49 @@ class CategoryFilterChips<T> extends StatelessWidget {
     final radius = context.dimensions.radius;
     final color = context.color;
 
-    final row = Row(
-      mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
-      children: categories.map((category) {
-        final isSelected = category == selectedCategory;
-        final label = _getLabel(context, category);
+    Widget chip(T category, {required bool expand}) {
+      final isSelected = category == selectedCategory;
+      final label = _getLabel(context, category);
 
-        final backgroundColor = switch (isSelected) {
-          true => color.onPrimary,
-          false => Colors.transparent,
-        };
-        final boxShadow = switch (isSelected) {
-          true => [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-          false => null,
-        };
-        final fontWeight = switch (isSelected) {
-          true => FontWeight.bold,
-          false => FontWeight.normal,
-        };
-        final textColor = switch (isSelected) {
-          true => color.primary,
-          false => color.text.secondary,
-        };
-
-        return GestureDetector(
-          onTap: () => onSelected(category),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.symmetric(
-              horizontal: spacing.s16,
-              vertical: spacing.s4,
-            ),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(radius.r20),
-              boxShadow: boxShadow,
-            ),
+      final chip = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onSelected(category),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(horizontal: spacing.s12),
+          // WHY centre: the chip fills the bar's height, so the label sits in
+          // the middle of it rather than hugging the top edge.
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected ? color.onPrimary : Colors.transparent,
+            borderRadius: BorderRadius.circular(radius.r20),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
             child: Text(
               label,
+              maxLines: 1,
+              textAlign: TextAlign.center,
               style: context.textStyle.labelLarge.copyWith(
-                fontWeight: fontWeight,
-                color: textColor,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? color.primary : color.text.secondary,
               ),
             ),
           ),
-        );
-      }).toList(),
-    );
+        ),
+      );
+
+      return expand ? Expanded(child: chip) : chip;
+    }
 
     return Container(
       height: spacing.s40,
@@ -98,9 +92,36 @@ class CategoryFilterChips<T> extends StatelessWidget {
         color: color.borderSubtle,
         borderRadius: BorderRadius.circular(radius.r20),
       ),
-      child: fitContent
-          ? row
-          : SingleChildScrollView(scrollDirection: Axis.horizontal, child: row),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          Widget row({required bool expand}) => Row(
+            mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final c in categories) chip(c, expand: expand)],
+          );
+
+          if (fitContent) return row(expand: false);
+          if (constraints.hasBoundedWidth &&
+              categories.length <= _maxEqualChips) {
+            return row(expand: true);
+          }
+
+          // WHY the min width: a short row stays centred, and a long one
+          // simply scrolls from its start.
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.hasBoundedWidth
+                    ? constraints.maxWidth
+                    : 0,
+              ),
+              child: row(expand: false),
+            ),
+          );
+        },
+      ),
     );
   }
 }

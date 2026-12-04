@@ -6,7 +6,6 @@ class _NewRequestBody extends StatelessWidget {
     required this.facilities,
     required this.onFacilityChanged,
     required this.items,
-    required this.availableItems,
     required this.onItemSelected,
     required this.onQuantityChanged,
     required this.onAddItem,
@@ -20,8 +19,8 @@ class _NewRequestBody extends StatelessWidget {
   final List<AccessibleFacilityEntity> facilities;
   final ValueChanged<int> onFacilityChanged;
   final List<RequestItemEntry> items;
-  final List<StockItemEntity> availableItems;
-  final void Function(int index, StockItemEntity item) onItemSelected;
+  final void Function(int index, FacilityStockBalanceEntity item)
+  onItemSelected;
   final void Function(int index, int quantity) onQuantityChanged;
   final VoidCallback onAddItem;
   final void Function(int index) onRemoveItem;
@@ -46,7 +45,7 @@ class _NewRequestBody extends StatelessWidget {
           Gap(spacing.s16),
           _ItemsNeededCard(
             items: items,
-            availableItems: availableItems,
+            facilityId: selectedFacilityId,
             onItemSelected: onItemSelected,
             onQuantityChanged: onQuantityChanged,
             onAddItem: onAddItem,

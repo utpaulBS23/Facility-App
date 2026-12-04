@@ -58,7 +58,12 @@ class _ManageAccountsView extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: dimensions.spacing.s24),
+        SizedBox(height: dimensions.spacing.s12),
+        Text(
+          context.locale.maxSavedAccountsNote(SignInUseCase.maxAccounts),
+          style: textStyle.bodySmall.copyWith(color: colors.text.secondary),
+        ),
+        SizedBox(height: dimensions.spacing.s12),
         Center(
           child: TextButton.icon(
             onPressed: onAddAnother,

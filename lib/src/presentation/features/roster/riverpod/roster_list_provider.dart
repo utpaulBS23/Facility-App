@@ -11,6 +11,7 @@ part 'roster_list_provider.g.dart';
 @riverpod
 class RosterList extends _$RosterList {
   int? _facilityId;
+  bool _loadingMore = false;
 
   @override
   AsyncValue<RosterListEntity?> build() {
@@ -46,5 +47,42 @@ class RosterList extends _$RosterList {
     final facilityId = _facilityId;
     if (facilityId == null) return;
     fetch(facilityId: facilityId);
+  }
+
+  /// Appends the next page of rosters. Does nothing while one is loading or
+  /// at the last page.
+  Future<void> loadMore() async {
+    final current = state.valueOrNull;
+    final facilityId = _facilityId;
+    if (current == null ||
+        facilityId == null ||
+        current.currentPage >= current.lastPage ||
+        _loadingMore) {
+      return;
+    }
+
+    _loadingMore = true;
+    try {
+      final result = await ref
+          .read(getRostersUseCaseProvider)
+          .call(facilityId: facilityId, page: current.currentPage + 1);
+
+      // WHY identical check: a reload (facility change, publish) while this
+      // page was in flight must not get the old list's page appended.
+      if (!identical(state.valueOrNull, current)) return;
+      // WHY quiet on error: the next scroll to the end tries again.
+      if (result case Success(:final data) when data != null) {
+        state = AsyncValue.data(
+          RosterListEntity(
+            rosters: [...current.rosters, ...data.rosters],
+            currentPage: data.currentPage,
+            lastPage: data.lastPage,
+            total: data.total,
+          ),
+        );
+      }
+    } finally {
+      _loadingMore = false;
+    }
   }
 }

@@ -15,6 +15,7 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/category_filter_chips.dart';
 import '../../../core/widgets/permission_gate.dart';
@@ -111,7 +112,9 @@ class _TravelExpensesPageState extends ConsumerState<TravelExpensesPage> {
           ),
           Expanded(
             child: expensesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => ListPageShimmer(
+                itemBuilder: (_) => const TravelExpenseItemShimmer(),
+              ),
               error: (err, _) => AppErrorWidget(
                 message: err.localizedMessage(context),
                 onRetry: () =>

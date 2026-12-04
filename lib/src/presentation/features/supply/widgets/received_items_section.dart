@@ -42,7 +42,12 @@ class _ReceivedItemsSection extends ConsumerWidget {
     );
 
     return deliveryAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => ListPageShimmer(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        count: 2,
+        itemBuilder: (_) => const TwoLineItemShimmer(),
+      ),
       error: (err, _) => AppErrorWidget(
         message: err.localizedMessage(context),
         onRetry: () => ref.invalidate(

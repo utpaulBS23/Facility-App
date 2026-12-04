@@ -14,15 +14,20 @@ class _UpdateStockBody extends ConsumerWidget {
     final spacing = context.dimensions.spacing;
     final catalogAsync = ref.watch(itemCatalogProvider(true));
     final countsAsync = ref.watch(shiftStockCountsProvider);
+    // WHY one skeleton for both fetches: the page shows nothing real until the
+    // catalog and the previous counts have both arrived.
+    final shimmer = ListPageShimmer(
+      itemBuilder: (_) => const StockCountItemShimmer(),
+    );
 
     return catalogAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => shimmer,
       error: (err, _) => AppErrorWidget(
         message: err.localizedMessage(context),
         onRetry: () => ref.invalidate(itemCatalogProvider(true)),
       ),
       data: (catalog) => countsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => shimmer,
         error: (err, _) => AppErrorWidget(
           message: err.localizedMessage(context),
           onRetry: () => ref.invalidate(shiftStockCountsProvider),

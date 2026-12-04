@@ -7,14 +7,15 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/base/base.dart';
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
-import '../../../../domain/entities/accessible_facility_entity.dart';
 import '../../../../domain/entities/facility_entity.dart';
+import '../../../../domain/entities/login_entity.dart';
 import '../../../../domain/entities/menu_item_key.dart';
 import '../../../../core/utils/localized_text.dart';
 import '../../../core/application_state/localization_provider/localization_provider.dart';
 import '../../../core/application_state/logout_provider/logout_provider.dart';
 import '../../../core/application_state/menu_configuration_provider/menu_configuration_provider.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
+import '../../../core/router/app_navigation.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/app_snackbar.dart';
@@ -30,6 +31,12 @@ part '../widgets/menu_header_section.dart';
 part '../widgets/menu_item_tile.dart';
 part '../widgets/menu_language_toggle.dart';
 part '../widgets/menu_logout_tile.dart';
+
+// TEMP: see the daily stock row in [_MenuPageState.build].
+const _tempDailyStockConfig = MenuItemConfig(
+  itemKey: MenuItemKey.stockBalance,
+  route: Routes.dailyStock,
+);
 
 class MenuPage extends ConsumerStatefulWidget {
   const MenuPage({super.key});
@@ -168,6 +175,18 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                           child: Column(
                             children: [
                               ...rows,
+                              // TEMP: hardcoded entry point for the daily
+                              // stock module. Remove once the server menu
+                              // lists it.
+                              PermissionGate(
+                                permissions: const [
+                                  UserPermission.shiftStockCountView,
+                                ],
+                                child: _MenuItemTile(
+                                  config: _tempDailyStockConfig,
+                                  title: context.locale.dailyStock,
+                                ),
+                              ),
                               // WHY: notificationView permission not yet
                               // granted by backend — show unconditionally
                               // until it is. It's always the last config

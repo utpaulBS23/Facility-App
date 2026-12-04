@@ -18,13 +18,13 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/duration_formatter.dart';
-import '../../../core/widgets/app_bar_filter_button.dart';
 import '../../../core/widgets/detail_app_bar.dart';
-import '../../../core/widgets/facility_picker_sheet.dart';
+import '../../../core/widgets/filter_icon_button.dart';
+import '../../../core/widgets/filter_sheet.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/month_filter_button.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/picker_sheet_states.dart';
-import '../../../core/widgets/selection_picker_sheet.dart';
 import '../../../core/widgets/app_time_field.dart';
 import '../../my_attendance/widgets/my_attendance_item.dart';
 import '../riverpod/attendance_provider.dart';
@@ -34,7 +34,7 @@ import '../../../../domain/entities/menu_item_key.dart';
 
 part '../widgets/attendance_approve_reject_bar.dart';
 part '../widgets/attendance_body.dart';
-part '../widgets/attendant_filter_sheet.dart';
+part '../widgets/attendance_filter_sheet.dart';
 part '../widgets/attendance_detail_check_card.dart';
 part '../widgets/attendance_detail_info_card.dart';
 part '../widgets/attendance_detail_main_card.dart';
@@ -59,9 +59,8 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
     with WidgetsBindingObserver {
   late String _selectedMonth;
   // WHY nullable, separate from _selectedMonth: picking a specific day
-  // overrides the month range for that query; picking a month (via
-  // MonthFilterButton) clears it back to whole-month mode. Both filters
-  // stay visible — only one is active at a time.
+  // overrides the month range for that query; picking a month (in the filter
+  // sheet) clears it back to whole-month mode — only one is active at a time.
   DateTime? _selectedDate;
   int? _selectedFacilityId;
   int? _selectedUserId;
@@ -229,39 +228,69 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
     context.pushNamed(Routes.applyLeave);
   }
 
-  Future<void> _pickFacility(List<AccessibleFacilityEntity> facilities) async {
-    final result = await showModalBottomSheet<({int? facilityId})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FacilityPickerSheet(
-        facilities: facilities,
-        selectedFacilityId: _selectedFacilityId,
-        includeAllOption: true,
-      ),
+  _AttendanceFilters get _currentFilters {
+    final parts = _selectedMonth.split('-');
+    return _AttendanceFilters(
+      tab: ref.read(selectedAttendanceTabProvider),
+      month: DateTime(int.parse(parts[0]), int.parse(parts[1])),
+      date: _selectedDate,
+      facilityId: _selectedFacilityId,
+      userId: _selectedUserId,
     );
-    if (result == null || result.facilityId == _selectedFacilityId) return;
-    // WHY reset attendant: the attendant list is scoped to the selected
-    // facility — a previously picked attendant may not belong to the newly
-    // picked one.
-    setState(() {
-      _selectedFacilityId = result.facilityId;
-      _selectedUserId = null;
-    });
   }
 
-  Future<void> _pickAttendant() async {
-    final result = await showModalBottomSheet<({int? value})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _AttendantFilterSheet(
-        facilityId: _selectedFacilityId,
-        selectedUserId: _selectedUserId,
-      ),
+  // WHY today and the primary facility: what the page opens on, so Reset and
+  // the active-filter dot both measure against it.
+  _AttendanceFilters get _defaultFilters {
+    final now = DateTime.now();
+    return _AttendanceFilters(
+      tab: AttendanceTab.attendants,
+      month: DateTime(now.year, now.month),
+      date: DateTime(now.year, now.month, now.day),
+      facilityId: _defaultFacilityId,
+      userId: null,
     );
-    if (result == null || result.value == _selectedUserId) return;
-    setState(() => _selectedUserId = result.value);
+  }
+
+  Future<void> _openFilters() async {
+    final session = ref.read(userSessionProvider);
+    final facilities =
+        session?.accessibleFacilities ?? const <AccessibleFacilityEntity>[];
+    final canSeeSupervisors =
+        session?.canAny(const [UserPermission.supervisorAttendanceView]) ??
+        false;
+    final canPickAttendant =
+        session?.canAny(const [
+          UserPermission.supervisorAttendanceView,
+          UserPermission.attendanceApprove,
+        ]) ??
+        false;
+
+    final result = await showFilterSheet<_AttendanceFilters>(
+      context,
+      initial: _currentFilters,
+      defaults: _defaultFilters,
+      sectionsBuilder: (context, draft, onChanged) =>
+          _attendanceFilterSections(
+            context,
+            draft: draft,
+            onChanged: onChanged,
+            facilities: facilities,
+            canSeeSupervisors: canSeeSupervisors,
+            canPickAttendant: canPickAttendant,
+          ),
+    );
+    if (result == null) return;
+
+    final month =
+        '${result.month.year}-${result.month.month.toString().padLeft(2, '0')}';
+    setState(() {
+      _selectedMonth = month;
+      _selectedDate = result.date;
+      _selectedFacilityId = result.facilityId;
+      _selectedUserId = result.userId;
+    });
+    ref.read(selectedAttendanceTabProvider.notifier).selectTab(result.tab);
   }
 
   @override
@@ -294,11 +323,6 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
     final supervisorsState = isSupervisors
         ? ref.watch(supervisorsProvider)
         : null;
-    final facilities =
-        ref.watch(userSessionProvider)?.accessibleFacilities ??
-        const <AccessibleFacilityEntity>[];
-    final hasFacilityFilter = _selectedFacilityId != _defaultFacilityId;
-    final hasAttendantFilter = _selectedUserId != null;
     final spacing = context.dimensions.spacing;
 
     return Scaffold(
@@ -308,60 +332,11 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
         fallbackTitle: context.locale.attendance,
         isTabByDefault: true,
         actions: [
-          PermissionGate(
-            permissions: const [UserPermission.supervisorAttendanceView],
-            child: AppBarFilterButton<AttendanceTab>(
-              title: context.locale.filters,
-              icon: Icons.filter_list_rounded,
-              tinted: false,
-              currentValue: tab,
-              options: [
-                (
-                  value: AttendanceTab.attendants,
-                  label: context.locale.attendants,
-                ),
-                (
-                  value: AttendanceTab.supervisors,
-                  label: context.locale.supervisors,
-                ),
-              ],
-              onSelected: (value) => ref
-                  .read(selectedAttendanceTabProvider.notifier)
-                  .selectTab(value),
-            ),
-          ),
-          MonthOrDateFilterButton(
-            month: DateTime(
-              int.parse(_selectedMonth.split('-')[0]),
-              int.parse(_selectedMonth.split('-')[1]),
-            ),
-            date: _selectedDate,
-            lastDate: DateTime.now(),
-            onMonthSelected: (date) => setState(() {
-              _selectedMonth =
-                  '${date.year}-${date.month.toString().padLeft(2, '0')}';
-              _selectedDate = null;
-            }),
-            onDateSelected: (date) => setState(() => _selectedDate = date),
-          ),
-          if (facilities.length > 1)
-            _FilterIconButton(
-              icon: Icons.apartment_outlined,
-              hasActiveFilter: hasFacilityFilter,
-              onPressed: () => _pickFacility(facilities),
-            ),
-          // WHY hidden on Supervisors: that endpoint has no person filter.
-          if (!isSupervisors)
-          PermissionGate(
-            permissions: const [
-              UserPermission.supervisorAttendanceView,
-              UserPermission.attendanceApprove,
-            ],
-            child: _FilterIconButton(
-              icon: Icons.person_outline_rounded,
-              hasActiveFilter: hasAttendantFilter,
-              onPressed: _pickAttendant,
-            ),
+          // WHY one icon: the date, facility, attendant and tab icons crowded
+          // the title; they live in the filter sheet now.
+          FilterIconButton(
+            hasActiveFilter: _currentFilters != _defaultFilters,
+            onPressed: _openFilters,
           ),
           Gap(spacing.s8),
         ],
@@ -375,7 +350,10 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
                 onItemTap: _onSupervisorTap,
                 onRefresh: () async => ref.invalidate(supervisorsProvider),
               ),
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => ListPageShimmer(
+                header: const SummaryCardShimmer(),
+                itemBuilder: (_) => const AttendanceItemShimmer(),
+              ),
               error: (err, _) =>
                   Center(child: Text(err.localizedMessage(context))),
             )
@@ -392,7 +370,10 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
                   scrollController: _scrollController,
                 ),
               ),
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => ListPageShimmer(
+                header: const SummaryCardShimmer(),
+                itemBuilder: (_) => const AttendantItemShimmer(),
+              ),
               error: (err, _) =>
                   Center(child: Text(err.localizedMessage(context))),
             ),
@@ -400,39 +381,3 @@ class _AttendancePageState extends ConsumerState<AttendancePage>
   }
 }
 
-class _FilterIconButton extends StatelessWidget {
-  const _FilterIconButton({
-    required this.icon,
-    required this.hasActiveFilter,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final bool hasActiveFilter;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = context.dimensions.spacing;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        IconButton(onPressed: onPressed, icon: Icon(icon)),
-        if (hasActiveFilter)
-          Positioned(
-            top: spacing.s8,
-            right: spacing.s8,
-            child: Container(
-              width: spacing.s8,
-              height: spacing.s8,
-              decoration: BoxDecoration(
-                color: context.color.primary,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}

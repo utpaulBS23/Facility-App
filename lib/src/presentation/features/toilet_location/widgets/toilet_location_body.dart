@@ -1,6 +1,6 @@
 part of '../view/toilet_location_page.dart';
 
-class _ToiletLocationBody extends StatelessWidget {
+class _ToiletLocationBody extends ConsumerWidget {
   const _ToiletLocationBody({
     required this.toiletsAsync,
     required this.selectedFilter,
@@ -22,7 +22,7 @@ class _ToiletLocationBody extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final spacing = context.dimensions.spacing;
     final padding = EdgeInsets.symmetric(
       horizontal: spacing.s16,
@@ -87,18 +87,22 @@ class _ToiletLocationBody extends StatelessWidget {
                 );
               }
 
-              return ListView.separated(
-                padding: EdgeInsets.all(spacing.s16),
-                itemCount: toilets.length,
-                separatorBuilder: (context, index) => Gap(spacing.s12),
-                itemBuilder: (context, index) {
-                  final toilet = toilets[index];
+              return LoadMoreListener(
+                onLoadMore: () => ref.read(toiletsProvider.notifier).loadMore(),
+                child: ListView.separated(
+                  padding: EdgeInsets.all(spacing.s16),
+                  itemCount: toilets.length + (page.list.hasMore ? 1 : 0),
+                  separatorBuilder: (context, index) => Gap(spacing.s12),
+                  itemBuilder: (context, index) {
+                    if (index == toilets.length) return const LoadMoreFooter();
+                    final toilet = toilets[index];
 
-                  return _ToiletCard(
-                    toilet: toilet,
-                    onTap: () => onToiletTap(toilet),
-                  );
-                },
+                    return _ToiletCard(
+                      toilet: toilet,
+                      onTap: () => onToiletTap(toilet),
+                    );
+                  },
+                ),
               );
             },
           ),

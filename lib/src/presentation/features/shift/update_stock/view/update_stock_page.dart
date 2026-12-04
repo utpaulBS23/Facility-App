@@ -13,6 +13,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_error_widget.dart';
+import '../../../../core/widgets/shimmer/shimmer.dart';
 import '../../../../core/widgets/permission_gate.dart';
 import '../../../../core/widgets/photo_picker_card.dart';
 import '../../../../core/widgets/text/typography.dart';

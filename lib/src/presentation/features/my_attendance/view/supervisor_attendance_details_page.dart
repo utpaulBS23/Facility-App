@@ -8,6 +8,7 @@ import '../../../../domain/entities/supervisor_attendance_detail_entity.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/detail_app_bar.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../riverpod/supervisor_attendance_detail_provider.dart';
 
 /// One supervisor's visits for one day: times, GPS check, checklist score.
@@ -37,7 +38,7 @@ class SupervisorAttendanceDetailsPage extends ConsumerWidget {
         subtitle: parsedDate == null ? null : DateFormatter.shiftDate(parsedDate),
       ),
       body: detailAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _DetailsShimmer(),
         error: (err, _) => Center(child: Text(err.localizedMessage(context))),
         data: (detail) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(
@@ -63,6 +64,81 @@ class SupervisorAttendanceDetailsPage extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Skeleton of the page below: summary card with three time tiles, the Visits
+/// heading, then two visit cards.
+class _DetailsShimmer extends StatelessWidget {
+  const _DetailsShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.dimensions.spacing;
+    final radius = context.dimensions.radius;
+
+    return AppShimmer(
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.all(spacing.s16),
+        children: [
+          ShimmerCardFrame(
+            padding: EdgeInsets.all(spacing.s12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ShimmerBox(width: spacing.s200, height: spacing.s20),
+                    ShimmerBox(
+                      width: spacing.s80,
+                      height: spacing.s24,
+                      borderRadius: BorderRadius.circular(radius.r6),
+                    ),
+                  ],
+                ),
+                Gap(spacing.s12),
+                Row(
+                  children: [
+                    for (var i = 0; i < 3; i++) ...[
+                      if (i > 0) Gap(spacing.s6),
+                      Expanded(
+                        child: ShimmerBox(
+                          height: spacing.s56,
+                          borderRadius: BorderRadius.circular(radius.r10),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Gap(spacing.s16),
+          ShimmerBox(width: spacing.s80, height: spacing.s20),
+          Gap(spacing.s8),
+          for (var i = 0; i < 2; i++) ...[
+            ShimmerCardFrame(
+              padding: EdgeInsets.all(spacing.s12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShimmerBox(width: spacing.s200, height: spacing.s16),
+                  Gap(spacing.s8),
+                  ShimmerBox(width: spacing.s120, height: spacing.s12),
+                  Gap(spacing.s12),
+                  ShimmerBox(height: spacing.s8),
+                  Gap(spacing.s12),
+                  ShimmerBox(width: spacing.s200, height: spacing.s12),
+                ],
+              ),
+            ),
+            Gap(spacing.s12),
+          ],
+        ],
       ),
     );
   }

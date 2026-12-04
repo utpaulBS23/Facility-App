@@ -69,6 +69,11 @@ import '../../features/report/view/profit_report_page.dart';
 import '../../features/stock/view/stock_averaging_details_page.dart';
 import '../../features/stock/view/stock_averaging_page.dart';
 import '../../features/stock/view/stock_page.dart';
+import '../../features/stock_history/view/daily_stock_day_detail_page.dart';
+import '../../features/stock_history/view/daily_stock_days_page.dart';
+import '../../features/stock_history/view/daily_stock_facilities_page.dart';
+import '../../features/stock_history/view/stock_entry_page.dart';
+import '../../features/stock_history/view/stock_history_page.dart';
 import '../../features/supply_request/view/supply_request_page.dart';
 import '../../features/tasks/view/assign_task_staff_page.dart';
 import '../../features/tasks/view/task_detail_page.dart';
@@ -217,6 +222,12 @@ GoRouter goRouter(Ref ref) {
         final subRoutePermissions = <UserPermission>[
           if (path == Routes.addTravelExpense)
             UserPermission.travelExpenseCreate
+          else if (path == Routes.stockHistory)
+            UserPermission.facilityStockTargetView
+          else if (path == Routes.stockEntry)
+            UserPermission.shiftStockCountCreate
+          else if (path.startsWith(Routes.dailyStock))
+            UserPermission.shiftStockCountView
           else if (path.startsWith('/claim-expense/details/')) ...[
             UserPermission.travelExpenseView,
             UserPermission.travelExpenseReview,

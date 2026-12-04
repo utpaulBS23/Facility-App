@@ -13,8 +13,8 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/app_error_widget.dart';
-import '../../../core/widgets/facility_filter_button.dart';
-import '../../../core/widgets/facility_picker_sheet.dart';
+import '../../../core/widgets/filter_icon_button.dart';
+import '../../../core/widgets/month_facility_filter.dart';
 import '../../../core/widgets/month_filter_button.dart';
 import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/text/typography.dart';
@@ -60,19 +60,38 @@ class _FacilityExpensePageState extends ConsumerState<FacilityExpensePage> {
     _fetch();
   }
 
-  Future<void> _onPickFacility(List<AccessibleFacilityEntity> facilities) async {
-    final result = await showModalBottomSheet<({int? facilityId})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FacilityPickerSheet(
-        facilities: facilities,
-        selectedFacilityId: _facilityId,
-        includeAllOption: true,
-      ),
+  DateTime get _monthDate => DateTime(
+    int.parse(_selectedMonth.split('-')[0]),
+    int.parse(_selectedMonth.split('-')[1]),
+  );
+
+  int? get _defaultFacilityId =>
+      ref.read(userSessionProvider)?.accessibleFacilities.primaryOrFirst?.id;
+
+  MonthFacilityFilter get _currentFilter =>
+      (month: _monthDate, facilityId: _facilityId);
+
+  MonthFacilityFilter get _defaultFilter {
+    final now = DateTime.now();
+    return (
+      month: DateTime(now.year, now.month),
+      facilityId: _defaultFacilityId,
     );
-    if (result == null || result.facilityId == _facilityId) return;
-    setState(() => _facilityId = result.facilityId);
+  }
+
+  Future<void> _openFilters(List<AccessibleFacilityEntity> facilities) async {
+    final result = await showMonthFacilityFilterSheet(
+      context,
+      current: _currentFilter,
+      defaults: _defaultFilter,
+      facilities: facilities,
+    );
+    if (result == null) return;
+    setState(() {
+      _selectedMonth =
+          '${result.month.year}-${result.month.month.toString().padLeft(2, '0')}';
+      _facilityId = result.facilityId;
+    });
     _fetch();
   }
 
@@ -103,20 +122,21 @@ class _FacilityExpensePageState extends ConsumerState<FacilityExpensePage> {
         itemKey: MenuItemKey.expenseEntry,
         fallbackTitle: context.locale.expenseTracking,
         actions: [
-          MonthFilterButton(
-            month: DateTime(
-              int.parse(_selectedMonth.split('-')[0]),
-              int.parse(_selectedMonth.split('-')[1]),
-            ),
-            lastDate: DateTime.now(),
-            onSelected: (date) => _onMonthChanged(
-              '${date.year}-${date.month.toString().padLeft(2, '0')}',
-            ),
-          ),
+          // WHY two shapes: with one facility the month is the only filter,
+          // and a lone filter keeps its own control; two or more go in the
+          // filter sheet.
           if (facilities.length > 1)
-            FacilityFilterButton(
-              hasSelection: _facilityId != null,
-              onTap: () => _onPickFacility(facilities),
+            FilterIconButton(
+              hasActiveFilter: _currentFilter != _defaultFilter,
+              onPressed: () => _openFilters(facilities),
+            )
+          else
+            MonthFilterButton(
+              month: _monthDate,
+              lastDate: DateTime.now(),
+              onSelected: (date) => _onMonthChanged(
+                '${date.year}-${date.month.toString().padLeft(2, '0')}',
+              ),
             ),
           Gap(spacing.s8),
         ],

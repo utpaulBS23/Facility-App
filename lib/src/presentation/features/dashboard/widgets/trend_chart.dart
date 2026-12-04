@@ -14,11 +14,15 @@ class TrendChart extends StatefulWidget {
     required this.labels,
     required this.series,
     this.subtitle,
+    this.onSeeAll,
     this.valuePrefix = '',
   });
 
   final String title;
   final String? subtitle;
+
+  /// Shows a "See all" link in the card header.
+  final VoidCallback? onSeeAll;
 
   /// One label per point, e.g. Mon..Sun.
   final List<String> labels;
@@ -50,6 +54,7 @@ class _TrendChartState extends State<TrendChart> {
       return ChartCard(
         title: widget.title,
         subtitle: widget.subtitle,
+        onSeeAll: widget.onSeeAll,
         child: const SizedBox.shrink(),
       );
     }
@@ -65,6 +70,7 @@ class _TrendChartState extends State<TrendChart> {
     return ChartCard(
       title: widget.title,
       subtitle: widget.subtitle,
+      onSeeAll: widget.onSeeAll,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -5,6 +5,7 @@ import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/cash_collection/cash_collection_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/item_stepper_input.dart';
 import '../../../core/widgets/text/typography.dart';
@@ -47,11 +48,11 @@ class ManualIncomeServicesSection extends StatelessWidget {
     }
 
     return async.when(
-      loading: () => Center(
-        child: Padding(
-          padding: EdgeInsets.all(spacing.s16),
-          child: const CircularProgressIndicator(),
-        ),
+      loading: () => ListPageShimmer(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        count: 3,
+        itemBuilder: (_) => const TwoLineItemShimmer(trailing: false),
       ),
       error: (error, _) => AppErrorWidget(
         message: error.localizedMessage(context),

@@ -10,6 +10,7 @@ import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/door_lock_entity.dart';
 import '../../../../domain/entities/facility_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../riverpod/door_lock_action_provider.dart';
@@ -286,7 +287,7 @@ class _DoorControlPageState extends ConsumerState<DoorControlPage> {
 
           return _buildBody(context, isLocked, actionState, states, _isFacilityOnline);
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const DetailPageShimmer(sections: 1, rows: 3),
         error: (error, _) =>
             Center(child: Text(error.localizedMessage(context))),
       ),
@@ -394,11 +395,11 @@ class _DoorControlPageState extends ConsumerState<DoorControlPage> {
             }
             return _buildGateCards(context, dimensions, gates, doorStatuses, locale, isLoading);
           },
-          loading: () => Center(
-            child: SizedBox(
+          loading: () => AppShimmer(
+            child: ShimmerBox(
               height: 48,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
+              borderRadius: BorderRadius.circular(
+                dimensions.radius.r10,
               ),
             ),
           ),

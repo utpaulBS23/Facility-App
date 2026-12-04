@@ -290,6 +290,15 @@ class Endpoints {
   static const String facilityStockBalanceHistory =
       '/partners/{partnerId}/facility-stock-balance/history';
 
+  /// Daily stock: one entry per facility per calendar day.
+  static const String stockDayFacilities =
+      '/partners/{partnerId}/stock-days/facilities';
+  static const String stockDays = '/partners/{partnerId}/stock-days';
+  static const String stockDayDetails =
+      '/partners/{partnerId}/stock-days/{date}';
+  static const String lockStockDay =
+      '/partners/{partnerId}/stock-days/{date}/lock';
+
   /// Task Occurrences — generated slots from `task_schedules`, never
   /// created/deleted via the API (nightly cron only).
   static const String taskOccurrences =

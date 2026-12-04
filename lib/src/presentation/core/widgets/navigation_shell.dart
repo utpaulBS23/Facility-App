@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +10,7 @@ import '../application_state/saved_account_sync_provider/saved_account_sync_prov
 import '../application_state/push_lifecycle_provider/push_lifecycle_provider.dart';
 import '../../features/notification/riverpod/app_notifications_provider.dart';
 import '../gen/assets.gen.dart';
+import '../router/app_navigation.dart';
 import '../router/routes.dart';
 import '../router/shell_tab_config.dart';
 import '../theme/theme.dart';
@@ -32,6 +34,14 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
   // so this reference stays valid for the stop() call below.
   late final PushLifecycle _pushLifecycle;
 
+  // WHY cached: the tab history outlives rebuilds and is also read by the
+  // screens' own back buttons (see AppNavigation).
+  late final ShellHistory _history;
+
+  // The first tab in the bar; the system back button ends here before it
+  // closes the app. Set on every build from the permitted tabs.
+  int _homeBranch = 0;
+
   // WHY here: the shell mounts once per authenticated session (fresh login or
   // restored at cold start) and outlives tab switches, so it is the one place
   // that covers "after login" without touching the login flow. The backend
@@ -40,6 +50,8 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _history = ref.read(shellHistoryProvider)
+      ..onBranchShown(statefulNavigationShell.currentIndex);
     ref.read(menuConfigProvider.notifier).refresh();
     ref.read(savedAccountSyncProvider.notifier).start();
 
@@ -63,7 +75,9 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Door relay failed. Your access has been refunded.'),
+        content: const Text(
+          'Door relay failed. Your access has been refunded.',
+        ),
         backgroundColor: Colors.red.shade700,
         duration: const Duration(seconds: 5),
         action: SnackBarAction(
@@ -75,6 +89,30 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
         ),
       ),
     );
+  }
+
+  @override
+  void didUpdateWidget(NavigationShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _history.onBranchShown(statefulNavigationShell.currentIndex);
+  }
+
+  // System back on a tab with nothing above it: the tab we came from, then the
+  // first tab, and only then leave the app.
+  void _onSystemBack() {
+    final previous = _history.takePrevious();
+    if (previous != null) {
+      statefulNavigationShell.goBranch(previous);
+
+      return;
+    }
+    if (statefulNavigationShell.currentIndex != _homeBranch) {
+      _history.suppressNext();
+      statefulNavigationShell.goBranch(_homeBranch);
+
+      return;
+    }
+    SystemNavigator.pop();
   }
 
   @override
@@ -149,6 +187,9 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
     MenuConfigurationEntity? menuConfig,
   ) {
     final visibleTabs = permittedShellTabs(permissions, menuConfig: menuConfig);
+    if (visibleTabs.isNotEmpty) {
+      _homeBranch = visibleTabs.first.config.branchIndex;
+    }
 
     // WHY: a branch the server did not put in the bar (a drawer row that opened
     // a tab page) is reached from the Menu tab, so that tab stays highlighted.
@@ -168,27 +209,35 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
             .firstWhere((tab) => tab.route == Routes.tracking)
             .branchIndex;
 
-    return Scaffold(
-      body: statefulNavigationShell,
-      bottomNavigationBar: visibleTabs.length < 2 || isFullScreenBranch
-          ? null
-          : BottomNavigationBar(
-              selectedItemColor: context.color.primary,
-              unselectedItemColor: context.color.text.muted,
-              unselectedLabelStyle: context.textStyle.labelMedium12,
-              selectedLabelStyle: context.textStyle.labelMedium12,
-              currentIndex: selectedIndex < 0 ? 0 : selectedIndex,
-              onTap: (index) =>
-                  _onTabSelected(visibleTabs: visibleTabs, index: index),
-              items: [
-                for (final tab in visibleTabs)
-                  _navItem(
-                    context,
-                    asset: tab.config.icon,
-                    label: tab.label(context),
-                  ),
-              ],
-            ),
+    // WHY PopScope: go_router offers the back press to every navigator above
+    // the shell first, so this only fires when no page is left to pop.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onSystemBack();
+      },
+      child: Scaffold(
+        body: statefulNavigationShell,
+        bottomNavigationBar: visibleTabs.length < 2 || isFullScreenBranch
+            ? null
+            : BottomNavigationBar(
+                selectedItemColor: context.color.primary,
+                unselectedItemColor: context.color.text.muted,
+                unselectedLabelStyle: context.textStyle.labelMedium12,
+                selectedLabelStyle: context.textStyle.labelMedium12,
+                currentIndex: selectedIndex < 0 ? 0 : selectedIndex,
+                onTap: (index) =>
+                    _onTabSelected(visibleTabs: visibleTabs, index: index),
+                items: [
+                  for (final tab in visibleTabs)
+                    _navItem(
+                      context,
+                      asset: tab.config.icon,
+                      label: tab.label(context),
+                    ),
+                ],
+              ),
+      ),
     );
   }
 }

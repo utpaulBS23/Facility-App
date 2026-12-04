@@ -3,7 +3,7 @@ part of '../view/new_request_page.dart';
 class _ItemsNeededCard extends StatelessWidget {
   const _ItemsNeededCard({
     required this.items,
-    required this.availableItems,
+    required this.facilityId,
     required this.onItemSelected,
     required this.onQuantityChanged,
     required this.onAddItem,
@@ -11,8 +11,9 @@ class _ItemsNeededCard extends StatelessWidget {
   });
 
   final List<RequestItemEntry> items;
-  final List<StockItemEntity> availableItems;
-  final void Function(int index, StockItemEntity item) onItemSelected;
+  final int? facilityId;
+  final void Function(int index, FacilityStockBalanceEntity item)
+  onItemSelected;
   final void Function(int index, int quantity) onQuantityChanged;
   final VoidCallback onAddItem;
   final void Function(int index) onRemoveItem;
@@ -63,7 +64,9 @@ class _ItemsNeededCard extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: context.color.error,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.dimensions.radius.r6),
+                      borderRadius: BorderRadius.circular(
+                        context.dimensions.radius.r6,
+                      ),
                     ),
                   ),
                   onPressed: () => Navigator.pop(context, true),
@@ -86,20 +89,20 @@ class _ItemsNeededCard extends StatelessWidget {
   Future<void> _onPickItem(
     BuildContext context,
     int index,
-    StockItemEntity? selected,
+    int? selectedItemId,
   ) async {
-    final result = await showModalBottomSheet<({StockItemEntity value})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => SelectionPickerSheet<StockItemEntity>(
-        title: context.locale.selectItem,
-        options: [
-          for (final item in availableItems) (value: item, label: item.localizedName(context.languageCode)),
-        ],
-        isSelected: (value) => value.id == selected?.id,
-      ),
-    );
+    final facility = facilityId;
+    if (facility == null) return;
+    final result =
+        await showModalBottomSheet<({FacilityStockBalanceEntity value})>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => ItemPickerSheet(
+            facilityId: facility,
+            selectedItemId: selectedItemId,
+          ),
+        );
     if (result == null) return;
     onItemSelected(index, result.value);
   }
@@ -132,10 +135,8 @@ class _ItemsNeededCard extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: items.length,
-            separatorBuilder: (context, index) => Divider(
-              color: color.borderSubtle,
-              height: spacing.s24,
-            ),
+            separatorBuilder: (context, index) =>
+                Divider(color: color.borderSubtle, height: spacing.s24),
             itemBuilder: (context, index) {
               final item = items[index];
               return Column(
@@ -149,13 +150,8 @@ class _ItemsNeededCard extends StatelessWidget {
                           icon: Icons.inventory_2_outlined,
                           value: item.itemName,
                           placeholder: context.locale.selectItem,
-                          onTap: () => _onPickItem(
-                            context,
-                            index,
-                            availableItems
-                                .where((s) => s.id == item.stockItemId)
-                                .firstOrNull,
-                          ),
+                          onTap: () =>
+                              _onPickItem(context, index, item.stockItemId),
                         ),
                       ),
                       if (items.length > 1) ...[

@@ -254,6 +254,13 @@ ItemCatalogRepository itemCatalogRepository(Ref ref) {
 }
 
 @Riverpod(keepAlive: true)
+StockHistoryRepository stockHistoryRepository(Ref ref) {
+  return StockHistoryRepositoryImpl(
+    remote: ref.read(restClientServiceProvider),
+  );
+}
+
+@Riverpod(keepAlive: true)
 StockRepository stockRepository(Ref ref) {
   return StockRepositoryImpl(remote: ref.read(restClientServiceProvider));
 }

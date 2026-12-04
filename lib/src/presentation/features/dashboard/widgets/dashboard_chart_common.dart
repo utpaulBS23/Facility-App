@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/extensions/app_numbers.dart';
+import '../../../../core/extensions/app_localization.dart';
 import '../../../core/theme/theme.dart';
 import 'dashboard_tone.dart';
 
@@ -119,11 +119,15 @@ class ChartCard extends StatelessWidget {
     required this.title,
     required this.child,
     this.subtitle,
+    this.onSeeAll,
   });
 
   final String title;
   final String? subtitle;
   final Widget child;
+
+  /// Shows a "See all" link in the header that opens the full page.
+  final VoidCallback? onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -142,23 +146,46 @@ class ChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: context.textStyle.labelLarge.copyWith(
-              color: c.text.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (subtitle != null && subtitle.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.only(top: spacing.s2),
-              child: Text(
-                subtitle,
-                style: context.textStyle.bodySmall.copyWith(
-                  color: c.text.secondary,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: context.textStyle.labelLarge.copyWith(
+                        color: c.text.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (subtitle != null && subtitle.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: spacing.s2),
+                        child: Text(
+                          subtitle,
+                          style: context.textStyle.bodySmall.copyWith(
+                            color: c.text.secondary,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            ),
+              if (onSeeAll != null)
+                InkWell(
+                  onTap: onSeeAll,
+                  child: Text(
+                    '${context.locale.seeAll} ›',
+                    style: context.textStyle.labelMedium12.copyWith(
+                      color: c.text.brand,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           SizedBox(height: spacing.s12),
           child,
         ],

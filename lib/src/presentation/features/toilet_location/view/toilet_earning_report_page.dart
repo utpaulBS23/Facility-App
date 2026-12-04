@@ -9,9 +9,9 @@ import '../../../../domain/entities/master_data_entity.dart';
 import '../../../../domain/entities/toilet_location/facility_monthly_report_entity.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/detail_app_bar.dart';
-import '../../../core/widgets/loading_indicator.dart';
 import '../../dashboard/widgets/dashboard_tone.dart';
 import '../../facility_expense/riverpod/submit_expense_provider/expense_dropdowns_provider.dart';
 import '../../additional_income/riverpod/submit_income_provider/income_type_options_provider.dart';
@@ -121,9 +121,12 @@ class _ToiletEarningReportPageState
             ),
             gap,
             report.when(
-              loading: () => Padding(
-                padding: EdgeInsets.symmetric(vertical: spacing.s32),
-                child: const Center(child: LoadingIndicator()),
+              loading: () => ListPageShimmer(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                header: const StatTilesShimmer(count: 2),
+                count: 3,
+                itemBuilder: (_) => const TwoLineItemShimmer(),
               ),
               error: (e, _) => SizedBox(
                 height: 240,

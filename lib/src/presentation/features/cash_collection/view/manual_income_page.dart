@@ -9,9 +9,9 @@ import '../../../../domain/entities/menu_item_key.dart';
 import '../../../core/application_state/session_provider/session_provider.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/widgets/facility_filter_button.dart';
-import '../../../core/widgets/facility_picker_sheet.dart';
+import '../../../core/widgets/filter_icon_button.dart';
 import '../../../core/widgets/menu_item_app_bar.dart';
+import '../../../core/widgets/month_facility_filter.dart';
 import '../../../core/widgets/month_filter_button.dart';
 import '../../../core/widgets/permission_gate.dart';
 import '../widgets/manual_income_tab.dart';
@@ -33,21 +33,27 @@ class _ManualIncomePageState extends ConsumerState<ManualIncomePage> {
   String get _monthParam =>
       '${_month.year}-${_month.month.toString().padLeft(2, '0')}';
 
-  Future<void> _onPickFacility(
-    List<AccessibleFacilityEntity> facilities,
-  ) async {
-    final result = await showModalBottomSheet<({int? facilityId})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FacilityPickerSheet(
-        facilities: facilities,
-        selectedFacilityId: _facilityId,
-        includeAllOption: true,
-      ),
+  MonthFacilityFilter get _currentFilter =>
+      (month: _month, facilityId: _facilityId);
+
+  // WHY every facility, this month: what the page opens on.
+  MonthFacilityFilter get _defaultFilter {
+    final now = DateTime.now();
+    return (month: DateTime(now.year, now.month), facilityId: null);
+  }
+
+  Future<void> _openFilters(List<AccessibleFacilityEntity> facilities) async {
+    final result = await showMonthFacilityFilterSheet(
+      context,
+      current: _currentFilter,
+      defaults: _defaultFilter,
+      facilities: facilities,
     );
-    if (result == null || result.facilityId == _facilityId) return;
-    setState(() => _facilityId = result.facilityId);
+    if (result == null) return;
+    setState(() {
+      _month = result.month;
+      _facilityId = result.facilityId;
+    });
   }
 
   @override
@@ -63,16 +69,20 @@ class _ManualIncomePageState extends ConsumerState<ManualIncomePage> {
         itemKey: MenuItemKey.manualIncome,
         fallbackTitle: context.locale.manualIncome,
         actions: [
-          MonthFilterButton(
-            month: _month,
-            lastDate: DateTime.now(),
-            onSelected: (date) =>
-                setState(() => _month = DateTime(date.year, date.month)),
-          ),
+          // WHY two shapes: with one facility the month is the only filter,
+          // and a lone filter keeps its own control; two or more go in the
+          // filter sheet.
           if (facilities.length > 1)
-            FacilityFilterButton(
-              hasSelection: _facilityId != null,
-              onTap: () => _onPickFacility(facilities),
+            FilterIconButton(
+              hasActiveFilter: _currentFilter != _defaultFilter,
+              onPressed: () => _openFilters(facilities),
+            )
+          else
+            MonthFilterButton(
+              month: _month,
+              lastDate: DateTime.now(),
+              onSelected: (date) =>
+                  setState(() => _month = DateTime(date.year, date.month)),
             ),
           Gap(spacing.s8),
         ],

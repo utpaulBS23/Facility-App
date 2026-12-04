@@ -11,6 +11,7 @@ import '../../../../core/logger/log.dart';
 import '../../../../domain/entities/partner_staff_entity.dart';
 import '../../../../domain/entities/task_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/staff_tile.dart';
@@ -124,8 +125,9 @@ class _AssignTaskStaffPageState extends ConsumerState<AssignTaskStaffPage> {
             ),
             Expanded(
               child: staffState.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator.adaptive()),
+                loading: () => ListPageShimmer(
+                  itemBuilder: (_) => const StaffTileShimmer(),
+                ),
                 error: (err, _) => Center(
                   child: Text(
                     err.localizedMessage(context),

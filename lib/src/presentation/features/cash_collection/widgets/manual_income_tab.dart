@@ -6,6 +6,7 @@ import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/cash_collection/cash_collection_entity.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../core/widgets/text/typography.dart';
@@ -45,9 +46,12 @@ class ManualIncomeTab extends ConsumerWidget {
             message: error.localizedMessage(context),
             onRetry: () => ref.invalidate(provider),
           ),
-          _ => Padding(
-            padding: EdgeInsets.symmetric(vertical: spacing.s48),
-            child: const Center(child: CircularProgressIndicator()),
+          _ => ListPageShimmer(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            header: const StatTilesShimmer(count: 2),
+            count: 4,
+            itemBuilder: (_) => const TwoLineItemShimmer(),
           ),
         },
       ),

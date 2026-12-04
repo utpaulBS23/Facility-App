@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/extensions/app_localization.dart';
 import '../theme/theme.dart';
+import 'app_segmented_switch.dart';
 
 /// Opens the month picker dialog; [onSelected] gets the first day of the
 /// chosen month.
@@ -14,10 +15,18 @@ Future<void> showMonthPickerDialog(
 }) {
   return showDialog<void>(
     context: context,
-    builder: (_) => _MonthPickerDialog(
-      initialDate: month,
-      lastDate: lastDate,
-      onSelected: onSelected,
+    builder: (_) => AlertDialog(
+      content: SizedBox(
+        width: double.maxFinite,
+        child: MonthGridPicker(
+          selected: month,
+          lastDate: lastDate,
+          onSelected: (picked) {
+            onSelected(picked);
+            Navigator.of(context).pop();
+          },
+        ),
+      ),
     ),
   );
 }
@@ -58,63 +67,103 @@ class MonthFilterButton extends StatelessWidget {
   }
 }
 
-enum _PickerMode { month, day }
-
-/// One trigger + dialog that picks either a whole month or a single day —
-/// shared by any list page that can scope its data either way (Attendance).
-class MonthOrDateFilterButton extends StatelessWidget {
-  const MonthOrDateFilterButton({
+/// A year header with a 3-column grid of its twelve months. [onSelected] gets
+/// the first day of the tapped month; months after [lastDate] are disabled.
+///
+/// WHY public: the month dialog, the month-or-day panel and the filter sheets'
+/// month sections all draw this same grid.
+class MonthGridPicker extends StatefulWidget {
+  const MonthGridPicker({
     super.key,
-    required this.month,
-    required this.date,
+    required this.selected,
     required this.lastDate,
-    required this.onMonthSelected,
-    required this.onDateSelected,
+    required this.onSelected,
   });
 
-  /// The first day of the currently selected month (used when [date] is
-  /// null).
-  final DateTime month;
-
-  /// The specific day selected, if any — takes precedence over [month] when
-  /// set.
-  final DateTime? date;
+  /// The month shown as selected (any day in it).
+  final DateTime selected;
   final DateTime lastDate;
-  final ValueChanged<DateTime> onMonthSelected;
-  final ValueChanged<DateTime> onDateSelected;
+  final ValueChanged<DateTime> onSelected;
 
-  Future<void> _pick(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (_) => _MonthOrDatePickerDialog(
-        initialMonth: month,
-        initialDate: date,
-        lastDate: lastDate,
-        onMonthSelected: onMonthSelected,
-        onDateSelected: onDateSelected,
-      ),
-    );
-  }
+  @override
+  State<MonthGridPicker> createState() => _MonthGridPickerState();
+}
+
+class _MonthGridPickerState extends State<MonthGridPicker> {
+  late int _year = widget.selected.year;
+
+  String _monthLabel(BuildContext context, int month) => DateFormat(
+    'MMM',
+    Localizations.localeOf(context).languageCode,
+  ).format(DateTime(2000, month));
+
+  bool _isDisabled(int month) => DateTime(
+    _year,
+    month,
+  ).isAfter(DateTime(widget.lastDate.year, widget.lastDate.month));
 
   @override
   Widget build(BuildContext context) {
-    final label = date != null
-        ? DateFormat('d MMM yyyy').format(date!)
-        : DateFormat('MMM yyyy').format(month);
+    final spacing = context.dimensions.spacing;
 
-    return TextButton.icon(
-      onPressed: () => _pick(context),
-      icon: Icon(
-        date != null ? Icons.event_outlined : Icons.calendar_month_outlined,
-        size: 18,
-      ),
-      label: Text(label),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.chevron_left),
+              onPressed: () => setState(() => _year--),
+            ),
+            Text(_year.toString(), style: context.textStyle.titleMedium),
+            IconButton(
+              icon: const Icon(Icons.chevron_right),
+              onPressed: _year >= widget.lastDate.year
+                  ? null
+                  : () => setState(() => _year++),
+            ),
+          ],
+        ),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: spacing.s8,
+            crossAxisSpacing: spacing.s8,
+            childAspectRatio: 2,
+          ),
+          itemCount: 12,
+          itemBuilder: (context, i) {
+            final month = i + 1;
+            final isSelected =
+                _year == widget.selected.year && month == widget.selected.month;
+            return TextButton(
+              onPressed: _isDisabled(month)
+                  ? null
+                  : () => widget.onSelected(DateTime(_year, month)),
+              style: TextButton.styleFrom(
+                backgroundColor: isSelected ? context.color.primary : null,
+                foregroundColor: isSelected ? context.color.onPrimary : null,
+              ),
+              child: Text(_monthLabel(context, month)),
+            );
+          },
+        ),
+      ],
     );
   }
 }
 
-class _MonthOrDatePickerDialog extends StatefulWidget {
-  const _MonthOrDatePickerDialog({
+enum _PickerMode { month, day }
+
+/// The month-or-day picker body — a Month/Date switch over a month grid or a
+/// calendar. The host decides what a pick does; the filter sheet records it in
+/// its draft and stays open.
+class MonthOrDatePickerPanel extends StatefulWidget {
+  const MonthOrDatePickerPanel({
+    super.key,
     required this.initialMonth,
     required this.initialDate,
     required this.lastDate,
@@ -129,119 +178,46 @@ class _MonthOrDatePickerDialog extends StatefulWidget {
   final ValueChanged<DateTime> onDateSelected;
 
   @override
-  State<_MonthOrDatePickerDialog> createState() =>
-      _MonthOrDatePickerDialogState();
+  State<MonthOrDatePickerPanel> createState() => _MonthOrDatePickerPanelState();
 }
 
-class _MonthOrDatePickerDialogState extends State<_MonthOrDatePickerDialog> {
-  late _PickerMode _mode;
-  late DateTime _current;
-
-  @override
-  void initState() {
-    super.initState();
-    _mode = widget.initialDate != null ? _PickerMode.day : _PickerMode.month;
-    _current = DateTime(widget.initialMonth.year, widget.initialMonth.month);
-  }
-
-  String _monthLabel(BuildContext context, int month) => DateFormat(
-    'MMM',
-    Localizations.localeOf(context).languageCode,
-  ).format(DateTime(2000, month));
-
-  bool _isDisabled(int year, int month) {
-    final date = DateTime(year, month);
-    return date.isAfter(DateTime(widget.lastDate.year, widget.lastDate.month));
-  }
+class _MonthOrDatePickerPanelState extends State<MonthOrDatePickerPanel> {
+  late _PickerMode _mode = widget.initialDate != null
+      ? _PickerMode.day
+      : _PickerMode.month;
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: SegmentedButton<_PickerMode>(
-        segments: [
-          ButtonSegment(
-            value: _PickerMode.month,
-            label: Text(context.locale.month),
-          ),
-          ButtonSegment(
-            value: _PickerMode.day,
-            label: Text(context.locale.date),
-          ),
-        ],
-        selected: {_mode},
-        style: SegmentedButton.styleFrom(
-          selectedBackgroundColor: context.color.primary,
-          selectedForegroundColor: context.color.onPrimary,
-        ),
-        showSelectedIcon: false,
-        onSelectionChanged: (selection) =>
-            setState(() => _mode = selection.first),
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: _mode == _PickerMode.month
-            ? _monthGrid(context)
-            : _dayGrid(context),
-      ),
-    );
-  }
-
-  Widget _monthGrid(BuildContext context) {
-    final spacing = context.dimensions.spacing;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.chevron_left),
-              onPressed: () =>
-                  setState(() => _current = DateTime(_current.year - 1)),
+        AppSegmentedSwitch<_PickerMode>(
+          segments: [
+            (
+              value: _PickerMode.month,
+              label: context.locale.month,
+              icon: Icons.calendar_month_outlined,
             ),
-            Text(_current.year.toString(), style: context.textStyle.titleMedium),
-            IconButton(
-              icon: const Icon(Icons.chevron_right),
-              onPressed: _current.year >= widget.lastDate.year
-                  ? null
-                  : () => setState(() => _current = DateTime(_current.year + 1)),
+            (
+              value: _PickerMode.day,
+              label: context.locale.date,
+              icon: Icons.event_outlined,
             ),
           ],
+          selected: _mode,
+          onChanged: (mode) => setState(() => _mode = mode),
         ),
-        GridView.builder(
-          shrinkWrap: true,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: spacing.s8,
-            crossAxisSpacing: spacing.s8,
-            childAspectRatio: 2,
-          ),
-          itemCount: 12,
-          itemBuilder: (context, i) {
-            final month = i + 1;
-            final disabled = _isDisabled(_current.year, month);
-            // WHY the picked day's month wins: the trigger shows that day,
-            // so its month is the one that reads as selected.
-            final selectedMonth = widget.initialDate ?? widget.initialMonth;
-            final isSelected =
-                _current.year == selectedMonth.year &&
-                month == selectedMonth.month;
-            return TextButton(
-              onPressed: disabled
-                  ? null
-                  : () {
-                      widget.onMonthSelected(DateTime(_current.year, month));
-                      Navigator.of(context).pop();
-                    },
-              style: TextButton.styleFrom(
-                backgroundColor: isSelected ? context.color.primary : null,
-                foregroundColor: isSelected ? context.color.onPrimary : null,
-              ),
-              child: Text(_monthLabel(context, month)),
-            );
-          },
-        ),
+        SizedBox(height: context.dimensions.spacing.s16),
+        if (_mode == _PickerMode.month)
+          // WHY the picked day's month wins: the trigger shows that day, so
+          // its month is the one that reads as selected.
+          MonthGridPicker(
+            selected: widget.initialDate ?? widget.initialMonth,
+            lastDate: widget.lastDate,
+            onSelected: widget.onMonthSelected,
+          )
+        else
+          _dayGrid(context),
       ],
     );
   }
@@ -256,105 +232,15 @@ class _MonthOrDatePickerDialogState extends State<_MonthOrDatePickerDialog> {
           onPrimary: context.color.onPrimary,
         ),
       ),
+      // WHY keyed on the picked day: the sheet keeps this panel alive across
+      // a month pick, and the calendar would otherwise keep showing the old
+      // day as selected.
       child: CalendarDatePicker(
+        key: ValueKey(widget.initialDate),
         initialDate: widget.initialDate ?? widget.lastDate,
         firstDate: DateTime(2020),
         lastDate: widget.lastDate,
-        onDateChanged: (picked) {
-          widget.onDateSelected(picked);
-          Navigator.of(context).pop();
-        },
-      ),
-    );
-  }
-}
-
-class _MonthPickerDialog extends StatefulWidget {
-  const _MonthPickerDialog({
-    required this.initialDate,
-    required this.lastDate,
-    required this.onSelected,
-  });
-
-  final DateTime initialDate;
-  final DateTime lastDate;
-  final ValueChanged<DateTime> onSelected;
-
-  @override
-  State<_MonthPickerDialog> createState() => _MonthPickerDialogState();
-}
-
-class _MonthPickerDialogState extends State<_MonthPickerDialog> {
-  late DateTime _current;
-
-  @override
-  void initState() {
-    super.initState();
-    _current = DateTime(widget.initialDate.year, widget.initialDate.month);
-  }
-
-  String _monthLabel(BuildContext context, int month) => DateFormat(
-    'MMM',
-    Localizations.localeOf(context).languageCode,
-  ).format(DateTime(2000, month));
-
-  bool _isDisabled(int year, int month) {
-    final date = DateTime(year, month);
-    return date.isAfter(DateTime(widget.lastDate.year, widget.lastDate.month));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () =>
-                setState(() => _current = DateTime(_current.year - 1)),
-          ),
-          Text(_current.year.toString(), style: context.textStyle.titleMedium),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            onPressed: _current.year >= widget.lastDate.year
-                ? null
-                : () => setState(() => _current = DateTime(_current.year + 1)),
-          ),
-        ],
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: GridView.builder(
-          shrinkWrap: true,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: context.dimensions.spacing.s8,
-            crossAxisSpacing: context.dimensions.spacing.s8,
-            childAspectRatio: 2,
-          ),
-          itemCount: 12,
-          itemBuilder: (context, i) {
-            final month = i + 1;
-            final disabled = _isDisabled(_current.year, month);
-            final isSelected =
-                _current.year == widget.initialDate.year &&
-                month == widget.initialDate.month;
-            return TextButton(
-              onPressed: disabled
-                  ? null
-                  : () {
-                      widget.onSelected(DateTime(_current.year, month));
-                      Navigator.of(context).pop();
-                    },
-              style: TextButton.styleFrom(
-                backgroundColor: isSelected ? context.color.primary : null,
-                foregroundColor: isSelected ? context.color.onPrimary : null,
-              ),
-              child: Text(_monthLabel(context, month)),
-            );
-          },
-        ),
+        onDateChanged: widget.onDateSelected,
       ),
     );
   }

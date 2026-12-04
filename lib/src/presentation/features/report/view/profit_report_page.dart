@@ -10,10 +10,14 @@ import '../../../../domain/entities/report/incentive_fine_facility_entity.dart';
 import '../../../../domain/entities/report/incentive_fine_report_entity.dart';
 import '../../../../domain/entities/report/profit_report_period.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/category_filter_chips.dart';
+import '../../../core/widgets/filter_icon_button.dart';
+import '../../../core/widgets/filter_sheet.dart';
 import '../../../core/widgets/month_filter_button.dart';
-import '../../../core/widgets/supervisor_filter_button.dart';
+import '../../../core/widgets/picker_sheet_states.dart';
+import '../../../core/widgets/staff_tile.dart';
 import '../riverpod/incentive_fine_report_provider.dart';
 import '../riverpod/supervisor_options_provider.dart';
 import '../../../core/widgets/menu_item_app_bar.dart';
@@ -24,6 +28,9 @@ part '../widgets/incentive_result_card.dart';
 part '../widgets/profit_report_collapsible_card.dart';
 part '../widgets/profit_report_content.dart';
 part '../widgets/profit_summary_card.dart';
+
+/// A month and the supervisor whose report is shown.
+typedef _ProfitFilter = ({DateTime month, PartnerStaffEntity? supervisor});
 
 class ProfitReportPage extends ConsumerStatefulWidget {
   const ProfitReportPage({super.key});
@@ -62,14 +69,77 @@ class _ProfitReportPageState extends ConsumerState<ProfitReportPage> {
     _fetch();
   }
 
-  void _onSupervisorChanged(PartnerStaffEntity supervisor) {
-    if (_selectedSupervisor?.id == supervisor.id) return;
-    setState(() => _selectedSupervisor = supervisor);
-    _fetch();
+  DateTime get _monthDate => DateTime(
+    int.parse(_selectedMonth.split('-')[0]),
+    int.parse(_selectedMonth.split('-')[1]),
+  );
+
+  // WHY the first supervisor: the report needs one, so the page opens on the
+  // first in the list; Reset goes back to it.
+  _ProfitFilter get _defaultFilter {
+    final now = DateTime.now();
+    return (
+      month: DateTime(now.year, now.month),
+      supervisor: ref.read(supervisorOptionsProvider).valueOrNull?.firstOrNull,
+    );
   }
 
-  void _onMonthChanged(String month) {
-    setState(() => _selectedMonth = month);
+  bool get _hasActiveFilter {
+    final defaults = _defaultFilter;
+    return _monthDate != defaults.month ||
+        _selectedSupervisor?.id != defaults.supervisor?.id;
+  }
+
+  Future<void> _openFilters() async {
+    final supervisors =
+        ref.read(supervisorOptionsProvider).valueOrNull ??
+        const <PartnerStaffEntity>[];
+
+    final result = await showFilterSheet<_ProfitFilter>(
+      context,
+      initial: (month: _monthDate, supervisor: _selectedSupervisor),
+      defaults: _defaultFilter,
+      sectionsBuilder: (context, draft, onChanged) => [
+        FilterSection(
+          title: context.locale.supervisor,
+          child: supervisors.isEmpty
+              ? PickerSheetError(message: context.locale.noSupervisorsFound)
+              : Column(
+                  children: [
+                    for (final supervisor in supervisors) ...[
+                      StaffTile(
+                        staff: supervisor,
+                        isSelected: supervisor.id == draft.supervisor?.id,
+                        onAssign: () => onChanged((
+                          month: draft.month,
+                          supervisor: supervisor,
+                        )),
+                      ),
+                      Gap(context.dimensions.spacing.s12),
+                    ],
+                  ],
+                ),
+        ),
+        FilterSection(
+          title: context.locale.month,
+          child: MonthGridPicker(
+            selected: draft.month,
+            lastDate: DateTime.now(),
+            onSelected: (month) => onChanged((
+              month: DateTime(month.year, month.month),
+              supervisor: draft.supervisor,
+            )),
+          ),
+        ),
+      ],
+    );
+    if (result == null) return;
+
+    setState(() {
+      _selectedMonth =
+          '${result.month.year}-${result.month.month.toString().padLeft(2, '0')}';
+      _selectedSupervisor = result.supervisor;
+    });
     _fetch();
   }
 
@@ -83,7 +153,8 @@ class _ProfitReportPageState extends ConsumerState<ProfitReportPage> {
   Widget build(BuildContext context) {
     final spacing = context.dimensions.spacing;
     final reportAsync = ref.watch(incentiveFineReportProvider);
-    final supervisorsAsync = ref.watch(supervisorOptionsProvider);
+    // WHY watched, not read: keeps the supervisor list loaded for the sheet.
+    ref.watch(supervisorOptionsProvider);
 
     ref.listen(supervisorOptionsProvider, (previous, next) {
       next.whenData(_onSupervisorsLoaded);
@@ -95,21 +166,11 @@ class _ProfitReportPageState extends ConsumerState<ProfitReportPage> {
         itemKey: MenuItemKey.profitReport,
         fallbackTitle: context.locale.profitReport,
         actions: [
-          MonthFilterButton(
-            month: DateTime(
-              int.parse(_selectedMonth.split('-')[0]),
-              int.parse(_selectedMonth.split('-')[1]),
-            ),
-            lastDate: DateTime.now(),
-            onSelected: (date) => _onMonthChanged(
-              '${date.year}-${date.month.toString().padLeft(2, '0')}',
-            ),
+          FilterIconButton(
+            hasActiveFilter: _hasActiveFilter,
+            onPressed: _openFilters,
           ),
-          SupervisorFilterButton(
-            supervisorsAsync: supervisorsAsync,
-            selected: _selectedSupervisor,
-            onChanged: _onSupervisorChanged,
-          ),
+          Gap(spacing.s8),
         ],
       ),
       body: Padding(
@@ -139,7 +200,12 @@ class _ProfitReportPageState extends ConsumerState<ProfitReportPage> {
                   message: error.localizedMessage(context),
                   onRetry: _fetch,
                 ),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => ListPageShimmer(
+                  padding: EdgeInsets.zero,
+                  header: const StatTilesShimmer(count: 2),
+                  count: 4,
+                  itemBuilder: (_) => const TwoLineItemShimmer(),
+                ),
               },
             ),
           ],

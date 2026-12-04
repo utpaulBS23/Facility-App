@@ -13,6 +13,7 @@ import '../../../../domain/entities/shift_template_entity.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/app_dropdown_button_form_field.dart';
 import '../../../core/widgets/assign_staff_button.dart';
@@ -148,8 +149,9 @@ class _RosterShiftsPageState extends ConsumerState<RosterShiftsPage> {
         ),
       ),
       body: shiftsState.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator.adaptive()),
+        loading: () => ListPageShimmer(
+          itemBuilder: (_) => const SlotItemShimmer(),
+        ),
         error: (err, _) => Center(
           child: Text(
             err.localizedMessage(context),

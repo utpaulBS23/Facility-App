@@ -9,6 +9,7 @@ import '../../../../domain/entities/my_attendance_entity.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/month_filter_button.dart';
+import '../../../core/widgets/shimmer/shimmer.dart';
 import '../riverpod/my_attendance_provider.dart';
 import '../widgets/my_attendance_item.dart';
 import '../../../../core/utils/api_date.dart';
@@ -97,7 +98,10 @@ class _MyAttendancePageState extends ConsumerState<MyAttendancePage> {
                   },
                 ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListPageShimmer(
+          header: const SummaryCardShimmer(),
+          itemBuilder: (_) => const AttendanceItemShimmer(),
+        ),
         error: (err, _) => Center(child: Text(err.localizedMessage(context))),
       ),
     );

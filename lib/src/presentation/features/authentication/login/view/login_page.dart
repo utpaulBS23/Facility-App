@@ -14,6 +14,7 @@ import '../../../../../core/extensions/failure_localization.dart';
 import '../../../../../domain/entities/login_entity.dart';
 import '../../../../../domain/entities/saved_account/credential_rejection.dart';
 import '../../../../../domain/entities/saved_account/saved_account_entity.dart';
+import '../../../../../domain/use_cases/saved_account/sign_in_use_cases.dart';
 import '../../../../core/application_state/localization_provider/localization_provider.dart';
 import '../../../../core/application_state/menu_configuration_provider/menu_configuration_provider.dart';
 import '../../../../core/router/routes.dart';

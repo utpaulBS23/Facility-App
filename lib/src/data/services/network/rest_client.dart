@@ -843,6 +843,57 @@ abstract class RestClient {
     @Query('per_page') int? perPage,
   });
 
+  @GET(Endpoints.facilityStockBalanceHistory)
+  Future<HttpResponse> getFacilityStockHistory({
+    @Path('partnerId') required int partnerId,
+    @Query('facility_id') required int facilityId,
+    @Query('stock_item_id') required int stockItemId,
+    @Query('from') String? from,
+    @Query('to') String? to,
+    @Query('page') int? page,
+    @Query('per_page') int? perPage,
+  });
+
+  /// Daily Stock
+  @GET(Endpoints.stockDayFacilities)
+  Future<HttpResponse> getStockDayFacilities({
+    @Path('partnerId') required int partnerId,
+    @Query('page') int? page,
+    @Query('per_page') int? perPage,
+  });
+
+  @GET(Endpoints.stockDays)
+  Future<HttpResponse> getStockDays({
+    @Path('partnerId') required int partnerId,
+    @Query('facility_id') required int facilityId,
+    @Query('status') String? status,
+    @Query('from') String? from,
+    @Query('to') String? to,
+    @Query('page') int? page,
+    @Query('per_page') int? perPage,
+  });
+
+  @GET(Endpoints.stockDayDetails)
+  Future<HttpResponse> getStockDayDetails({
+    @Path('partnerId') required int partnerId,
+    @Path('date') required String date,
+    @Query('facility_id') required int facilityId,
+  });
+
+  @PUT(Endpoints.stockDayDetails)
+  Future<HttpResponse> saveStockDay({
+    @Path('partnerId') required int partnerId,
+    @Path('date') required String date,
+    @Body() required Map<String, dynamic> body,
+  });
+
+  @POST(Endpoints.lockStockDay)
+  Future<HttpResponse> lockStockDay({
+    @Path('partnerId') required int partnerId,
+    @Path('date') required String date,
+    @Body() required Map<String, dynamic> body,
+  });
+
   /// Task Occurrences
   @GET(Endpoints.taskOccurrences)
   Future<HttpResponse> getTaskOccurrences({

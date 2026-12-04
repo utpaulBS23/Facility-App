@@ -13,7 +13,7 @@ class _TrainingSessionDetailsLoading extends StatelessWidget {
         title: context.locale.trainingDetailsTitle,
         onBack: onBack,
       ),
-      body: const Center(child: CircularProgressIndicator()),
+      body: const DetailPageShimmer(),
     );
   }
 }

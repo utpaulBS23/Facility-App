@@ -11,6 +11,7 @@ part 'additional_income_list_provider.g.dart';
 @riverpod
 class AdditionalIncomeList extends _$AdditionalIncomeList {
   int? _selectedFacilityId;
+  bool _loadingMore = false;
 
   @override
   Future<AdditionalIncomeListResultEntity> build() async {
@@ -33,8 +34,9 @@ class AdditionalIncomeList extends _$AdditionalIncomeList {
         .call(AdditionalIncomeFilter(facilityId: facilityId));
 
     return switch (result) {
-      Success(:final data) =>
-        _onFetchSuccess(data ?? const AdditionalIncomeListResultEntity.empty()),
+      Success(:final data) => _onFetchSuccess(
+        data ?? const AdditionalIncomeListResultEntity.empty(),
+      ),
       Error(:final error) => _onFetchError(error),
       _ => _onFetchError(Failure.emptyResponse('get additional incomes')),
     };
@@ -50,5 +52,38 @@ class AdditionalIncomeList extends _$AdditionalIncomeList {
   AdditionalIncomeListResultEntity _onFetchError(Failure error) {
     state = AsyncValue.error(error, StackTrace.current);
     return const AdditionalIncomeListResultEntity.empty();
+  }
+
+  /// Appends the next page. Does nothing while one is loading or at the end.
+  Future<void> loadMore() async {
+    final current = state.valueOrNull;
+    if (current == null || !current.list.hasMore || _loadingMore) return;
+
+    _loadingMore = true;
+    try {
+      final result = await ref
+          .read(getAdditionalIncomesUseCaseProvider)
+          .call(
+            AdditionalIncomeFilter(
+              facilityId: _selectedFacilityId,
+              page: current.list.currentPage + 1,
+            ),
+          );
+
+      // WHY identical check: a reload (facility change) while this page was in
+      // flight must not get the old facility's page appended.
+      if (!identical(state.valueOrNull, current)) return;
+      // WHY quiet on error: the next scroll to the end tries again.
+      if (result case Success(:final data) when data != null) {
+        state = AsyncValue.data(
+          AdditionalIncomeListResultEntity(
+            list: current.list.appended(data.list),
+            summary: current.summary,
+          ),
+        );
+      }
+    } finally {
+      _loadingMore = false;
+    }
   }
 }

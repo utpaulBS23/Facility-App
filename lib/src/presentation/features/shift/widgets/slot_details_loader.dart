@@ -80,7 +80,7 @@ class _SlotDetailsLoaderState extends ConsumerState<SlotDetailsLoader> {
       backgroundColor: context.color.scaffoldBackground,
       appBar: DetailAppBar(title: context.locale.shiftDetails),
       body: !_requested
-          ? const Center(child: CircularProgressIndicator())
+          ? const DetailPageShimmer()
           : AppErrorWidget(
               message:
                   failure?.localizedMessage(context) ??

@@ -17,6 +17,20 @@ class StatusPill extends StatelessWidget {
     this.icon,
   });
 
+  /// A pill whose tint is the text colour at 12% — so the text and the fill
+  /// always belong together, whichever status colour is passed.
+  ///
+  /// WHY: the theme's `*Alt` fills are not equally strong (the amber one is
+  /// almost white next to the green one), so pairing `warning` with
+  /// `warningAlt` looks mismatched beside `success` with `successAlt`.
+  StatusPill.tone({
+    super.key,
+    required this.label,
+    required Color color,
+    this.icon,
+  }) : background = color.withValues(alpha: 0.12),
+       foreground = color;
+
   final String label;
   final Color background;
   final Color foreground;
@@ -29,7 +43,7 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: dimensions.spacing.s8,
-        vertical: dimensions.spacing.s2,
+        vertical: dimensions.spacing.s4,
       ),
       decoration: BoxDecoration(
         color: background,
@@ -42,9 +56,20 @@ class StatusPill extends StatelessWidget {
             Icon(icon, size: dimensions.spacing.s12, color: foreground),
             SizedBox(width: dimensions.spacing.s4),
           ],
+          // WHY height 1 and an even split: the font's own line height adds
+          // more space above the glyphs than below, which pushes the text
+          // off-centre in a short pill.
           Text(
             label,
-            style: context.textStyle.bodySmall.copyWith(color: foreground),
+            textHeightBehavior: const TextHeightBehavior(
+              applyHeightToFirstAscent: false,
+              applyHeightToLastDescent: false,
+            ),
+            style: context.textStyle.bodySmall.copyWith(
+              color: foreground,
+              height: 1.2,
+              leadingDistribution: TextLeadingDistribution.even,
+            ),
           ),
         ],
       ),

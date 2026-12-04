@@ -31,18 +31,23 @@ class _TrainingSessionsListSection extends StatelessWidget {
           );
         }
 
-        return ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: paginated.items.length,
-          separatorBuilder: (_, index) => Gap(spacing.s12),
-          itemBuilder: (context, index) {
-            final session = paginated.items[index];
-            return _TrainingSessionListCard(
-              session: session,
-              onTap: () => onSessionTap(session),
-            );
-          },
+        return Column(
+          children: [
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: paginated.items.length,
+              separatorBuilder: (_, index) => Gap(spacing.s12),
+              itemBuilder: (context, index) {
+                final session = paginated.items[index];
+                return _TrainingSessionListCard(
+                  session: session,
+                  onTap: () => onSessionTap(session),
+                );
+              },
+            ),
+            if (paginated.hasMore) const LoadMoreFooter(),
+          ],
         );
       },
       loading: () => const _TrainingSessionShimmer(),
