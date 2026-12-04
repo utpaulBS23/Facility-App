@@ -28,8 +28,11 @@ class DailyStockDayTile extends StatelessWidget {
     final language = context.languageCode;
     final missing = day.isMissing;
     final updatedAt = day.updatedAt;
+    final locked = day.isLocked;
     final status = missing
         ? context.locale.stockStatusMissing
+        : locked
+        ? context.locale.stockLockedStatus
         : context.locale.stockStatusUpdated;
 
     return Semantics(
@@ -86,9 +89,27 @@ class DailyStockDayTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      StatusDotTag(
-                        label: status,
-                        dotColor: missing ? color.error : color.success,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: StatusDotTag(
+                              label: status,
+                              dotColor: missing
+                                  ? color.error
+                                  : locked
+                                  ? color.icon
+                                  : color.success,
+                            ),
+                          ),
+                          if (locked) ...[
+                            Gap(spacing.s6),
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: spacing.s16,
+                              color: color.icon,
+                            ),
+                          ],
+                        ],
                       ),
                       Gap(spacing.s2),
                       Text(

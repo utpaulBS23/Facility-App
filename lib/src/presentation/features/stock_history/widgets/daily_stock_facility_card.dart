@@ -35,7 +35,9 @@ class DailyStockFacilityCard extends StatelessWidget {
       DailyStockFreshness.pending => (color.warning, color.warningAlt),
       DailyStockFreshness.overdue => (color.error, color.errorAlt),
     };
-    final ago = today.difference(facility.lastUpdated).inDays;
+    final lastUpdated = facility.lastUpdated;
+    final lastConsumed = facility.lastConsumed;
+    final neverUpdated = lastUpdated == null || lastConsumed == null;
 
     return Semantics(
       button: true,
@@ -116,11 +118,13 @@ class DailyStockFacilityCard extends StatelessWidget {
                                 Gap(spacing.s8),
                                 Flexible(
                                   child: Text(
-                                    context.locale.dailyStockLastUpdated(
-                                      context.stockShortDate(
-                                        facility.lastUpdated,
-                                      ),
-                                    ),
+                                    neverUpdated
+                                        ? context.locale.stockNeverUpdated
+                                        : context.locale.dailyStockLastUpdated(
+                                            context.stockShortDate(
+                                              lastUpdated,
+                                            ),
+                                          ),
                                     style: textStyle.titleSmall.copyWith(
                                       color: color.text.primary,
                                     ),
@@ -128,17 +132,21 @@ class DailyStockFacilityCard extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            Gap(spacing.s4),
-                            Text(
-                              context.locale.stockConsumedBy(
-                                context.locale.stockDaysAgo(ago),
-                                context.stockQty(facility.lastConsumed),
-                                facility.lastBy,
+                            if (!neverUpdated) ...[
+                              Gap(spacing.s4),
+                              Text(
+                                context.locale.stockConsumedBy(
+                                  context.locale.stockDaysAgo(
+                                    today.difference(lastUpdated).inDays,
+                                  ),
+                                  context.stockQty(lastConsumed),
+                                  facility.lastBy,
+                                ),
+                                style: textStyle.bodySmall.copyWith(
+                                  color: color.text.secondary,
+                                ),
                               ),
-                              style: textStyle.bodySmall.copyWith(
-                                color: color.text.secondary,
-                              ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -154,7 +162,7 @@ class DailyStockFacilityCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (facility.needsUpdate) ...[
+                if (facility.needsUpdate && !neverUpdated) ...[
                   Gap(spacing.s8),
                   StatusPill(
                     label: context.locale.stockOverdueByDays(

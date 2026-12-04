@@ -17,8 +17,9 @@ class DailyStockFacilityEntity {
   final String name;
   final String address;
   final DailyStockFreshness freshness;
-  final DateTime lastUpdated;
-  final int lastConsumed;
+  /// Null when the facility has never had an entry.
+  final DateTime? lastUpdated;
+  final int? lastConsumed;
   final String lastBy;
 
   /// Days since the last update; only meaningful when overdue.
