@@ -19,6 +19,9 @@ final class FakeAppUpdateRepo extends AppUpdateRepository {
   Failure? checkFailure;
   AppUpdateActionRequestEntity? lastReportedAction;
   String? installedPath;
+  int? sentVersionCode;
+  String? sentInstalledAbi;
+  List<String>? sentSupportedAbis;
 
   @override
   Future<Result<AppUpdateCheckResponseEntity, Failure>> checkVersion({
@@ -26,7 +29,12 @@ final class FakeAppUpdateRepo extends AppUpdateRepository {
     String? deviceModel,
     String? osVersion,
     required int currentVersionCode,
+    String? installedAbi,
+    List<String> supportedAbis = const [],
   }) async {
+    sentVersionCode = currentVersionCode;
+    sentInstalledAbi = installedAbi;
+    sentSupportedAbis = supportedAbis;
     if (checkFailure != null) {
       return Error(checkFailure!);
     }
@@ -217,6 +225,28 @@ void main() {
 
       expect(result, expectedUpdate);
       expect(container.read(appUpdateNotifierProvider).value, expectedUpdate);
+    });
+
+    test('sends the base code, installed ABI and supported ABIs', () async {
+      fakeDeviceInfoRepo.deviceInfo = const DeviceInfoEntity(
+        deviceId: 'test-device-id',
+        deviceModel: 'Poco F1',
+        osVersion: 'Android 10',
+        versionCode: 2029,
+        versionName: '1.0.0',
+        supportedAbis: ['arm64-v8a', 'armeabi-v7a'],
+      );
+
+      await container
+          .read(appUpdateNotifierProvider.notifier)
+          .checkForUpdates();
+
+      expect(fakeAppUpdateRepo.sentVersionCode, 29);
+      expect(fakeAppUpdateRepo.sentInstalledAbi, 'arm64-v8a');
+      expect(fakeAppUpdateRepo.sentSupportedAbis, [
+        'arm64-v8a',
+        'armeabi-v7a',
+      ]);
     });
 
     test('sets state to null when updateType is none', () async {

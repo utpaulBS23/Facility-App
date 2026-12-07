@@ -8,6 +8,8 @@ abstract base class AppUpdateRepository extends Repository {
     String? deviceModel,
     String? osVersion,
     required int currentVersionCode,
+    String? installedAbi,
+    List<String> supportedAbis = const [],
   });
 
   /// Reports user update interaction (updated, skipped, dismissed) to the backend.

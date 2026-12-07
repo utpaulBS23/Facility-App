@@ -33,6 +33,8 @@ abstract class RestClient {
     @Query('device_model') String? deviceModel,
     @Query('os_version') String? osVersion,
     @Query('current_version_code') required int currentVersionCode,
+    @Query('installed_abi') String? installedAbi,
+    @Query('supported_abis') String? supportedAbis,
   });
 
   @GET(Endpoints.menuConfiguration)

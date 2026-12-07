@@ -26,6 +26,8 @@ final class AppUpdateRepositoryImpl extends AppUpdateRepository {
     String? deviceModel,
     String? osVersion,
     required int currentVersionCode,
+    String? installedAbi,
+    List<String> supportedAbis = const [],
   }) {
     return asyncGuard(() async {
       final response = await _remote.checkVersion(
@@ -33,6 +35,10 @@ final class AppUpdateRepositoryImpl extends AppUpdateRepository {
         deviceModel: deviceModel,
         osVersion: osVersion,
         currentVersionCode: currentVersionCode,
+        installedAbi: installedAbi,
+        // WHY null when empty: the server reads an empty value as "no
+        // preference" anyway, but an absent key is the documented form.
+        supportedAbis: supportedAbis.isEmpty ? null : supportedAbis.join(','),
       );
 
       final model = AppUpdateCheckResponseModel.fromJson(

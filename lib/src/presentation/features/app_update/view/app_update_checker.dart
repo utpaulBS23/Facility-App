@@ -7,7 +7,7 @@ import 'app_update_dialog.dart';
 
 // WHY: temporarily switched off, so no update check runs and no modal shows.
 // Set to true to bring it back; the permission request is unaffected.
-const _updateCheckEnabled = false;
+const _updateCheckEnabled = true;
 
 class AppUpdateChecker extends ConsumerStatefulWidget {
   const AppUpdateChecker({super.key, required this.child});

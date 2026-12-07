@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/base/base.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/logger/log.dart';
+import '../../../../core/utils/app_abi.dart';
 import '../../../../domain/entities/app_update_entity.dart';
 import '../../../core/application_state/reset_repositories.dart';
 
@@ -41,7 +42,12 @@ class AppUpdateNotifier extends _$AppUpdateNotifier {
       deviceId: deviceInfo.deviceId,
       deviceModel: deviceInfo.deviceModel,
       osVersion: deviceInfo.osVersion,
-      currentVersionCode: deviceInfo.versionCode,
+      // WHY base code + ABI sent separately: the installed raw code carries
+      // the per-ABI offset (2029 = arm64 build of 29). The server compares the
+      // base and pins the download to the installed ABI.
+      currentVersionCode: baseVersionCode(deviceInfo.versionCode),
+      installedAbi: installedAbi(deviceInfo.versionCode),
+      supportedAbis: deviceInfo.supportedAbis,
     );
 
     return switch (result) {

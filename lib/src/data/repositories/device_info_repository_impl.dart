@@ -21,6 +21,7 @@ final class DeviceInfoRepositoryImpl extends DeviceInfoRepository {
       final osVersion = await _service.getOsVersion();
       final versionCode = await _service.getCurrentVersionCode();
       final versionName = await _service.getCurrentVersionName();
+      final supportedAbis = await _service.getSupportedAbis();
 
       return DeviceInfoEntity(
         deviceId: deviceId,
@@ -28,6 +29,7 @@ final class DeviceInfoRepositoryImpl extends DeviceInfoRepository {
         osVersion: osVersion,
         versionCode: versionCode,
         versionName: versionName,
+        supportedAbis: supportedAbis,
       );
     });
   }

@@ -13,12 +13,16 @@ final class CheckAppVersionUseCase {
     String? deviceModel,
     String? osVersion,
     required int currentVersionCode,
+    String? installedAbi,
+    List<String> supportedAbis = const [],
   }) async {
     final result = await _repository.checkVersion(
       deviceId: deviceId,
       deviceModel: deviceModel,
       osVersion: osVersion,
       currentVersionCode: currentVersionCode,
+      installedAbi: installedAbi,
+      supportedAbis: supportedAbis,
     );
 
     return switch (result) {
