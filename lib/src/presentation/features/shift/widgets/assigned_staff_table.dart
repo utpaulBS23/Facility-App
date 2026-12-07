@@ -38,7 +38,9 @@ class _AssignedStaffTable extends StatelessWidget {
   /// row and wherever [SlotAttendantEntity.assignmentId] is null.
   final ValueChanged<SlotAttendantEntity>? onMakeLead;
 
-  bool get _hasActionsColumn => onRemove != null || onMakeLead != null;
+  bool get _hasActionsColumn =>
+      attendants.any((attendant) => !attendant.isUnassigned) &&
+      (onRemove != null || onMakeLead != null);
 
   @override
   Widget build(BuildContext context) {
@@ -79,29 +81,41 @@ class _AssignedStaffTable extends StatelessWidget {
               // WHY tinted across the whole row, not just the name cell: the
               // lead needs to stand out while scanning the staff-code column
               // too, not only when reading names.
-              decoration: attendant.isSlotLead
+              decoration: !attendant.isUnassigned && attendant.isSlotLead
                   ? BoxDecoration(color: context.color.warningAlt)
                   : null,
               children: [
                 _TableCell(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          attendant.localizedName(context.languageCode),
-                          style: context.textStyle.bodySmall.copyWith(
-                            color: context.color.text.primary,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              attendant.localizedName(context.languageCode),
+                              style: context.textStyle.bodySmall.copyWith(
+                                color: attendant.isUnassigned
+                                    ? context.color.text.secondary
+                                    : context.color.text.primary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          if (!attendant.isUnassigned &&
+                              attendant.isSlotLead) ...[
+                            Gap(spacing.s4),
+                            Icon(
+                              Icons.star_rounded,
+                              size: spacing.s14,
+                              color: context.color.warning,
+                            ),
+                          ],
+                        ],
                       ),
-                      if (attendant.isSlotLead) ...[
+                      if (attendant.isUnassigned) ...[
                         Gap(spacing.s4),
-                        Icon(
-                          Icons.star_rounded,
-                          size: spacing.s14,
-                          color: context.color.warning,
-                        ),
+                        UnassignedReasonChip(reason: attendant.unassignedReason),
                       ],
                     ],
                   ),
@@ -119,11 +133,15 @@ class _AssignedStaffTable extends StatelessWidget {
                 if (_hasActionsColumn)
                   _TableCell(
                     padding: EdgeInsets.zero,
-                    child: _StaffRowActions(
-                      attendant: attendant,
-                      onRemove: onRemove,
-                      onMakeLead: onMakeLead,
-                    ),
+                    // WHY: a removed attendant is off the slot, so there is
+                    // nothing to unassign or promote.
+                    child: attendant.isUnassigned
+                        ? const SizedBox.shrink()
+                        : _StaffRowActions(
+                            attendant: attendant,
+                            onRemove: onRemove,
+                            onMakeLead: onMakeLead,
+                          ),
                   ),
               ],
             ),

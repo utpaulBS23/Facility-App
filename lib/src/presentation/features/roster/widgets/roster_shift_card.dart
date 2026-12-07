@@ -29,10 +29,7 @@ class _RosterShiftCard extends StatelessWidget {
     final supervisorPhone = supervisor?.phone == null
         ? null
         : context.numbers.phone(supervisor!.phone);
-    final activeAssignments = [
-      for (final assignment in shift.assignments)
-        if (assignment.isActive) assignment,
-    ];
+    final displayAssignments = shift.displayAssignments;
 
     return Container(
       padding: EdgeInsets.all(spacing.s16),
@@ -94,10 +91,10 @@ class _RosterShiftCard extends StatelessWidget {
             Gap(spacing.s12),
             _RosterShiftNotes(notes: shift.notes!),
           ],
-          if (activeAssignments.isNotEmpty) ...[
+          if (displayAssignments.isNotEmpty) ...[
             Gap(spacing.s16),
             _RosterShiftAssignedStaff(
-              assignments: activeAssignments,
+              assignments: displayAssignments,
               onUnassignStaff: onUnassignStaff,
               onMakeSlotLead: onMakeSlotLead,
             ),

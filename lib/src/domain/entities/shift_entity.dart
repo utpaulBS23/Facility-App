@@ -148,6 +148,16 @@ class ShiftEntity {
       if (assignment.isActive) assignment.attendant,
   ];
 
+  /// Every assignment for display: current attendants first, then the ones
+  /// removed from the slot (leave, manual unassign) so the reason stays
+  /// visible.
+  List<ShiftAssignmentEntity> get displayAssignments => [
+    for (final assignment in assignments)
+      if (assignment.isActive) assignment,
+    for (final assignment in assignments)
+      if (!assignment.isActive) assignment,
+  ];
+
   /// Whether the slot has room for another attendant.
   bool get hasFreeCapacity =>
       maxAttendants > 0 && assignedCount < maxAttendants;
