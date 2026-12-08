@@ -24,7 +24,7 @@ class _SlotRosterSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.dimensions.spacing;
-    final attendants = slot.activeAttendants;
+    final attendants = slot.displayAttendants;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

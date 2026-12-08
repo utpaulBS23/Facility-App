@@ -20,6 +20,7 @@ import '../../../core/widgets/assign_staff_button.dart';
 import '../../../core/widgets/form_dialog_shell.dart';
 import '../../../core/widgets/permission_gate.dart';
 import '../../../core/widgets/slot_status_chip.dart';
+import '../../../core/widgets/unassigned_reason_chip.dart';
 import '../../../core/widgets/unassign_staff_confirm_dialog.dart';
 import '../riverpod/create_shift_provider.dart';
 import '../riverpod/make_roster_slot_lead_provider.dart';

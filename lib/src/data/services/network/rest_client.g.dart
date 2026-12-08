@@ -145,6 +145,8 @@ class _RestClient implements RestClient {
     String? deviceModel,
     String? osVersion,
     required int currentVersionCode,
+    String? installedAbi,
+    String? supportedAbis,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -152,6 +154,8 @@ class _RestClient implements RestClient {
       r'device_model': deviceModel,
       r'os_version': osVersion,
       r'current_version_code': currentVersionCode,
+      r'installed_abi': installedAbi,
+      r'supported_abis': supportedAbis,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

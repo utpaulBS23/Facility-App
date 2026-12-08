@@ -10,6 +10,9 @@ abstract class DeviceInfoService {
   Future<String> getOsVersion();
   Future<int> getCurrentVersionCode();
   Future<String> getCurrentVersionName();
+
+  /// ABIs the device can run, most preferred first. Empty off Android.
+  Future<List<String>> getSupportedAbis();
 }
 
 final class DeviceInfoServiceImpl implements DeviceInfoService {
@@ -69,6 +72,13 @@ final class DeviceInfoServiceImpl implements DeviceInfoService {
     } catch (_) {
       return 0;
     }
+  }
+
+  @override
+  Future<List<String>> getSupportedAbis() async {
+    if (!Platform.isAndroid) return const [];
+    final info = await _plugin.androidInfo;
+    return info.supportedAbis;
   }
 
   @override

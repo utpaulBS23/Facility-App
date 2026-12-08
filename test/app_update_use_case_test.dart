@@ -33,6 +33,8 @@ final class FakeAppUpdateRepository extends AppUpdateRepository {
     String? deviceModel,
     String? osVersion,
     required int currentVersionCode,
+    String? installedAbi,
+    List<String> supportedAbis = const [],
   }) {
     if (onCheckVersion != null) {
       return onCheckVersion!(

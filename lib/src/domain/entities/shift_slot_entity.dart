@@ -208,6 +208,15 @@ class ShiftSlotEntity {
       if (!attendant.isUnassigned) attendant,
   ];
 
+  /// Every attendant for display: current ones first, then those taken off
+  /// the slot (leave, manual unassign) so the reason stays visible.
+  List<SlotAttendantEntity> get displayAttendants => [
+    for (final attendant in attendants)
+      if (!attendant.isUnassigned) attendant,
+    for (final attendant in attendants)
+      if (attendant.isUnassigned) attendant,
+  ];
+
   /// The caller's own row on this slot, if they are on it.
   SlotAttendantEntity? get me {
     for (final attendant in attendants) {

@@ -54,7 +54,8 @@ class _RosterAssignedStaffTable extends StatelessWidget {
 
   bool get _hasActionsColumn =>
       onUnassignStaff != null ||
-      (onMakeSlotLead != null && assignments.any((item) => !item.isSlotLead));
+      (onMakeSlotLead != null &&
+          assignments.any((item) => item.isActive && !item.isSlotLead));
 
   @override
   Widget build(BuildContext context) {
@@ -86,28 +87,43 @@ class _RosterAssignedStaffTable extends StatelessWidget {
           ),
           for (final assignment in assignments)
             TableRow(
-              decoration: assignment.isSlotLead
+              decoration: assignment.isActive && assignment.isSlotLead
                   ? BoxDecoration(color: context.color.warningAlt)
                   : null,
               children: [
                 _RosterTableCell(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          assignment.attendant.localizedFullName(context.languageCode),
-                          style: context.textStyle.bodySmall.copyWith(
-                            color: context.color.text.primary,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              assignment.attendant.localizedFullName(
+                                context.languageCode,
+                              ),
+                              style: context.textStyle.bodySmall.copyWith(
+                                color: assignment.isActive
+                                    ? context.color.text.primary
+                                    : context.color.text.secondary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          if (assignment.isActive && assignment.isSlotLead) ...[
+                            Gap(spacing.s4),
+                            Icon(
+                              Icons.star_rounded,
+                              size: spacing.s14,
+                              color: context.color.warning,
+                            ),
+                          ],
+                        ],
                       ),
-                      if (assignment.isSlotLead) ...[
+                      if (!assignment.isActive) ...[
                         Gap(spacing.s4),
-                        Icon(
-                          Icons.star_rounded,
-                          size: spacing.s14,
-                          color: context.color.warning,
+                        UnassignedReasonChip(
+                          reason: assignment.unassignedReason,
                         ),
                       ],
                     ],
@@ -116,11 +132,15 @@ class _RosterAssignedStaffTable extends StatelessWidget {
                 if (_hasActionsColumn)
                   _RosterTableCell(
                     padding: EdgeInsets.zero,
-                    child: _RosterStaffRowActions(
-                      assignment: assignment,
-                      onUnassignStaff: onUnassignStaff,
-                      onMakeSlotLead: onMakeSlotLead,
-                    ),
+                    // WHY: a removed attendant is no longer on the slot, so
+                    // there is nothing to unassign or promote.
+                    child: assignment.isActive
+                        ? _RosterStaffRowActions(
+                            assignment: assignment,
+                            onUnassignStaff: onUnassignStaff,
+                            onMakeSlotLead: onMakeSlotLead,
+                          )
+                        : const SizedBox.shrink(),
                   ),
               ],
             ),

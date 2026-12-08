@@ -203,11 +203,18 @@ class DeviceInfoEntity {
     required this.osVersion,
     required this.versionCode,
     required this.versionName,
+    this.supportedAbis = const [],
   });
 
   final String deviceId;
   final String deviceModel;
   final String osVersion;
+
+  /// The installed build's raw `versionCode`, including the per-ABI offset
+  /// (for example 2029 for an arm64-v8a build of release 29).
   final int versionCode;
   final String versionName;
+
+  /// ABIs the device can run, most preferred first.
+  final List<String> supportedAbis;
 }

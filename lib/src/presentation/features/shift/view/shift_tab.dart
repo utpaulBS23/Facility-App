@@ -32,6 +32,7 @@ import '../../../core/widgets/slot_status_chip.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/text/typography.dart';
 import '../../../core/widgets/unassign_staff_confirm_dialog.dart';
+import '../../../core/widgets/unassigned_reason_chip.dart';
 import '../riverpod/make_slot_lead_provider.dart';
 import '../riverpod/shift_slots_provider.dart';
 import '../riverpod/unassign_shift_slot_provider.dart';
