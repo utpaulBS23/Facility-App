@@ -25,6 +25,7 @@ class LeavePolicyModel with LeavePolicyModelMappable {
     this.color,
     this.description,
     this.isActive,
+    this.isPaid,
   });
 
   final int id;
@@ -41,6 +42,7 @@ class LeavePolicyModel with LeavePolicyModelMappable {
   final String? color;
   final String? description;
   final bool? isActive;
+  final bool? isPaid;
 
   static const fromJson = LeavePolicyModelMapper.fromJson;
 }

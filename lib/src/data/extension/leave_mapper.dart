@@ -23,6 +23,7 @@ extension LeavePolicyModelToEntity on LeavePolicyModel {
       defaultDaysPerYear: defaultDaysPerYear ?? 0.0,
       requiresApproval: requiresApproval ?? true,
       canCarryForward: canCarryForward ?? false,
+      isPaid: isPaid ?? true,
     );
   }
 }

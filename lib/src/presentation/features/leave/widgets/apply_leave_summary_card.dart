@@ -54,10 +54,15 @@ class LeaveSummaryCard extends ConsumerWidget {
       return const _LeaveSummaryCardShimmer();
     }
 
-    final (remainingStr, pendingStr) = balanceState.maybeWhen(
+    // WHY isPaid: unpaid leave has no balance cap, so its balance is hidden.
+    final (remainingStr, pendingStr, isPaid) = balanceState.maybeWhen(
       data: (balances) {
         if (balances.isEmpty) {
-          return (context.locale.notAvailable, context.locale.notAvailable);
+          return (
+            context.locale.notAvailable,
+            context.locale.notAvailable,
+            true,
+          );
         }
         final selectedBalance = selectedLeavePolicyId != null
             ? balances.firstWhere(
@@ -69,9 +74,14 @@ class LeaveSummaryCard extends ConsumerWidget {
         return (
           context.numbers.decimal(selectedBalance.remainingDays, 0),
           context.numbers.decimal(selectedBalance.pendingDays, 0),
+          selectedBalance.leavePolicy.isPaid,
         );
       },
-      orElse: () => (context.locale.notAvailable, context.locale.notAvailable),
+      orElse: () => (
+        context.locale.notAvailable,
+        context.locale.notAvailable,
+        true,
+      ),
     );
 
     return Container(
@@ -83,15 +93,17 @@ class LeaveSummaryCard extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: StatTile(
-              value: remainingStr,
-              label: context.locale.leaveBalance,
-              valueColor: context.color.success,
-              backgroundColor: context.color.successAlt,
+          if (isPaid) ...[
+            Expanded(
+              child: StatTile(
+                value: remainingStr,
+                label: context.locale.leaveBalance,
+                valueColor: context.color.success,
+                backgroundColor: context.color.successAlt,
+              ),
             ),
-          ),
-          Gap(spacing.s6),
+            Gap(spacing.s6),
+          ],
           Expanded(
             child: StatTile(
               value: pendingStr,
