@@ -2,11 +2,12 @@ name: facility_management_app
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.0+29
+version: 1.0.0+31
 
 environment:
   sdk: ^3.11.4
   flutter: ">=1.17.0"
+
 
 dependencies:
   flutter:

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:open_filex/open_filex.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/base/base.dart';
@@ -165,14 +165,21 @@ final class AppUpdateRepositoryImpl extends AppUpdateRepository {
   @override
   Future<Result<bool, Failure>> installApk(String filePath) {
     return asyncGuard(() async {
-      final result = await OpenFilex.open(
-        filePath,
-        type: 'application/vnd.android.package-archive',
-      );
-      if (result.type != ResultType.done) {
-        Log.warning('OpenFilex returned: ${result.type} - ${result.message}');
+      if (!Platform.isAndroid) {
+        return false;
       }
-      return result.type == ResultType.done;
+
+      try {
+        const channel = MethodChannel('com.bhumijo.facilityapp/app_update');
+        final result = await channel.invokeMethod<bool>(
+          'installApk',
+          {'filePath': filePath},
+        );
+        return result ?? false;
+      } catch (e) {
+        Log.error('AppUpdate install error: $e');
+        return false;
+      }
     });
   }
 }

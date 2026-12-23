@@ -94,7 +94,7 @@ class _ApplyLeavePageState extends ConsumerState<ApplyLeavePage> {
   Future<void> _onPickStartDate() async {
     await _pickDate(
       initialDate: _startDate,
-      firstDate: DateTime.now(),
+      firstDate: DateTime(2000),
       onPicked: (picked) {
         setState(() {
           _startDate = picked;
