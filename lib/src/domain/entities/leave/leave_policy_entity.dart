@@ -10,6 +10,7 @@ class LeavePolicyEntity {
     required this.requiresApproval,
     required this.canCarryForward,
     this.nameBn = '',
+    this.isPaid = true,
   });
 
   final int id;
@@ -19,6 +20,9 @@ class LeavePolicyEntity {
   final double defaultDaysPerYear;
   final bool requiresApproval;
   final bool canCarryForward;
+
+  /// Unpaid policies have no balance cap, so the balance is not shown.
+  final bool isPaid;
 
   String localizedName(String languageCode) =>
       localizedText(languageCode, name, nameBn);
