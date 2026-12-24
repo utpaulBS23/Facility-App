@@ -334,6 +334,7 @@ class TaskDetailModelMapper extends ClassMapperBase<TaskDetailModel> {
       MapperContainer.globals.use(_instance = TaskDetailModelMapper._());
       TaskIssueModelMapper.ensureInitialized();
       TaskMediaModelMapper.ensureInitialized();
+      IssueHistoryModelMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -397,6 +398,9 @@ class TaskDetailModelMapper extends ClassMapperBase<TaskDetailModel> {
   static List<TaskMediaModel>? _$media(TaskDetailModel v) => v.media;
   static const Field<TaskDetailModel, List<TaskMediaModel>> _f$media =
       Field('media', _$media, opt: true);
+  static List<IssueHistoryModel>? _$history(TaskDetailModel v) => v.history;
+  static const Field<TaskDetailModel, List<IssueHistoryModel>> _f$history =
+      Field('history', _$history, opt: true);
   static String? _$createdAt(TaskDetailModel v) => v.createdAt;
   static const Field<TaskDetailModel, String> _f$createdAt =
       Field('createdAt', _$createdAt, key: r'created_at', opt: true);
@@ -423,6 +427,7 @@ class TaskDetailModelMapper extends ClassMapperBase<TaskDetailModel> {
     #problemCategory: _f$problemCategory,
     #issue: _f$issue,
     #media: _f$media,
+    #history: _f$history,
     #createdAt: _f$createdAt,
     #resolvedAt: _f$resolvedAt,
   };
@@ -446,6 +451,7 @@ class TaskDetailModelMapper extends ClassMapperBase<TaskDetailModel> {
         problemCategory: data.dec(_f$problemCategory),
         issue: data.dec(_f$issue),
         media: data.dec(_f$media),
+        history: data.dec(_f$history),
         createdAt: data.dec(_f$createdAt),
         resolvedAt: data.dec(_f$resolvedAt));
   }
@@ -463,6 +469,236 @@ class TaskDetailModelMapper extends ClassMapperBase<TaskDetailModel> {
 }
 
 mixin TaskDetailModelMappable {}
+
+class IssueHistoryModelMapper extends ClassMapperBase<IssueHistoryModel> {
+  IssueHistoryModelMapper._();
+
+  static IssueHistoryModelMapper? _instance;
+  static IssueHistoryModelMapper ensureInitialized() {
+    if (_instance == null) {
+      MapperContainer.globals.use(_instance = IssueHistoryModelMapper._());
+      PersonModelMapper.ensureInitialized();
+      PhotoModelMapper.ensureInitialized();
+      IssueHistoryReopenModelMapper.ensureInitialized();
+    }
+    return _instance!;
+  }
+
+  @override
+  final String id = 'IssueHistoryModel';
+
+  static int _$round(IssueHistoryModel v) => v.round;
+  static const Field<IssueHistoryModel, int> _f$round = Field('round', _$round);
+  static String _$completedAt(IssueHistoryModel v) => v.completedAt;
+  static const Field<IssueHistoryModel, String> _f$completedAt =
+      Field('completedAt', _$completedAt, key: r'completed_at');
+  static PersonModel? _$completedBy(IssueHistoryModel v) => v.completedBy;
+  static const Field<IssueHistoryModel, PersonModel> _f$completedBy =
+      Field('completedBy', _$completedBy, key: r'completed_by', opt: true);
+  static List<PhotoModel>? _$photos(IssueHistoryModel v) => v.photos;
+  static const Field<IssueHistoryModel, List<PhotoModel>> _f$photos =
+      Field('photos', _$photos, opt: true);
+  static IssueHistoryReopenModel? _$reopen(IssueHistoryModel v) => v.reopen;
+  static const Field<IssueHistoryModel, IssueHistoryReopenModel> _f$reopen =
+      Field('reopen', _$reopen, opt: true);
+
+  @override
+  final MappableFields<IssueHistoryModel> fields = const {
+    #round: _f$round,
+    #completedAt: _f$completedAt,
+    #completedBy: _f$completedBy,
+    #photos: _f$photos,
+    #reopen: _f$reopen,
+  };
+
+  static IssueHistoryModel _instantiate(DecodingData data) {
+    return IssueHistoryModel(
+        round: data.dec(_f$round),
+        completedAt: data.dec(_f$completedAt),
+        completedBy: data.dec(_f$completedBy),
+        photos: data.dec(_f$photos),
+        reopen: data.dec(_f$reopen));
+  }
+
+  @override
+  final Function instantiate = _instantiate;
+
+  static IssueHistoryModel fromJson(Map<String, dynamic> map) {
+    return ensureInitialized().decodeMap<IssueHistoryModel>(map);
+  }
+
+  static IssueHistoryModel fromJsonString(String json) {
+    return ensureInitialized().decodeJson<IssueHistoryModel>(json);
+  }
+}
+
+mixin IssueHistoryModelMappable {}
+
+class PersonModelMapper extends ClassMapperBase<PersonModel> {
+  PersonModelMapper._();
+
+  static PersonModelMapper? _instance;
+  static PersonModelMapper ensureInitialized() {
+    if (_instance == null) {
+      MapperContainer.globals.use(_instance = PersonModelMapper._());
+    }
+    return _instance!;
+  }
+
+  @override
+  final String id = 'PersonModel';
+
+  static int _$id(PersonModel v) => v.id;
+  static const Field<PersonModel, int> _f$id = Field('id', _$id);
+  static String _$name(PersonModel v) => v.name;
+  static const Field<PersonModel, String> _f$name = Field('name', _$name);
+  static String? _$nameBn(PersonModel v) => v.nameBn;
+  static const Field<PersonModel, String> _f$nameBn =
+      Field('nameBn', _$nameBn, key: r'name_bn', opt: true);
+
+  @override
+  final MappableFields<PersonModel> fields = const {
+    #id: _f$id,
+    #name: _f$name,
+    #nameBn: _f$nameBn,
+  };
+
+  static PersonModel _instantiate(DecodingData data) {
+    return PersonModel(
+        id: data.dec(_f$id),
+        name: data.dec(_f$name),
+        nameBn: data.dec(_f$nameBn));
+  }
+
+  @override
+  final Function instantiate = _instantiate;
+
+  static PersonModel fromJson(Map<String, dynamic> map) {
+    return ensureInitialized().decodeMap<PersonModel>(map);
+  }
+
+  static PersonModel fromJsonString(String json) {
+    return ensureInitialized().decodeJson<PersonModel>(json);
+  }
+}
+
+mixin PersonModelMappable {}
+
+class PhotoModelMapper extends ClassMapperBase<PhotoModel> {
+  PhotoModelMapper._();
+
+  static PhotoModelMapper? _instance;
+  static PhotoModelMapper ensureInitialized() {
+    if (_instance == null) {
+      MapperContainer.globals.use(_instance = PhotoModelMapper._());
+    }
+    return _instance!;
+  }
+
+  @override
+  final String id = 'PhotoModel';
+
+  static int _$id(PhotoModel v) => v.id;
+  static const Field<PhotoModel, int> _f$id = Field('id', _$id);
+  static String _$url(PhotoModel v) => v.url;
+  static const Field<PhotoModel, String> _f$url = Field('url', _$url);
+  static String? _$alt(PhotoModel v) => v.alt;
+  static const Field<PhotoModel, String> _f$alt =
+      Field('alt', _$alt, opt: true);
+  static String? _$createdAt(PhotoModel v) => v.createdAt;
+  static const Field<PhotoModel, String> _f$createdAt =
+      Field('createdAt', _$createdAt, key: r'created_at', opt: true);
+
+  @override
+  final MappableFields<PhotoModel> fields = const {
+    #id: _f$id,
+    #url: _f$url,
+    #alt: _f$alt,
+    #createdAt: _f$createdAt,
+  };
+
+  static PhotoModel _instantiate(DecodingData data) {
+    return PhotoModel(
+        id: data.dec(_f$id),
+        url: data.dec(_f$url),
+        alt: data.dec(_f$alt),
+        createdAt: data.dec(_f$createdAt));
+  }
+
+  @override
+  final Function instantiate = _instantiate;
+
+  static PhotoModel fromJson(Map<String, dynamic> map) {
+    return ensureInitialized().decodeMap<PhotoModel>(map);
+  }
+
+  static PhotoModel fromJsonString(String json) {
+    return ensureInitialized().decodeJson<PhotoModel>(json);
+  }
+}
+
+mixin PhotoModelMappable {}
+
+class IssueHistoryReopenModelMapper
+    extends ClassMapperBase<IssueHistoryReopenModel> {
+  IssueHistoryReopenModelMapper._();
+
+  static IssueHistoryReopenModelMapper? _instance;
+  static IssueHistoryReopenModelMapper ensureInitialized() {
+    if (_instance == null) {
+      MapperContainer.globals
+          .use(_instance = IssueHistoryReopenModelMapper._());
+      PersonModelMapper.ensureInitialized();
+      PhotoModelMapper.ensureInitialized();
+    }
+    return _instance!;
+  }
+
+  @override
+  final String id = 'IssueHistoryReopenModel';
+
+  static String _$reopenedAt(IssueHistoryReopenModel v) => v.reopenedAt;
+  static const Field<IssueHistoryReopenModel, String> _f$reopenedAt =
+      Field('reopenedAt', _$reopenedAt, key: r'reopened_at');
+  static PersonModel _$reopenedBy(IssueHistoryReopenModel v) => v.reopenedBy;
+  static const Field<IssueHistoryReopenModel, PersonModel> _f$reopenedBy =
+      Field('reopenedBy', _$reopenedBy, key: r'reopened_by');
+  static String? _$reason(IssueHistoryReopenModel v) => v.reason;
+  static const Field<IssueHistoryReopenModel, String> _f$reason =
+      Field('reason', _$reason, opt: true);
+  static PhotoModel? _$photo(IssueHistoryReopenModel v) => v.photo;
+  static const Field<IssueHistoryReopenModel, PhotoModel> _f$photo =
+      Field('photo', _$photo, opt: true);
+
+  @override
+  final MappableFields<IssueHistoryReopenModel> fields = const {
+    #reopenedAt: _f$reopenedAt,
+    #reopenedBy: _f$reopenedBy,
+    #reason: _f$reason,
+    #photo: _f$photo,
+  };
+
+  static IssueHistoryReopenModel _instantiate(DecodingData data) {
+    return IssueHistoryReopenModel(
+        reopenedAt: data.dec(_f$reopenedAt),
+        reopenedBy: data.dec(_f$reopenedBy),
+        reason: data.dec(_f$reason),
+        photo: data.dec(_f$photo));
+  }
+
+  @override
+  final Function instantiate = _instantiate;
+
+  static IssueHistoryReopenModel fromJson(Map<String, dynamic> map) {
+    return ensureInitialized().decodeMap<IssueHistoryReopenModel>(map);
+  }
+
+  static IssueHistoryReopenModel fromJsonString(String json) {
+    return ensureInitialized().decodeJson<IssueHistoryReopenModel>(json);
+  }
+}
+
+mixin IssueHistoryReopenModelMappable {}
 
 class TaskMediaResponseModelMapper
     extends ClassMapperBase<TaskMediaResponseModel> {

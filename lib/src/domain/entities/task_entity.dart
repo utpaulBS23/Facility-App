@@ -44,6 +44,7 @@ class TaskEntity {
     this.problemCategory = '',
     this.proofRequiredOnComplete = false,
     this.media = const [],
+    this.history,
     this.createdDate,
     this.resolvedDate,
   });
@@ -64,6 +65,7 @@ class TaskEntity {
   final String problemCategory;
   final bool proofRequiredOnComplete;
   final List<TaskMediaEntity> media;
+  final dynamic history; // TODO: type as IssueHistoryModel[] when available
 
   /// A photo from whoever completes the task. The reporter's creation photo
   /// does not count: completing still asks for its own proof.

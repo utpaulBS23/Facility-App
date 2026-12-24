@@ -70,20 +70,11 @@ final class GetIssueDetailUseCase {
       };
     }
 
-    // Fallback: fetch from global issues and find matching issue
-    final globalResult = await _repository.getGlobalIssues();
-
-    if (globalResult case Success(:final data) when data != null) {
-      try {
-        final issue = data.items.firstWhere((item) => item.id == id);
-        return Success(data: issue);
-      } catch (e) {
-        return Error(Failure.emptyResponse('Issue not found'));
-      }
-    }
+    // Fallback: use global detail endpoint
+    final globalResult = await _repository.getIssueDetailGlobal(id: id);
 
     return switch (globalResult) {
-      Success() => Error(Failure.emptyResponse('load the issue')),
+      Success(:final data) => Success(data: data),
       Error(:final error) => Error(error),
       _ => Error(Failure.emptyResponse('load the issue')),
     };

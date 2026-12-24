@@ -61,6 +61,14 @@ final class TaskRepositoryImpl extends TaskRepository {
   });
 
   @override
+  Future<Result<TaskEntity, Failure>> getIssueDetailGlobal({
+    required int id,
+  }) => asyncGuard(() async {
+    final response = await _client.getIssueDetailGlobal(issueId: id);
+    return TaskDetailResponseModel.fromJson(response.data).toEntity();
+  });
+
+  @override
   Future<Result<TaskEntity, Failure>> startIssue({
     required int partnerId,
     required int issueId,

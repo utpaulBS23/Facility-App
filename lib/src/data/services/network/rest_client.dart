@@ -308,6 +308,11 @@ abstract class RestClient {
     @Path('issueId') required int issueId,
   });
 
+  @GET(Endpoints.issueDetailGlobal)
+  Future<HttpResponse> getIssueDetailGlobal({
+    @Path('issueId') required int issueId,
+  });
+
   @GET(Endpoints.problemCategories)
   Future<HttpResponse> getProblemCategories({
     @Path('partnerId') required int partnerId,

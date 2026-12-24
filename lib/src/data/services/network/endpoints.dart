@@ -141,6 +141,7 @@ class Endpoints {
   static const String issues = '/partners/{partnerId}/issues';
   static const String globalIssues = '/issues';
   static const String issueDetail = '/partners/{partnerId}/issues/{issueId}';
+  static const String issueDetailGlobal = '/issues/{issueId}';
   static const String startIssue =
       '/partners/{partnerId}/issues/{issueId}/start';
   static const String startIssueGlobal = '/issues/{issueId}/start';

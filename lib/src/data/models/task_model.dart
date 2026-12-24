@@ -192,6 +192,7 @@ class TaskDetailModel with TaskDetailModelMappable {
     this.problemCategory,
     this.issue,
     this.media,
+    this.history,
     this.createdAt,
     this.resolvedAt,
   });
@@ -238,6 +239,7 @@ class TaskDetailModel with TaskDetailModelMappable {
 
   final TaskIssueModel? issue;
   final List<TaskMediaModel>? media;
+  final List<IssueHistoryModel>? history;
 
   @MappableField(key: 'created_at')
   final String? createdAt;
@@ -271,6 +273,7 @@ class TaskDetailModel with TaskDetailModelMappable {
               ?.map((m) => TaskMediaEntity(id: m.id, url: m.url, alt: m.alt, purpose: m.purpose, createdDate: m.createdDate))
               .toList() ??
           [],
+      history: history,
       createdDate: createdAt != null ? DateTime.tryParse(createdAt!) : null,
       resolvedDate: resolvedAt != null ? DateTime.tryParse(resolvedAt!) : null,
     );
@@ -311,4 +314,80 @@ class TaskMediaResponseModel with TaskMediaResponseModelMappable {
   static const fromJson = TaskMediaResponseModelMapper.fromJson;
 
   TaskMediaEntity toEntity() => data.toEntity();
+}
+
+// ─── History ────────────────────────────────────────────────────────────────
+
+@MappableClass(generateMethods: GenerateMethods.decode)
+class IssueHistoryModel with IssueHistoryModelMappable {
+  IssueHistoryModel({
+    required this.round,
+    required this.completedAt,
+    this.completedBy,
+    this.photos,
+    this.reopen,
+  });
+
+  final int round;
+  @MappableField(key: 'completed_at')
+  final String completedAt;
+  @MappableField(key: 'completed_by')
+  final PersonModel? completedBy;
+  final List<PhotoModel>? photos;
+  final IssueHistoryReopenModel? reopen;
+
+  static const fromJson = IssueHistoryModelMapper.fromJson;
+}
+
+@MappableClass(generateMethods: GenerateMethods.decode)
+class IssueHistoryReopenModel with IssueHistoryReopenModelMappable {
+  IssueHistoryReopenModel({
+    required this.reopenedAt,
+    required this.reopenedBy,
+    this.reason,
+    this.photo,
+  });
+
+  @MappableField(key: 'reopened_at')
+  final String reopenedAt;
+  @MappableField(key: 'reopened_by')
+  final PersonModel reopenedBy;
+  final String? reason;
+  final PhotoModel? photo;
+
+  static const fromJson = IssueHistoryReopenModelMapper.fromJson;
+}
+
+@MappableClass(generateMethods: GenerateMethods.decode)
+class PersonModel with PersonModelMappable {
+  PersonModel({
+    required this.id,
+    required this.name,
+    this.nameBn,
+  });
+
+  final int id;
+  final String name;
+  @MappableField(key: 'name_bn')
+  final String? nameBn;
+
+  static const fromJson = PersonModelMapper.fromJson;
+}
+
+@MappableClass(generateMethods: GenerateMethods.decode)
+class PhotoModel with PhotoModelMappable {
+  PhotoModel({
+    required this.id,
+    required this.url,
+    this.alt,
+    this.createdAt,
+  });
+
+  final int id;
+  final String url;
+  final String? alt;
+  @MappableField(key: 'created_at')
+  final String? createdAt;
+
+  static const fromJson = PhotoModelMapper.fromJson;
 }
