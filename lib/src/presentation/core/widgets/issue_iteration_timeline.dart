@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+
+import '../../../core/extensions/app_localization.dart';
+import '../../../domain/entities/issue_iteration_entity.dart';
+import '../theme/theme.dart';
+import '../utils/date_formatter.dart';
+
+class IssueIterationTimeline extends StatelessWidget {
+  const IssueIterationTimeline({super.key, required this.iterations});
+
+  final List<IssueIterationEntity> iterations;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.dimensions.spacing;
+    final color = context.color;
+
+    return Container(
+      padding: EdgeInsets.all(spacing.s16),
+      decoration: BoxDecoration(
+        color: color.onPrimary,
+        borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
+        border: Border.all(color: color.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Iteration History',
+            style: context.textStyle.headline2xlTiny.copyWith(
+              fontWeight: FontWeight.bold,
+              color: color.text.primary,
+            ),
+          ),
+          Gap(spacing.s16),
+          for (var i = 0; i < iterations.length; i++)
+            _IterationRow(
+              iteration: iterations[i],
+              isLast: i == iterations.length - 1,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IterationRow extends StatelessWidget {
+  const _IterationRow({required this.iteration, required this.isLast});
+
+  final IssueIterationEntity iteration;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.dimensions.spacing;
+    final color = context.color;
+    final textStyle = context.textStyle;
+
+    final (icon, dotColor, label) = switch (iteration.action) {
+      'created' => (
+        Icons.add_circle_outline_rounded,
+        color.info,
+        'Created',
+      ),
+      'started' => (
+        Icons.play_circle_outline_rounded,
+        color.warning,
+        'Started',
+      ),
+      'completed' => (
+        Icons.check_circle_outline_rounded,
+        color.success,
+        'Completed',
+      ),
+      'reopened' => (
+        Icons.refresh_rounded,
+        color.error,
+        'Reopened',
+      ),
+      _ => (Icons.help_outline_rounded, color.text.secondary, 'Unknown'),
+    };
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Column(
+          children: [
+            Container(
+              width: spacing.s12,
+              height: spacing.s12,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            if (!isLast)
+              Container(
+                width: spacing.s2,
+                height: spacing.s36,
+                color: color.borderSubtle,
+              ),
+          ],
+        ),
+        Gap(spacing.s12),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: isLast ? 0 : spacing.s12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: textStyle.bodyMedium.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: color.text.primary,
+                  ),
+                ),
+                Gap(spacing.s2),
+                Text(
+                  DateFormatter.timestamp(iteration.timestamp.toLocal()),
+                  style: textStyle.bodySmall.copyWith(
+                    color: color.text.secondary,
+                  ),
+                ),
+                if (iteration.user != null) ...[
+                  Gap(spacing.s2),
+                  Text(
+                    'By ${iteration.user}',
+                    style: textStyle.bodySmall.copyWith(
+                      color: color.text.secondary,
+                    ),
+                  ),
+                ],
+                if (iteration.reason != null &&
+                    iteration.reason!.trim().isNotEmpty) ...[
+                  Gap(spacing.s6),
+                  Container(
+                    padding: EdgeInsets.all(spacing.s8),
+                    decoration: BoxDecoration(
+                      color: color.error.withValues(alpha: 0.1),
+                      borderRadius:
+                          BorderRadius.circular(context.dimensions.radius.r10),
+                      border: Border.all(color: color.error.withValues(alpha: 0.3)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Reason:',
+                          style: textStyle.bodySmall.copyWith(
+                            color: color.error,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Gap(spacing.s2),
+                        Text(
+                          iteration.reason!,
+                          style: textStyle.bodySmall.copyWith(
+                            color: color.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (iteration.photoUrl != null) ...[
+                  Gap(spacing.s8),
+                  ClipRRect(
+                    borderRadius:
+                        BorderRadius.circular(context.dimensions.radius.r10),
+                    child: Image.network(
+                      iteration.photoUrl!,
+                      height: 80,
+                      width: 80,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 80,
+                          width: 80,
+                          color: color.borderSubtle,
+                          child: Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              color: color.text.secondary,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  if (iteration.photoAlt != null) ...[
+                    Gap(spacing.s4),
+                    Text(
+                      iteration.photoAlt!,
+                      style: textStyle.bodySmall.copyWith(
+                        color: color.text.secondary,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

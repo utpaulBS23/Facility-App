@@ -12,12 +12,14 @@ class TaskMediaEntity {
     required this.url,
     this.alt,
     this.purpose = 'creation',
+    this.createdDate,
   });
 
   final int id;
   final String url;
   final String? alt;
   final String purpose;
+  final DateTime? createdDate;
 
   /// The proof photo taken when completing, as opposed to the one the
   /// reporter attached when creating the issue.

@@ -245,6 +245,9 @@ class TaskMediaModelMapper extends ClassMapperBase<TaskMediaModel> {
   static String _$purpose(TaskMediaModel v) => v.purpose;
   static const Field<TaskMediaModel, String> _f$purpose =
       Field('purpose', _$purpose, opt: true, def: 'creation');
+  static DateTime? _$createdDate(TaskMediaModel v) => v.createdDate;
+  static const Field<TaskMediaModel, DateTime> _f$createdDate =
+      Field('createdDate', _$createdDate, key: r'created_at', opt: true);
 
   @override
   final MappableFields<TaskMediaModel> fields = const {
@@ -252,6 +255,7 @@ class TaskMediaModelMapper extends ClassMapperBase<TaskMediaModel> {
     #url: _f$url,
     #alt: _f$alt,
     #purpose: _f$purpose,
+    #createdDate: _f$createdDate,
   };
 
   static TaskMediaModel _instantiate(DecodingData data) {
@@ -259,7 +263,8 @@ class TaskMediaModelMapper extends ClassMapperBase<TaskMediaModel> {
         id: data.dec(_f$id),
         url: data.dec(_f$url),
         alt: data.dec(_f$alt),
-        purpose: data.dec(_f$purpose));
+        purpose: data.dec(_f$purpose),
+        createdDate: data.dec(_f$createdDate));
   }
 
   @override

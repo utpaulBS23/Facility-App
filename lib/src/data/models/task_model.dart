@@ -268,7 +268,7 @@ class TaskDetailModel with TaskDetailModelMappable {
           proofRequiredOnComplete || (issue?.proofRequiredOnComplete ?? false),
       media:
           media
-              ?.map((m) => TaskMediaEntity(id: m.id, url: m.url, alt: m.alt, purpose: m.purpose))
+              ?.map((m) => TaskMediaEntity(id: m.id, url: m.url, alt: m.alt, purpose: m.purpose, createdDate: m.createdDate))
               .toList() ??
           [],
       createdDate: createdAt != null ? DateTime.tryParse(createdAt!) : null,
@@ -286,17 +286,20 @@ class TaskMediaModel with TaskMediaModelMappable {
     required this.url,
     this.alt,
     this.purpose = 'creation',
+    this.createdDate,
   });
 
   final int id;
   final String url;
   final String? alt;
   final String purpose;
+  @MappableField(key: 'created_at')
+  final DateTime? createdDate;
 
   static const fromJson = TaskMediaModelMapper.fromJson;
 
   TaskMediaEntity toEntity() =>
-      TaskMediaEntity(id: id, url: url, alt: alt, purpose: purpose);
+      TaskMediaEntity(id: id, url: url, alt: alt, purpose: purpose, createdDate: createdDate);
 }
 
 @MappableClass(generateMethods: GenerateMethods.decode)

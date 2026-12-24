@@ -98,13 +98,22 @@ final class StartIssueUseCase {
 
   Future<Result<TaskEntity, Failure>> call({required int issueId}) async {
     final partnerId = _authRepository.currentSession?.activePartnerId;
-    if (partnerId == null) return const Error(Failure.partnerUnavailable);
 
-    final result = await _repository.startIssue(
-      partnerId: partnerId,
-      issueId: issueId,
-    );
-    return switch (result) {
+    if (partnerId != null) {
+      final result = await _repository.startIssue(
+        partnerId: partnerId,
+        issueId: issueId,
+      );
+      return switch (result) {
+        Success(:final data) => Success(data: data),
+        Error(:final error) => Error(error),
+        _ => Error(Failure.emptyResponse('start task')),
+      };
+    }
+
+    // Fallback: try global endpoint
+    final globalResult = await _repository.startIssueGlobal(issueId: issueId);
+    return switch (globalResult) {
       Success(:final data) => Success(data: data),
       Error(:final error) => Error(error),
       _ => Error(Failure.emptyResponse('start task')),
@@ -148,13 +157,22 @@ final class CompleteIssueUseCase {
 
   Future<Result<TaskEntity, Failure>> call({required int issueId}) async {
     final partnerId = _authRepository.currentSession?.activePartnerId;
-    if (partnerId == null) return const Error(Failure.partnerUnavailable);
 
-    final result = await _repository.completeIssue(
-      partnerId: partnerId,
-      issueId: issueId,
-    );
-    return switch (result) {
+    if (partnerId != null) {
+      final result = await _repository.completeIssue(
+        partnerId: partnerId,
+        issueId: issueId,
+      );
+      return switch (result) {
+        Success(:final data) => Success(data: data),
+        Error(:final error) => Error(error),
+        _ => Error(Failure.emptyResponse('complete task')),
+      };
+    }
+
+    // Fallback: try global endpoint
+    final globalResult = await _repository.completeIssueGlobal(issueId: issueId);
+    return switch (globalResult) {
       Success(:final data) => Success(data: data),
       Error(:final error) => Error(error),
       _ => Error(Failure.emptyResponse('complete task')),

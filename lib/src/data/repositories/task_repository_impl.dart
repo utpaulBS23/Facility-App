@@ -73,6 +73,14 @@ final class TaskRepositoryImpl extends TaskRepository {
   });
 
   @override
+  Future<Result<TaskEntity, Failure>> startIssueGlobal({
+    required int issueId,
+  }) => asyncGuard(() async {
+    final response = await _client.startIssueGlobal(issueId: issueId);
+    return TaskDetailResponseModel.fromJson(response.data).toEntity();
+  });
+
+  @override
   Future<Result<TaskEntity, Failure>> completeIssue({
     required int partnerId,
     required int issueId,
@@ -81,6 +89,14 @@ final class TaskRepositoryImpl extends TaskRepository {
       partnerId: partnerId,
       issueId: issueId,
     );
+    return TaskDetailResponseModel.fromJson(response.data).toEntity();
+  });
+
+  @override
+  Future<Result<TaskEntity, Failure>> completeIssueGlobal({
+    required int issueId,
+  }) => asyncGuard(() async {
+    final response = await _client.completeIssueGlobal(issueId: issueId);
     return TaskDetailResponseModel.fromJson(response.data).toEntity();
   });
 

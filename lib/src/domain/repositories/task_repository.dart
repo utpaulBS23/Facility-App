@@ -28,12 +28,20 @@ abstract base class TaskRepository extends Repository {
     required int issueId,
   });
 
+  Future<Result<TaskEntity, Failure>> startIssueGlobal({
+    required int issueId,
+  });
+
   Future<Result<TaskEntity, Failure>> completeIssue({
     required int partnerId,
     required int issueId,
   });
 
-i  Future<Result<TaskEntity, Failure>> reopenIssue({
+  Future<Result<TaskEntity, Failure>> completeIssueGlobal({
+    required int issueId,
+  });
+
+  Future<Result<TaskEntity, Failure>> reopenIssue({
     required int partnerId,
     required int issueId,
     String? reason,
