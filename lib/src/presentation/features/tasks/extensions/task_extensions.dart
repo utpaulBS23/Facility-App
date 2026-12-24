@@ -170,6 +170,11 @@ extension TaskHistory on TaskEntity {
     // Sort by timestamp ascending
     iterations.sort((a, b) => a.timestamp.compareTo(b.timestamp));
 
+    print('=== HISTORY TIMELINE BEFORE LIVE ROUND ===');
+    for (var i = 0; i < iterations.length; i++) {
+      print('[$i] ${iterations[i].action} @ ${iterations[i].timestamp} | user=${iterations[i].user} | reason=${iterations[i].reason} | photo=${iterations[i].photoUrl != null ? 'YES' : 'NO'}');
+    }
+
     // Add "live" round if issue is still open/in-progress (not fully resolved)
     // Live round = current state before next completion
     if (history != null && history is List) {
@@ -199,6 +204,13 @@ extension TaskHistory on TaskEntity {
         iterations.sort((a, b) => a.timestamp.compareTo(b.timestamp));
       }
     }
+
+    print('=== FINAL HISTORY TIMELINE ===');
+    print('Total iterations: ${iterations.length}');
+    for (var i = 0; i < iterations.length; i++) {
+      print('[$i] ${iterations[i].action} @ ${iterations[i].timestamp} | user=${iterations[i].user} | reason=${iterations[i].reason} | photo=${iterations[i].photoUrl != null ? 'YES' : 'NO'}');
+    }
+    print('=== END HISTORY ===');
 
     return iterations;
   }
