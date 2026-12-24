@@ -71,6 +71,8 @@ extension TaskHistory on TaskEntity {
                 final timestamp = ApiDate.parseDateTime(reopenedAt);
                 final userName = reopenedBy?['name'] as String?;
 
+                print('Adding reopen iteration: $reopenedAt, reason: $reason');
+
                 iterations.add(
                   IssueIterationEntity(
                     timestamp: timestamp,
@@ -82,7 +84,9 @@ extension TaskHistory on TaskEntity {
                   ),
                 );
               }
-            } catch (_) {}
+            } catch (e) {
+              print('Error parsing reopen: $e');
+            }
           }
         } catch (_) {
           // Skip malformed history items
