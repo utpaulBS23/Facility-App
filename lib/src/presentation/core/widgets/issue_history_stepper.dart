@@ -234,6 +234,10 @@ class _StepCardState extends State<_StepCard> {
     final color = context.color;
     final textStyle = context.textStyle;
 
+    // Check if this is a "live" round (started/reopened state)
+    final isLiveRound = widget.step.completed.action == 'started' ||
+                        (widget.step.completed.action == 'reopened' && widget.step.reopen == null);
+
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: spacing.s16),
       child: Column(
@@ -241,37 +245,73 @@ class _StepCardState extends State<_StepCard> {
         children: [
           Gap(spacing.s12),
 
-          // Completion section
-          _SectionHeader(
-            icon: Icons.check_circle_outline_rounded,
-            title: 'Completed',
-            color: color.success,
-          ),
-          Gap(spacing.s8),
-
-          Text(
-            DateFormatter.timestamp(widget.step.completed.timestamp.toLocal()),
-            style: textStyle.bodySmall.copyWith(
-              color: color.text.secondary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          Gap(spacing.s4),
-
-          if (widget.step.completed.user != null)
-            Text(
-              'By ${widget.step.completed.user}',
-              style: textStyle.bodySmall.copyWith(
-                color: color.text.secondary,
+          // Live round indicator
+          if (isLiveRound)
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: spacing.s12,
+                vertical: spacing.s8,
               ),
+              decoration: BoxDecoration(
+                color: color.info.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(
+                  context.dimensions.radius.r10,
+                ),
+                border: Border.all(
+                  color: color.info.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                '● Live Round - In Progress',
+                style: textStyle.bodySmall.copyWith(
+                  color: color.info,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            )
+          else
+            // Completion section
+            _SectionHeader(
+              icon: Icons.check_circle_outline_rounded,
+              title: 'Completed',
+              color: color.success,
             ),
           Gap(spacing.s12),
 
-          // Completion photos carousel
-          if (widget.step.completed.photoUrl != null)
-            _PhotoCarousel(
-              photoUrl: widget.step.completed.photoUrl!,
-              photoAlt: widget.step.completed.photoAlt,
+          // Only show timestamp/user for completed rounds
+          if (!isLiveRound) ...[
+            Text(
+              DateFormatter.timestamp(widget.step.completed.timestamp.toLocal()),
+              style: textStyle.bodySmall.copyWith(
+                color: color.text.secondary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Gap(spacing.s4),
+
+            if (widget.step.completed.user != null)
+              Text(
+                'By ${widget.step.completed.user}',
+                style: textStyle.bodySmall.copyWith(
+                  color: color.text.secondary,
+                ),
+              ),
+            Gap(spacing.s12),
+
+            // Completion photos carousel
+            if (widget.step.completed.photoUrl != null)
+              _PhotoCarousel(
+                photoUrl: widget.step.completed.photoUrl!,
+                photoAlt: widget.step.completed.photoAlt,
+              ),
+          ] else
+            Text(
+              'No completion yet',
+              style: textStyle.bodySmall.copyWith(
+                color: color.text.secondary,
+                fontStyle: FontStyle.italic,
+              ),
             ),
 
           Gap(spacing.s16),

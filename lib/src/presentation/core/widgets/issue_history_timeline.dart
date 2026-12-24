@@ -64,9 +64,9 @@ class _IterationRow extends StatelessWidget {
         'Created',
       ),
       'started' => (
-        Icons.play_circle_outline_rounded,
+        Icons.radio_button_checked_rounded,
         color.warning,
-        'Started',
+        'Live - In Progress',
       ),
       'completed' => (
         Icons.check_circle_outline_rounded,
@@ -81,6 +81,9 @@ class _IterationRow extends StatelessWidget {
       _ => (Icons.help_outline_rounded, color.text.secondary, 'Unknown'),
     };
 
+    // Don't show connector line after live (in-progress) round
+    final showConnector = !isLast && iteration.action != 'started';
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -94,7 +97,7 @@ class _IterationRow extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
             ),
-            if (!isLast)
+            if (showConnector)
               Container(
                 width: spacing.s2,
                 height: spacing.s36,

@@ -92,28 +92,67 @@ extension TaskHistory on TaskEntity {
           // Add reopen if present
           if (reopen != null) {
             try {
-              final reopenedAt = reopen['reopened_at'] as String?;
-              final reason = reopen['reason'] as String?;
-              final photo = reopen['photo'];
-              final reopenedBy = reopen['reopened_by'] as Map<dynamic, dynamic>?;
+              // Convert reopen to Map (may be typed IssueHistoryReopenModel)
+              Map<String, dynamic> reopenMap;
+              if (reopen is Map<String, dynamic>) {
+                reopenMap = reopen;
+              } else if (reopen is Map) {
+                reopenMap = Map<String, dynamic>.from(reopen);
+              } else {
+                // Try to extract fields dynamically
+                final reopenDyn = reopen as dynamic;
+                reopenMap = {
+                  'reopened_at': reopenDyn.reopenedAt,
+                  'reopened_by': reopenDyn.reopenedBy,
+                  'reason': reopenDyn.reason,
+                  'photo': reopenDyn.photo,
+                };
+              }
+
+              final reopenedAt = reopenMap['reopened_at'] as String?;
+              final reason = reopenMap['reason'] as String?;
+              final photo = reopenMap['photo'];
+              final reopenedBy = reopenMap['reopened_by'] as Map<dynamic, dynamic>?;
+
+              print('  - Reopen converted to map, photo type: ${photo.runtimeType}');
 
               print('  - Reopen data: reopened_at=$reopenedAt, reason=$reason, has_photo=${photo != null}');
 
               if (reopenedAt != null) {
-                final timestamp = ApiDate.parseDateTime(reopenedAt);
-                final userName = reopenedBy?['name'] as String?;
+                try {
+                  final timestamp = ApiDate.parseDateTime(reopenedAt);
+                  final userName = reopenedBy?['name'] as String?;
+                  final photoUrl = photo?['url'] as String?;
+                  final photoAlt = photo?['alt'] as String?;
 
-                iterations.add(
-                  IssueIterationEntity(
-                    timestamp: timestamp,
-                    action: 'reopened',
-                    user: userName,
-                    reason: reason,
-                    photoUrl: photo?['url'] as String?,
-                    photoAlt: photo?['alt'] as String?,
-                  ),
-                );
-                print('  - Added reopen event at $reopenedAt');
+                  print('  - Photo access: url=$photoUrl, alt=$photoAlt');
+
+                  iterations.add(
+                    IssueIterationEntity(
+                      timestamp: timestamp,
+                      action: 'reopened',
+                      user: userName,
+                      reason: reason,
+                      photoUrl: photoUrl,
+                      photoAlt: photoAlt,
+                    ),
+                  );
+                  print('  - Added reopen event at $reopenedAt with photo');
+                } catch (photoErr) {
+                  print('  - Error accessing photo in reopen: $photoErr');
+                  // Add without photo
+                  final timestamp = ApiDate.parseDateTime(reopenedAt);
+                  final userName = reopenedBy?['name'] as String?;
+                  iterations.add(
+                    IssueIterationEntity(
+                      timestamp: timestamp,
+                      action: 'reopened',
+                      user: userName,
+                      reason: reason,
+                    ),
+                  );
+                  print('  - Added reopen event at $reopenedAt without photo');
+                }
               }
             } catch (e) {
               print('  - Error parsing reopen: $e');
@@ -130,6 +169,37 @@ extension TaskHistory on TaskEntity {
 
     // Sort by timestamp ascending
     iterations.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+
+    // Add "live" round if issue is still open/in-progress (not fully resolved)
+    // Live round = current state before next completion
+    if (history != null && history is List) {
+      final historyList = history as List;
+      // Check if last round is not completed or still has an open reopen
+      bool isStillOpen = false;
+
+      if (historyList.isNotEmpty) {
+        try {
+          final lastItem = historyList.last as dynamic;
+          final reopen = lastItem['reopen'];
+          // If last round has a reopen, the issue is open again
+          isStillOpen = reopen != null;
+        } catch (_) {}
+      }
+
+      // If issue status is not "resolved" and we have history, it's the live round
+      if (isStillOpen || (historyList.isEmpty && status != TaskStatus.resolved)) {
+        iterations.add(
+          IssueIterationEntity(
+            timestamp: resolvedDate ?? DateTime.now(),
+            action: status == TaskStatus.inProgress ? 'started' : 'reopened',
+            user: null,
+          ),
+        );
+        print('Added live round: status=$status');
+        iterations.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      }
+    }
+
     return iterations;
   }
 }
