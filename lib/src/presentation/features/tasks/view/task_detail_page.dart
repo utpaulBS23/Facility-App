@@ -15,7 +15,7 @@ import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/assign_staff_button.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/permission_gate.dart';
-import '../../../core/widgets/issue_history_timeline.dart';
+import '../../../core/widgets/issue_history_stepper.dart';
 import '../../../core/router/routes.dart';
 import '../riverpod/problem_category_provider.dart';
 import '../riverpod/task_detail_provider.dart';
@@ -200,7 +200,7 @@ class _TaskDetailBody extends StatelessWidget {
           Gap(spacing.s16),
           _buildActionButton(context),
           Gap(spacing.s16),
-          IssueHistoryTimeline(iterations: task.toHistory()),
+          IssueHistoryStepper(iterations: task.toHistory()),
         ],
       ),
     );
