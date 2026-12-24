@@ -72,6 +72,11 @@ abstract base class VisitRepository extends Repository {
     int? facilityId,
   });
 
+  Future<Result<List<IssueEntity>, Failure>> getGlobalIssues({
+    String? status,
+    int? facilityId,
+  });
+
   Future<Result<List<ProblemCategoryEntity>, Failure>> getProblemCategories({
     required int partnerId,
   });

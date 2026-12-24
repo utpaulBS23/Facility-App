@@ -11,6 +11,13 @@ abstract base class TaskRepository extends Repository {
     int? perPage,
   });
 
+  Future<Result<PaginatedListEntity<TaskEntity>, Failure>> getGlobalIssues({
+    String? status,
+    int? facilityId,
+    int? page,
+    int? perPage,
+  });
+
   Future<Result<TaskEntity, Failure>> getIssueDetail({
     required int partnerId,
     required int id,
@@ -24,6 +31,13 @@ abstract base class TaskRepository extends Repository {
   Future<Result<TaskEntity, Failure>> completeIssue({
     required int partnerId,
     required int issueId,
+  });
+
+i  Future<Result<TaskEntity, Failure>> reopenIssue({
+    required int partnerId,
+    required int issueId,
+    String? reason,
+    String? photoPath,
   });
 
   Future<Result<TaskMediaEntity, Failure>> uploadTaskMedia({

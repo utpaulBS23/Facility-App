@@ -254,6 +254,18 @@ final class VisitRepositoryImpl extends VisitRepository {
     return IssueListResponseModel.fromJson(response.data).toEntity();
   });
 
+  /// Fallback when partnerId not available - fetch global issues
+  Future<Result<List<IssueEntity>, Failure>> getGlobalIssues({
+    String? status,
+    int? facilityId,
+  }) => asyncGuard(() async {
+    final response = await _client.getGlobalIssues(
+      status: status,
+      facilityId: facilityId,
+    );
+    return IssueListResponseModel.fromJson(response.data).toEntity();
+  });
+
   @override
   Future<Result<List<ProblemCategoryEntity>, Failure>> getProblemCategories({
     required int partnerId,

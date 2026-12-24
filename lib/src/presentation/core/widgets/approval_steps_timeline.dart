@@ -111,6 +111,7 @@ class ApprovalStepsTimeline extends StatelessWidget {
       title: title,
       subtitle: decidedAt.isNotEmpty ? decidedAt : context.locale.pending,
       dotColor: dotColor,
+      rejectionNote: step.note,
     );
   }
 
@@ -141,11 +142,13 @@ class _TimelineRowData {
     required this.title,
     required this.subtitle,
     required this.dotColor,
+    this.rejectionNote,
   });
 
   final String title;
   final String subtitle;
   final Color dotColor;
+  final String? rejectionNote;
 }
 
 class _TimelineRow extends StatelessWidget {
@@ -202,6 +205,36 @@ class _TimelineRow extends StatelessWidget {
                     color: color.text.secondary,
                   ),
                 ),
+                if (data.rejectionNote != null && data.rejectionNote!.trim().isNotEmpty) ...[
+                  Gap(spacing.s6),
+                  Container(
+                    padding: EdgeInsets.all(spacing.s8),
+                    decoration: BoxDecoration(
+                      color: color.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(context.dimensions.radius.r10),
+                      border: Border.all(color: color.error.withValues(alpha: 0.3)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${context.locale.reason}:',
+                          style: textStyle.bodySmall.copyWith(
+                            color: color.error,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Gap(spacing.s2),
+                        Text(
+                          data.rejectionNote!,
+                          style: textStyle.bodySmall.copyWith(
+                            color: color.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

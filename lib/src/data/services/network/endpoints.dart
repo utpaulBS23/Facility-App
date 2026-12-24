@@ -139,11 +139,17 @@ class Endpoints {
 
   /// Tasks
   static const String issues = '/partners/{partnerId}/issues';
+  static const String globalIssues = '/issues';
   static const String issueDetail = '/partners/{partnerId}/issues/{issueId}';
   static const String startIssue =
       '/partners/{partnerId}/issues/{issueId}/start';
+  static const String startIssueGlobal = '/issues/{issueId}/start';
   static const String completeIssue =
       '/partners/{partnerId}/issues/{issueId}/complete';
+  static const String completeIssueGlobal = '/issues/{issueId}/complete';
+  static const String reopenIssue =
+      '/partners/{partnerId}/issues/{issueId}/reopen';
+  static const String reopenIssueGlobal = '/issues/{issueId}/reopen';
   static const String taskMedia = '/partners/{partnerId}/tasks/{taskId}/media';
 
   /// Approval configuration (approver groups of leave / supply chains)

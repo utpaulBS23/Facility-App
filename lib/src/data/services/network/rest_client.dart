@@ -292,6 +292,16 @@ abstract class RestClient {
     @Query('page') int? page,
   });
 
+  @GET(Endpoints.globalIssues)
+  Future<HttpResponse> getGlobalIssues({
+    @Query('status') String? status,
+    @Query('search') String? search,
+    @Query('facility_id') int? facilityId,
+    @Query('assigned_to') int? assignedTo,
+    @Query('per_page') int? perPage,
+    @Query('page') int? page,
+  });
+
   @GET(Endpoints.issueDetail)
   Future<HttpResponse> getIssueDetail({
     @Path('partnerId') required int partnerId,
@@ -313,6 +323,29 @@ abstract class RestClient {
   @POST(Endpoints.completeIssue)
   Future<HttpResponse> completeIssue({
     @Path('partnerId') required int partnerId,
+    @Path('issueId') required int issueId,
+  });
+
+  @POST(Endpoints.reopenIssue)
+  Future<HttpResponse> reopenIssue({
+    @Path('partnerId') required int partnerId,
+    @Path('issueId') required int issueId,
+    @Body() FormData? formData,
+  });
+
+  @POST(Endpoints.reopenIssueGlobal)
+  Future<HttpResponse> reopenIssueGlobal({
+    @Path('issueId') required int issueId,
+    @Body() FormData? formData,
+  });
+
+  @POST(Endpoints.startIssueGlobal)
+  Future<HttpResponse> startIssueGlobal({
+    @Path('issueId') required int issueId,
+  });
+
+  @POST(Endpoints.completeIssueGlobal)
+  Future<HttpResponse> completeIssueGlobal({
     @Path('issueId') required int issueId,
   });
 

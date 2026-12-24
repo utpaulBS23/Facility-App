@@ -18,7 +18,21 @@ final class GetIssuesUseCase {
     int? perPage,
   }) async {
     final partnerId = _authRepository.currentSession?.activePartnerId;
-    if (partnerId == null) return const Error(Failure.partnerUnavailable);
+
+    // If no partner available, try global issues fallback
+    if (partnerId == null) {
+      final globalResult = await _repository.getGlobalIssues(
+        status: status,
+        facilityId: facilityId,
+        page: page,
+        perPage: perPage,
+      );
+      return switch (globalResult) {
+        Success(:final data) => Success(data: data),
+        Error(:final error) => Error(error),
+        _ => Error(Failure.emptyResponse('load issues')),
+      };
+    }
 
     final result = await _repository.getIssues(
       partnerId: partnerId,
@@ -43,14 +57,33 @@ final class GetIssueDetailUseCase {
 
   Future<Result<TaskEntity, Failure>> call({required int id}) async {
     final partnerId = _authRepository.currentSession?.activePartnerId;
-    if (partnerId == null) return const Error(Failure.partnerUnavailable);
 
-    final result = await _repository.getIssueDetail(
-      partnerId: partnerId,
-      id: id,
-    );
-    return switch (result) {
-      Success(:final data) => Success(data: data),
+    if (partnerId != null) {
+      final result = await _repository.getIssueDetail(
+        partnerId: partnerId,
+        id: id,
+      );
+      return switch (result) {
+        Success(:final data) => Success(data: data),
+        Error(:final error) => Error(error),
+        _ => Error(Failure.emptyResponse('load the issue')),
+      };
+    }
+
+    // Fallback: fetch from global issues and find matching issue
+    final globalResult = await _repository.getGlobalIssues();
+
+    if (globalResult case Success(:final data) when data != null) {
+      try {
+        final issue = data.items.firstWhere((item) => item.id == id);
+        return Success(data: issue);
+      } catch (e) {
+        return Error(Failure.emptyResponse('Issue not found'));
+      }
+    }
+
+    return switch (globalResult) {
+      Success() => Error(Failure.emptyResponse('load the issue')),
       Error(:final error) => Error(error),
       _ => Error(Failure.emptyResponse('load the issue')),
     };

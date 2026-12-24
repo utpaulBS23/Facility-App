@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/base/failure.dart';
 import '../../../../core/extensions/app_localization.dart';
 import '../../../../core/extensions/failure_localization.dart';
 import '../../../../domain/entities/app_permission.dart';
 import '../../../../domain/entities/task_entity.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/assign_staff_button.dart';
 import '../../../core/widgets/detail_app_bar.dart';
@@ -39,10 +41,19 @@ class _TaskDetailPageState extends ConsumerState<TaskDetailPage> {
   }
 
   Future<void> _onStartTap(TaskEntity task) async {
-    await ref.read(taskDetailProvider.notifier).startIssue(issueId: task.id);
-    ref.read(tasksProvider.notifier).refresh();
-    if (mounted) {
-      await ref.read(taskDetailProvider.notifier).fetch(taskId: task.id);
+    try {
+      await ref.read(taskDetailProvider.notifier).startIssue(issueId: task.id);
+      ref.read(tasksProvider.notifier).refresh();
+      if (mounted) {
+        await ref.read(taskDetailProvider.notifier).fetch(taskId: task.id);
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.showError(context, switch (e) {
+          Failure() => e.localizedMessage(context),
+          _ => context.locale.somethingWentWrong,
+        });
+      }
     }
   }
 

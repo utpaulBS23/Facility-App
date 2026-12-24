@@ -33,6 +33,22 @@ final class TaskRepositoryImpl extends TaskRepository {
   });
 
   @override
+  Future<Result<PaginatedListEntity<TaskEntity>, Failure>> getGlobalIssues({
+    String? status,
+    int? facilityId,
+    int? page,
+    int? perPage,
+  }) => asyncGuard(() async {
+    final response = await _client.getGlobalIssues(
+      status: status,
+      facilityId: facilityId,
+      page: page,
+      perPage: perPage,
+    );
+    return TaskListResponseModel.fromJson(response.data).toPaginatedEntities();
+  });
+
+  @override
   Future<Result<TaskEntity, Failure>> getIssueDetail({
     required int partnerId,
     required int id,
@@ -64,6 +80,29 @@ final class TaskRepositoryImpl extends TaskRepository {
     final response = await _client.completeIssue(
       partnerId: partnerId,
       issueId: issueId,
+    );
+    return TaskDetailResponseModel.fromJson(response.data).toEntity();
+  });
+
+  @override
+  Future<Result<TaskEntity, Failure>> reopenIssue({
+    required int partnerId,
+    required int issueId,
+    String? reason,
+    String? photoPath,
+  }) => asyncGuard(() async {
+    final formData = FormData.fromMap({
+      if (reason != null && reason.isNotEmpty) 'reason': reason,
+      if (photoPath != null)
+        'photo': await MultipartFile.fromFile(
+          photoPath,
+          filename: File(photoPath).uri.pathSegments.last,
+        ),
+    });
+    final response = await _client.reopenIssue(
+      partnerId: partnerId,
+      issueId: issueId,
+      formData: formData.fields.isEmpty ? null : formData,
     );
     return TaskDetailResponseModel.fromJson(response.data).toEntity();
   });

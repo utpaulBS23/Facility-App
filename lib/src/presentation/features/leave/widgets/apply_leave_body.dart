@@ -88,6 +88,28 @@ class ApplyLeaveBody extends ConsumerWidget {
             onEndDateTap: onPickEndDate,
           ),
           Gap(spacing.s8),
+          Builder(
+            builder: (context) {
+              final days = endDate.difference(startDate).inDays + 1;
+              return Container(
+                padding: EdgeInsets.all(spacing.s12),
+                decoration: BoxDecoration(
+                  color: context.color.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(context.dimensions.radius.r12),
+                  border: Border.all(color: context.color.primary),
+                ),
+                child: Text(
+                  'Total Leave Days: $days',
+                  style: context.textStyle.bodyMedium.copyWith(
+                    color: context.color.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            },
+          ),
+          Gap(spacing.s8),
           LeaveTypeInput(
             attendantId: isBehalf ? selectedAttendant?.id : null,
             isEnabled: isLeavePolicyEnabled,
