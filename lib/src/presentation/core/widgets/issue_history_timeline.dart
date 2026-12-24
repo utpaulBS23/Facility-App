@@ -171,27 +171,65 @@ class _IterationRow extends StatelessWidget {
                 ],
                 if (iteration.photoUrl != null) ...[
                   Gap(spacing.s8),
-                  ClipRRect(
-                    borderRadius:
-                        BorderRadius.circular(context.dimensions.radius.r10),
-                    child: Image.network(
-                      iteration.photoUrl!,
-                      height: 80,
-                      width: 80,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 80,
-                          width: 80,
-                          color: color.borderSubtle,
-                          child: Center(
-                            child: Icon(
-                              Icons.image_not_supported,
-                              color: color.text.secondary,
-                            ),
+                  GestureDetector(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (ctx) => Dialog(
+                          backgroundColor: color.scaffoldBackground,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppBar(
+                                backgroundColor: color.primary,
+                                title: Text('Photo', style: textStyle.bodyMedium.copyWith(color: color.onPrimary)),
+                                leading: IconButton(
+                                  icon: Icon(Icons.close, color: color.onPrimary),
+                                  onPressed: () => Navigator.pop(ctx),
+                                ),
+                              ),
+                              Expanded(
+                                child: Image.network(
+                                  iteration.photoUrl!,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Center(
+                                      child: Icon(
+                                        Icons.image_not_supported,
+                                        color: color.text.secondary,
+                                        size: 48,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
-                        );
-                      },
+                        ),
+                      );
+                    },
+                    child: ClipRRect(
+                      borderRadius:
+                          BorderRadius.circular(context.dimensions.radius.r10),
+                      child: Image.network(
+                        iteration.photoUrl!,
+                        height: 80,
+                        width: 80,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            height: 80,
+                            width: 80,
+                            color: color.borderSubtle,
+                            child: Center(
+                              child: Icon(
+                                Icons.image_not_supported,
+                                color: color.text.secondary,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                   if (iteration.photoAlt != null) ...[
