@@ -62,8 +62,13 @@ class TaskDetail extends _$TaskDetail {
       case Success():
         state = AsyncValue.error('Task not found', StackTrace.current);
       case Error(:final error):
-        state = AsyncValue.error(error, StackTrace.current);
-        throw Exception(error);
+        // Log error for debugging
+        print('Upload media error: ${error.message}');
+        // Don't crash state - just return null and let UI handle error
+        if (previousTask != null) {
+          state = AsyncValue.data(previousTask);
+        }
+        return null;
     }
     return uploadedMedia;
   }

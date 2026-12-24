@@ -6,8 +6,8 @@ import '../../../domain/entities/issue_iteration_entity.dart';
 import '../theme/theme.dart';
 import '../utils/date_formatter.dart';
 
-class IssueIterationTimeline extends StatelessWidget {
-  const IssueIterationTimeline({super.key, required this.iterations});
+class IssueHistoryTimeline extends StatelessWidget {
+  const IssueHistoryTimeline({super.key, required this.iterations});
 
   final List<IssueIterationEntity> iterations;
 
@@ -27,7 +27,7 @@ class IssueIterationTimeline extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Iteration History',
+            context.locale.history,
             style: context.textStyle.headline2xlTiny.copyWith(
               fontWeight: FontWeight.bold,
               color: color.text.primary,

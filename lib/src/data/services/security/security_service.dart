@@ -209,11 +209,15 @@ class _SecurityHeaderInterceptor extends Interceptor {
       final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
       options.headers['X-Timestamp'] = timestamp;
 
-      // Add signature
+      // Add signature (skip body if it's FormData - for file uploads)
+      Map<String, dynamic>? bodyForSignature;
+      if (options.data is! FormData && options.data is Map) {
+        bodyForSignature = options.data as Map<String, dynamic>?;
+      }
       final signature = _securityService.generateSignature(
         path: options.path,
         method: options.method,
-        body: options.data as Map<String, dynamic>?,
+        body: bodyForSignature,
       );
       options.headers['X-Signature'] = signature;
 

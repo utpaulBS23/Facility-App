@@ -124,15 +124,28 @@ final class UploadTaskMediaUseCase {
     required String alt,
   }) async {
     final partnerId = _authRepository.currentSession?.activePartnerId;
-    if (partnerId == null) return const Error(Failure.partnerUnavailable);
 
-    final result = await _repository.uploadTaskMedia(
-      partnerId: partnerId,
+    if (partnerId != null) {
+      final result = await _repository.uploadTaskMedia(
+        partnerId: partnerId,
+        taskId: taskId,
+        photoPath: photoPath,
+        alt: alt,
+      );
+      return switch (result) {
+        Success(:final data) => Success(data: data),
+        Error(:final error) => Error(error),
+        _ => Error(Failure.emptyResponse('upload task media')),
+      };
+    }
+
+    // Fallback: use global media endpoint
+    final globalResult = await _repository.uploadTaskMediaGlobal(
       taskId: taskId,
       photoPath: photoPath,
       alt: alt,
     );
-    return switch (result) {
+    return switch (globalResult) {
       Success(:final data) => Success(data: data),
       Error(:final error) => Error(error),
       _ => Error(Failure.emptyResponse('upload task media')),

@@ -59,6 +59,12 @@ abstract base class TaskRepository extends Repository {
     required String alt,
   });
 
+  Future<Result<TaskMediaEntity, Failure>> uploadTaskMediaGlobal({
+    required int taskId,
+    required String photoPath,
+    required String alt,
+  });
+
   Future<Result<TaskEntity, Failure>> updateIssueAssignment({
     required int partnerId,
     required int issueId,

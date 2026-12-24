@@ -361,6 +361,12 @@ abstract class RestClient {
     @Body() required FormData formData,
   });
 
+  @POST(Endpoints.taskMediaGlobal)
+  Future<HttpResponse> uploadTaskMediaGlobal({
+    @Path('taskId') required int taskId,
+    @Body() required FormData formData,
+  });
+
   @PATCH(Endpoints.issueDetail)
   Future<HttpResponse> updateIssue({
     @Path('partnerId') required int partnerId,

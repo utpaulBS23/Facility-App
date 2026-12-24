@@ -152,6 +152,7 @@ class Endpoints {
       '/partners/{partnerId}/issues/{issueId}/reopen';
   static const String reopenIssueGlobal = '/issues/{issueId}/reopen';
   static const String taskMedia = '/partners/{partnerId}/tasks/{taskId}/media';
+  static const String taskMediaGlobal = '/tasks/{taskId}/media';
 
   /// Approval configuration (approver groups of leave / supply chains)
   static const String approvalConfigs = '/approval-configs';

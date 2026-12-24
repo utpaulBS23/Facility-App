@@ -152,6 +152,24 @@ final class TaskRepositoryImpl extends TaskRepository {
   });
 
   @override
+  Future<Result<TaskMediaEntity, Failure>> uploadTaskMediaGlobal({
+    required int taskId,
+    required String photoPath,
+    required String alt,
+  }) => asyncGuard(() async {
+    final photo = await MultipartFile.fromFile(
+      photoPath,
+      filename: File(photoPath).uri.pathSegments.last,
+    );
+    final formData = FormData.fromMap({'photo': photo, 'alt': alt});
+    final response = await _client.uploadTaskMediaGlobal(
+      taskId: taskId,
+      formData: formData,
+    );
+    return TaskMediaResponseModel.fromJson(response.data).toEntity();
+  });
+
+  @override
   Future<Result<TaskEntity, Failure>> updateIssueAssignment({
     required int partnerId,
     required int issueId,

@@ -15,7 +15,7 @@ import '../../../core/widgets/shimmer/shimmer.dart';
 import '../../../core/widgets/assign_staff_button.dart';
 import '../../../core/widgets/detail_app_bar.dart';
 import '../../../core/widgets/permission_gate.dart';
-import '../../../core/widgets/issue_iteration_timeline.dart';
+import '../../../core/widgets/issue_history_timeline.dart';
 import '../../../core/router/routes.dart';
 import '../riverpod/problem_category_provider.dart';
 import '../riverpod/task_detail_provider.dart';
@@ -89,7 +89,12 @@ class _TaskDetailPageState extends ConsumerState<TaskDetailPage> {
         final media = await ref
             .read(taskDetailProvider.notifier)
             .uploadMedia(taskId: task.id, photoPath: photoPath, alt: alt);
-        if (media == null) return;
+        if (media == null) {
+          if (mounted) {
+            AppSnackBar.showError(context, 'Failed to upload photo');
+          }
+          return;
+        }
         // WHY refetch instead of trusting the locally appended media: the
         // upload response doesn't carry everything the detail GET does (e.g.
         // server-assigned purpose), so the photo only shows up reliably in
@@ -195,7 +200,7 @@ class _TaskDetailBody extends StatelessWidget {
           Gap(spacing.s16),
           _buildActionButton(context),
           Gap(spacing.s16),
-          IssueIterationTimeline(iterations: task.toIterations()),
+          IssueHistoryTimeline(iterations: task.toHistory()),
         ],
       ),
     );

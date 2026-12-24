@@ -1631,5 +1631,6 @@
   "stockNoteNewBalance": "নতুন ব্যালেন্স {qty}",
   "@stockNoteNewBalance": {"placeholders": {"qty": {"type": "String"}}},
   "stockNoteWasNewBalance": "ছিল {was} · নতুন ব্যালেন্স {qty}",
-  "@stockNoteWasNewBalance": {"placeholders": {"was": {"type": "String"}, "qty": {"type": "String"}}}
+  "@stockNoteWasNewBalance": {"placeholders": {"was": {"type": "String"}, "qty": {"type": "String"}}},
+  "history": "ইতিহাস"
 }
