@@ -346,6 +346,7 @@ class _TaskDetailBody extends StatelessWidget {
 
     final creationPhotos = task.media.where((m) => m.purpose == 'creation').toList();
     final completionPhotos = task.media.where((m) => m.purpose == 'completion').toList();
+    final reopenPhotos = task.media.where((m) => m.purpose == 'reopen').toList();
 
     return Container(
       width: double.infinity,
@@ -433,6 +434,19 @@ class _TaskDetailBody extends StatelessWidget {
                     final m = completionPhotos[i];
                     return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
                   })),
+              ]),
+            ),
+          ],
+          if (reopenPhotos.isNotEmpty) ...[
+            Gap(spacing.s16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Reopen Photos', style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary, fontWeight: FontWeight.w600)),
+                Gap(spacing.s8),
+                SizedBox(height: 100, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: reopenPhotos.take(50).length, separatorBuilder: (_, _) => Gap(spacing.s6), itemBuilder: (_, i) {
+                  final m = reopenPhotos[i];
+                  return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
+                })),
               ]),
             ),
           ],

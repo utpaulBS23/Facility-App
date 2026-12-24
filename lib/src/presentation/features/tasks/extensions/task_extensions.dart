@@ -179,8 +179,14 @@ extension TaskHistory on TaskEntity {
       print('No history found (history: $history)');
     }
 
-    // Sort by timestamp ascending
-    iterations.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    // Sort: live round first (if any), then by timestamp ascending
+    iterations.sort((a, b) {
+      // Live round (action='started') always first for current status
+      if (a.action == 'started' && b.action != 'started') return -1;
+      if (a.action != 'started' && b.action == 'started') return 1;
+      // Then sort by timestamp ascending
+      return a.timestamp.compareTo(b.timestamp);
+    });
 
     print('=== HISTORY TIMELINE BEFORE LIVE ROUND ===');
     for (var i = 0; i < iterations.length; i++) {
