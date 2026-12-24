@@ -90,29 +90,39 @@ extension TaskHistory on TaskEntity {
           }
 
           // Add reopen if present
+          print('  - Checking reopen: ${reopen != null ? "EXISTS (type: ${reopen.runtimeType})" : "NULL"}');
           if (reopen != null) {
+            print('  - ENTERING REOPEN BLOCK');
             try {
+              print('  - Starting reopen conversion...');
               // Convert reopen to Map (may be typed IssueHistoryReopenModel)
               Map<String, dynamic> reopenMap;
               if (reopen is Map<String, dynamic>) {
+                print('    - Branch: Map<String, dynamic>');
                 reopenMap = reopen;
               } else if (reopen is Map) {
+                print('    - Branch: Map (non-typed)');
                 reopenMap = Map<String, dynamic>.from(reopen);
               } else {
+                print('    - Branch: Typed object (IssueHistoryReopenModel)');
                 // Try to extract fields dynamically
                 final reopenDyn = reopen as dynamic;
+                print('    - Accessing fields: reopenedAt=${reopenDyn.reopenedAt}');
                 reopenMap = {
                   'reopened_at': reopenDyn.reopenedAt,
                   'reopened_by': reopenDyn.reopenedBy,
                   'reason': reopenDyn.reason,
                   'photo': reopenDyn.photo,
                 };
+                print('    - Map created successfully');
               }
+              print('  - Reopen conversion complete, extracting values...');
 
               final reopenedAt = reopenMap['reopened_at'] as String?;
               final reason = reopenMap['reason'] as String?;
               final photo = reopenMap['photo'];
-              final reopenedBy = reopenMap['reopened_by'] as Map<dynamic, dynamic>?;
+              // reopened_by is PersonModel typed object, not Map - access as dynamic
+              final reopenedByDyn = reopenMap['reopened_by'] as dynamic;
 
               print('  - Reopen converted to map, photo type: ${photo.runtimeType}');
 
@@ -121,7 +131,7 @@ extension TaskHistory on TaskEntity {
               if (reopenedAt != null) {
                 try {
                   final timestamp = ApiDate.parseDateTime(reopenedAt);
-                  final userName = reopenedBy?['name'] as String?;
+                  final userName = (reopenedByDyn as dynamic)?.name as String? ?? (reopenedByDyn as Map)?['name'] as String?;
                   final photoUrl = photo?['url'] as String?;
                   final photoAlt = photo?['alt'] as String?;
 
@@ -142,7 +152,7 @@ extension TaskHistory on TaskEntity {
                   print('  - Error accessing photo in reopen: $photoErr');
                   // Add without photo
                   final timestamp = ApiDate.parseDateTime(reopenedAt);
-                  final userName = reopenedBy?['name'] as String?;
+                  final userName = (reopenedByDyn as dynamic)?.name as String? ?? (reopenedByDyn as Map)?['name'] as String?;
                   iterations.add(
                     IssueIterationEntity(
                       timestamp: timestamp,
@@ -155,7 +165,8 @@ extension TaskHistory on TaskEntity {
                 }
               }
             } catch (e) {
-              print('  - Error parsing reopen: $e');
+              print('  - ERROR PARSING REOPEN: $e');
+              print('  - Stack: ${StackTrace.current}');
             }
           }
         } catch (e) {
