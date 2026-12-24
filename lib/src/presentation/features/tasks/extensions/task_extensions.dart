@@ -51,7 +51,7 @@ extension TaskHistory on TaskEntity {
           }
 
           final completedAt = itemMap['completed_at'] as String?;
-          final completedBy = itemMap['completed_by'] as Map<dynamic, dynamic>?;
+          final completedByDyn = itemMap['completed_by'] as dynamic;
           final photos = itemMap['photos'] as List?;
           final reopen = itemMap['reopen'];
 
@@ -61,7 +61,7 @@ extension TaskHistory on TaskEntity {
           if (completedAt != null) {
             try {
               final timestamp = ApiDate.parseDateTime(completedAt);
-              final userName = completedBy?['name'] as String?;
+              final userName = (completedByDyn as dynamic)?.name as String? ?? (completedByDyn as Map)?['name'] as String?;
 
               if (photos != null && photos.isNotEmpty) {
                 final photo = photos.first as Map<dynamic, dynamic>;
