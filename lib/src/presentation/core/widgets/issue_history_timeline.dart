@@ -162,6 +162,8 @@ class _IterationRow extends StatelessWidget {
                           style: textStyle.bodySmall.copyWith(
                             color: color.error,
                           ),
+                          maxLines: null,
+                          softWrap: true,
                         ),
                       ],
                     ),

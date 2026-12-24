@@ -132,8 +132,9 @@ extension TaskHistory on TaskEntity {
                 try {
                   final timestamp = ApiDate.parseDateTime(reopenedAt);
                   final userName = (reopenedByDyn as dynamic)?.name as String? ?? (reopenedByDyn as Map)?['name'] as String?;
-                  final photoUrl = photo?['url'] as String?;
-                  final photoAlt = photo?['alt'] as String?;
+                  // photo might be typed object or Map
+                  final photoUrl = (photo as dynamic)?.url as String? ?? (photo as Map)?['url'] as String?;
+                  final photoAlt = (photo as dynamic)?.alt as String? ?? (photo as Map)?['alt'] as String?;
 
                   print('  - Photo access: url=$photoUrl, alt=$photoAlt');
 
