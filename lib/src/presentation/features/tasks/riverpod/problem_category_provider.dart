@@ -25,11 +25,9 @@ Future<String> problemCategoryLabel(
     try {
       final item = data.firstWhere((item) => item.value == categoryValue);
 
-      // Return label based on current locale
-      final isBangla = (Intl.defaultLocale ?? 'en').startsWith('bn');
-      final label = isBangla ? item.labelBn : item.label;
-
-      return label.isNotEmpty ? label : item.label;
+      // Return localized label using entity method
+      final languageCode = Intl.defaultLocale ?? 'en';
+      return item.localizedLabel(languageCode);
     } catch (e) {
       // Item not found - use raw value
       return categoryValue;
