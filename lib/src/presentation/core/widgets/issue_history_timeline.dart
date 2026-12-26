@@ -88,7 +88,6 @@ class _IterationRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: spacing.s12,
@@ -99,14 +98,15 @@ class _IterationRow extends StatelessWidget {
               ),
             ),
             if (showConnector)
-              Container(
-                width: spacing.s2,
-                height: spacing.s40,
-                color: color.borderSubtle,
+              Expanded(
+                child: Container(
+                  width: spacing.s2,
+                  color: color.borderSubtle,
+                ),
               ),
           ],
         ),
-        Gap(spacing.s8),
+        Gap(spacing.s6),
         Expanded(
           child: Padding(
             padding: EdgeInsets.only(bottom: isLast ? 0 : spacing.s12),
