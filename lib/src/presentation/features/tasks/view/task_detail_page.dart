@@ -238,10 +238,18 @@ class _TaskDetailBody extends StatelessWidget {
             Consumer(
               builder: (context, ref, _) {
                 final labelAsync = ref.watch(problemCategoryLabelProvider(categoryValue: task.problemCategory));
-                return labelAsync.when(
-                  data: (label) => Row(children: [Icon(Icons.category_outlined, size: 14, color: context.color.text.secondary), Gap(spacing.s4), Expanded(child: Text(label, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary), overflow: TextOverflow.ellipsis))]),
-                  loading: () => Row(children: [Icon(Icons.category_outlined, size: 14, color: context.color.text.secondary), Gap(spacing.s4), Expanded(child: Text(task.problemCategory, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary)))]),
-                  error: (_, __) => Row(children: [Icon(Icons.category_outlined, size: 14, color: context.color.text.secondary), Gap(spacing.s4), Expanded(child: Text(task.problemCategory, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary)))]),
+                return Row(
+                  children: [
+                    Icon(Icons.category_outlined, size: 14, color: context.color.text.secondary),
+                    Gap(spacing.s4),
+                    Expanded(
+                      child: labelAsync.when(
+                        data: (label) => Text(label, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary), overflow: TextOverflow.ellipsis),
+                        loading: () => Text('Loading...', style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary)),
+                        error: (_, __) => Text(task.problemCategory, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary)),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
