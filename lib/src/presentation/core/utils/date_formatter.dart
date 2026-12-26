@@ -5,6 +5,14 @@ import '../../../core/utils/api_date.dart';
 final class DateFormatter {
   const DateFormatter._();
 
+  /// Convert UTC DateTime to Bangladesh Standard Time (UTC+6)
+  static DateTime _toBST(DateTime dt) {
+    if (dt.isUtc) {
+      return dt.add(Duration(hours: 6));
+    }
+    return dt;
+  }
+
   /// `h:mm` plus a meridiem in the active language.
   ///
   /// WHY not the `a` pattern: intl's `bn` data spells it `AM`/`PM` in Latin
@@ -28,17 +36,21 @@ final class DateFormatter {
     }
   }
 
-  /// Local [DateTime] → `MMM d, h:mm a`.
-  static String timestamp(DateTime dt) =>
-      '${DateFormat('MMM d').format(dt.toLocal())}, ${_clock(dt.toLocal())}';
+  /// UTC [DateTime] → `MMM d, h:mm a` (Bangladesh Standard Time).
+  static String timestamp(DateTime dt) {
+    final bst = _toBST(dt);
+    return '${DateFormat('MMM d').format(bst)}, ${_clock(bst)}';
+  }
 
   /// Local [DateTime] → `h:mm a`.
   static String timeOnly(DateTime dt) =>
       _clock(dt.toLocal());
 
-  /// Local [DateTime] → `EEE, MMM d, y, h:mm a`.
-  static String fullTimestamp(DateTime dt) =>
-      '${DateFormat('EEE, MMM d, y').format(dt.toLocal())}, ${_clock(dt.toLocal())}';
+  /// UTC [DateTime] → `EEE, MMM d, y, h:mm a` (Bangladesh Standard Time).
+  static String fullTimestamp(DateTime dt) {
+    final bst = _toBST(dt);
+    return '${DateFormat('EEE, MMM d, y').format(bst)}, ${_clock(bst)}';
+  }
 
   static String shiftDate(DateTime d) => DateFormat('EEE, MMM d').format(d);
 
@@ -68,12 +80,15 @@ final class DateFormatter {
     }
   }
 
-  /// Formats raw due time string (24h `HH:mm`, `HH:mm:ss`, or datetime) → AM/PM format.
+  /// Formats raw due time string (24h `HH:mm`, `HH:mm:ss`, or datetime) → AM/PM format (BST).
   static String formatDueTime(String raw) {
     if (raw.isEmpty) return raw;
     try {
       final dt = DateTime.tryParse(raw.contains('T') ? raw : raw.replaceAll(' ', 'T'));
-      if (dt != null) return timestamp(dt);
+      if (dt != null) {
+        final bst = _toBST(dt);
+        return timestamp(bst);
+      }
     } catch (_) {}
     return shiftTime(raw);
   }
