@@ -239,7 +239,7 @@ extension TaskHistory on TaskEntity {
           ),
         );
         print('Added live round: status=$status, action=${status == TaskStatus.inProgress ? "started" : "reopened"}');
-        iterations.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+        iterations.sort((a, b) => b.timestamp.compareTo(a.timestamp)); // Descending (latest first)
       } else {
         print('  - Live round NOT added: condition=false');
       }
