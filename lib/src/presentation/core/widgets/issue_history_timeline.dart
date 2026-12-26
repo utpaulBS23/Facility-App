@@ -84,29 +84,30 @@ class _IterationRow extends StatelessWidget {
     // Don't show connector line after live (in-progress) round
     final showConnector = !isLast && iteration.action != 'started';
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          children: [
-            Container(
-              width: spacing.s12,
-              height: spacing.s12,
-              decoration: BoxDecoration(
-                color: dotColor,
-                shape: BoxShape.circle,
-              ),
-            ),
-            if (showConnector)
-              Expanded(
-                child: Container(
-                  width: spacing.s2,
-                  color: color.borderSubtle,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Column(
+            children: [
+              Container(
+                width: spacing.s12,
+                height: spacing.s12,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
                 ),
               ),
-          ],
-        ),
-        Gap(spacing.s6),
+              if (showConnector)
+                Expanded(
+                  child: Container(
+                    width: spacing.s2,
+                    color: color.borderSubtle,
+                  ),
+                ),
+            ],
+          ),
+          Gap(spacing.s6),
         Expanded(
           child: Padding(
             padding: EdgeInsets.only(bottom: isLast ? 0 : spacing.s12),
@@ -249,6 +250,7 @@ class _IterationRow extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
