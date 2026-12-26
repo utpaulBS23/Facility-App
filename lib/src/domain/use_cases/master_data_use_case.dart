@@ -15,7 +15,14 @@ final class GetMasterDataItemsUseCase {
     int? perPage,
     bool? includeInactive,
   }) async {
-    final partnerId = _authRepository.currentSession?.activePartnerId;
+    // Try to use activePartnerId if available, otherwise use first available partner
+    var partnerId = _authRepository.currentSession?.activePartnerId;
+
+    if (partnerId == null) {
+      // Fallback: use partner from session
+      partnerId = _authRepository.currentSession?.partner?.id;
+    }
+
     if (partnerId == null) return const Error(Failure.partnerUnavailable);
 
     return _repository.getItems(
