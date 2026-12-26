@@ -29,10 +29,13 @@ Future<String> problemCategoryLabel(
       return item.label;
     } catch (e) {
       print('DEBUG: Item not found for value: $categoryValue');
-      return categoryValue;
     }
   }
 
-  print('DEBUG: Master data fetch failed, returning raw value: $categoryValue');
-  return categoryValue;
+  // Fallback: format raw value (e.g. 'device_fault' → 'Device Fault')
+  print('DEBUG: Master data fetch failed, returning formatted raw value: $categoryValue');
+  return categoryValue
+      .split('_')
+      .map((word) => word.isEmpty ? word : word[0].toUpperCase() + word.substring(1))
+      .join(' ');
 }
