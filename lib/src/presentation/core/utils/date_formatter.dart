@@ -5,9 +5,6 @@ import '../../../core/utils/api_date.dart';
 final class DateFormatter {
   const DateFormatter._();
 
-  /// Convert to Bangladesh Standard Time (UTC+6)
-  static DateTime _toBST(DateTime dt) => dt.add(const Duration(hours: 6));
-
   /// `h:mm` plus a meridiem in the active language.
   ///
   /// WHY not the `a` pattern: intl's `bn` data spells it `AM`/`PM` in Latin
@@ -31,20 +28,16 @@ final class DateFormatter {
     }
   }
 
-  /// [DateTime] → `MMM d, h:mm a` (Bangladesh Standard Time UTC+6).
-  static String timestamp(DateTime dt) {
-    final bst = _toBST(dt);
-    return '${DateFormat('MMM d').format(bst)}, ${_clock(bst)}';
-  }
+  /// Local [DateTime] → `MMM d, h:mm a`.
+  static String timestamp(DateTime dt) =>
+      '${DateFormat('MMM d').format(dt.toLocal())}, ${_clock(dt.toLocal())}';
 
-  /// [DateTime] → `h:mm a` (Bangladesh Standard Time UTC+6).
-  static String timeOnly(DateTime dt) => _clock(_toBST(dt));
+  /// Local [DateTime] → `h:mm a`.
+  static String timeOnly(DateTime dt) => _clock(dt.toLocal());
 
-  /// [DateTime] → `EEE, MMM d, y, h:mm a` (Bangladesh Standard Time UTC+6).
-  static String fullTimestamp(DateTime dt) {
-    final bst = _toBST(dt);
-    return '${DateFormat('EEE, MMM d, y').format(bst)}, ${_clock(bst)}';
-  }
+  /// Local [DateTime] → `EEE, MMM d, y, h:mm a`.
+  static String fullTimestamp(DateTime dt) =>
+      '${DateFormat('EEE, MMM d, y').format(dt.toLocal())}, ${_clock(dt.toLocal())}';
 
   static String shiftDate(DateTime d) => DateFormat('EEE, MMM d').format(d);
 
@@ -74,7 +67,7 @@ final class DateFormatter {
     }
   }
 
-  /// Formats raw due time string (24h `HH:mm`, `HH:mm:ss`, or datetime) → AM/PM format (BST).
+  /// Formats raw due time string (24h `HH:mm`, `HH:mm:ss`, or datetime) → AM/PM format.
   static String formatDueTime(String raw) {
     if (raw.isEmpty) return raw;
     try {
