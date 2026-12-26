@@ -64,16 +64,32 @@ extension TaskHistory on TaskEntity {
               final userName = (completedByDyn as dynamic)?.name as String? ?? (completedByDyn as Map)?['name'] as String?;
 
               if (photos != null && photos.isNotEmpty) {
-                final photo = photos.first as Map<dynamic, dynamic>;
-                iterations.add(
-                  IssueIterationEntity(
-                    timestamp: timestamp,
-                    action: 'completed',
-                    user: userName,
-                    photoUrl: photo['url'] as String?,
-                    photoAlt: photo['alt'] as String?,
-                  ),
-                );
+                try {
+                  final photoDyn = photos.first as dynamic;
+                  // Handle PhotoModel typed objects or Map
+                  final photoUrl = (photoDyn as dynamic)?.url as String? ?? (photoDyn as Map)?['url'] as String?;
+                  final photoAlt = (photoDyn as dynamic)?.alt as String? ?? (photoDyn as Map)?['alt'] as String?;
+
+                  iterations.add(
+                    IssueIterationEntity(
+                      timestamp: timestamp,
+                      action: 'completed',
+                      user: userName,
+                      photoUrl: photoUrl,
+                      photoAlt: photoAlt,
+                    ),
+                  );
+                  print('  - Added completion with photo at $completedAt');
+                } catch (photoErr) {
+                  print('  - Photo access error ($photoErr), adding without photo');
+                  iterations.add(
+                    IssueIterationEntity(
+                      timestamp: timestamp,
+                      action: 'completed',
+                      user: userName,
+                    ),
+                  );
+                }
               } else {
                 iterations.add(
                   IssueIterationEntity(
@@ -82,8 +98,8 @@ extension TaskHistory on TaskEntity {
                     user: userName,
                   ),
                 );
+                print('  - Added completion event at $completedAt');
               }
-              print('  - Added completion event at $completedAt');
             } catch (e) {
               print('  - Error parsing completion: $e');
             }
