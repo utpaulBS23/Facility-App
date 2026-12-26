@@ -184,9 +184,16 @@ extension TaskHistory on TaskEntity {
     iterations.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
     print('=== HISTORY TIMELINE BEFORE LIVE ROUND ===');
+    print('Total events before live round: ${iterations.length}');
     for (var i = 0; i < iterations.length; i++) {
       print('[$i] ${iterations[i].action} @ ${iterations[i].timestamp} | user=${iterations[i].user} | reason=${iterations[i].reason} | photo=${iterations[i].photoUrl != null ? 'YES' : 'NO'}');
     }
+    print('=== HISTORY EVENTS SUMMARY ===');
+    print('Created: ${iterations.where((e) => e.action == 'created').length}');
+    print('Completed: ${iterations.where((e) => e.action == 'completed').length}');
+    print('Reopened: ${iterations.where((e) => e.action == 'reopened').length}');
+    print('Started: ${iterations.where((e) => e.action == 'started').length}');
+    print('Open: ${iterations.where((e) => e.action == 'open').length}');
 
     // Add "live" round if issue is still open/in-progress (not fully resolved)
     // Live round = current state before next completion
