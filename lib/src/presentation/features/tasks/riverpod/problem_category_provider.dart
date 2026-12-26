@@ -21,19 +21,24 @@ Future<String> problemCategoryLabel(
         includeInactive: true,
       );
 
+  print('DEBUG problemCategoryLabel: categoryValue=$categoryValue, result=$result');
+
   if (result case Success(:final data?) when data.isNotEmpty) {
+    print('DEBUG: Found ${data.length} master data items');
     try {
       final item = data.firstWhere((item) => item.value == categoryValue);
+      print('DEBUG: Found matching item: ${item.value} -> ${item.label}');
 
       // Return localized label using entity method
       final languageCode = Intl.defaultLocale ?? 'en';
       return item.localizedLabel(languageCode);
     } catch (e) {
-      // Item not found - use raw value
+      print('DEBUG: Item match failed: $e');
       return categoryValue;
     }
   }
 
+  print('DEBUG: Master data fetch failed or empty. result=$result');
   // Master data fetch failed - use raw value
   return categoryValue;
 }
