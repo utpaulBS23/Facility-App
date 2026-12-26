@@ -410,58 +410,53 @@ class _TaskDetailBody extends StatelessWidget {
           ),
           Gap(spacing.s8),
         ],
-        Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.locale.tasksIssuePhoto, style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary, fontWeight: FontWeight.w600)),
-              Gap(spacing.s8),
-              if (creationPhotos.isEmpty)
-                Container(
-                  height: 100,
-                  decoration: BoxDecoration(border: Border.all(color: context.color.border), borderRadius: BorderRadius.circular(radius.r6)),
-                  child: Center(child: Text(context.locale.tasksNoPhoto, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary))),
-                )
-              else
-                SizedBox(height: 100, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: creationPhotos.take(50).length, separatorBuilder: (_, _) => Gap(spacing.s6), itemBuilder: (_, i) {
-                  final m = creationPhotos[i];
-                  return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
-                })),
-            ]),
-          ),
-          if (task.resolvedDate != null || completionPhotos.isNotEmpty) ...[
-            Gap(spacing.s16),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(context.locale.tasksResolvedPhoto, style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary, fontWeight: FontWeight.w600)),
-                Gap(spacing.s8),
-                if (completionPhotos.isEmpty)
-                  Container(
-                    height: 100,
-                    decoration: BoxDecoration(border: Border.all(color: context.color.border), borderRadius: BorderRadius.circular(radius.r6)),
-                    child: Center(child: Text(context.locale.tasksNoPhoto, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary))),
-                  )
-                else
-                  SizedBox(height: 100, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: completionPhotos.take(50).length, separatorBuilder: (_, _) => Gap(spacing.s6), itemBuilder: (_, i) {
-                    final m = completionPhotos[i];
-                    return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
-                  })),
-              ]),
-            ),
-          ],
-          if (reopenPhotos.isNotEmpty) ...[
-            Gap(spacing.s16),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Reopen Photos', style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary, fontWeight: FontWeight.w600)),
-                Gap(spacing.s8),
-                SizedBox(height: 100, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: reopenPhotos.take(50).length, separatorBuilder: (_, _) => Gap(spacing.s6), itemBuilder: (_, i) {
-                  final m = reopenPhotos[i];
-                  return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
-                })),
-              ]),
-            ),
-          ],
+        // Issue Photo (Creation)
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.locale.tasksIssuePhoto, style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary, fontWeight: FontWeight.w600)),
+          Gap(spacing.s8),
+          if (creationPhotos.isEmpty)
+            Container(
+              width: double.infinity,
+              height: 100,
+              decoration: BoxDecoration(border: Border.all(color: context.color.border), borderRadius: BorderRadius.circular(radius.r6)),
+              child: Center(child: Text(context.locale.tasksNoPhoto, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary))),
+            )
+          else
+            SizedBox(height: 100, width: double.infinity, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: creationPhotos.take(50).length, separatorBuilder: (_, _) => Gap(spacing.s6), itemBuilder: (_, i) {
+              final m = creationPhotos[i];
+              return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
+            })),
         ]),
+        if (task.resolvedDate != null || completionPhotos.isNotEmpty) ...[
+          Gap(spacing.s12),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.locale.tasksResolvedPhoto, style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary, fontWeight: FontWeight.w600)),
+            Gap(spacing.s8),
+            if (completionPhotos.isEmpty)
+              Container(
+                width: double.infinity,
+                height: 100,
+                decoration: BoxDecoration(border: Border.all(color: context.color.border), borderRadius: BorderRadius.circular(radius.r6)),
+                child: Center(child: Text(context.locale.tasksNoPhoto, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary))),
+              )
+            else
+              SizedBox(height: 100, width: double.infinity, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: completionPhotos.take(50).length, separatorBuilder: (_, _) => Gap(spacing.s6), itemBuilder: (_, i) {
+                final m = completionPhotos[i];
+                return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
+              })),
+          ]),
+        ],
+        if (reopenPhotos.isNotEmpty) ...[
+          Gap(spacing.s12),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Reopen Photos', style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary, fontWeight: FontWeight.w600)),
+            Gap(spacing.s8),
+            SizedBox(height: 100, width: double.infinity, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: reopenPhotos.take(50).length, separatorBuilder: (_, _) => Gap(spacing.s6), itemBuilder: (_, i) {
+              final m = reopenPhotos[i];
+              return ClipRRect(borderRadius: BorderRadius.circular(radius.r6), child: Image.network(m.url, width: 100, height: 100, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(width: 100, height: 100, color: context.color.borderSubtle, child: Icon(Icons.broken_image_outlined, color: context.color.icon))));
+            })),
+          ]),
+        ],
         Gap(spacing.s12),
       ]),
     );
