@@ -13,17 +13,26 @@ Future<String> problemCategoryLabel(
 }) async {
   if (categoryValue.isEmpty) return '';
 
+  print('DEBUG: Fetching master data for category value: $categoryValue');
+
   final result = await ref
       .read(getMasterDataItemsUseCaseProvider)
       .call(category: 'issueProblemCategory');
 
-  return switch (result) {
-    Success(:final data) when data != null => data
-        .firstWhere(
-          (item) => item.value == categoryValue,
-          orElse: () => throw 'Not found',
-        )
-        .label,
-    _ => categoryValue,
-  };
+  print('DEBUG: Master data result: $result');
+
+  if (result case Success(:final data?) when data.isNotEmpty) {
+    print('DEBUG: Found ${data.length} master data items');
+    try {
+      final item = data.firstWhere((item) => item.value == categoryValue);
+      print('DEBUG: Found matching item: value=${item.value}, label=${item.label}');
+      return item.label;
+    } catch (e) {
+      print('DEBUG: Item not found for value: $categoryValue');
+      return categoryValue;
+    }
+  }
+
+  print('DEBUG: Master data fetch failed, returning raw value: $categoryValue');
+  return categoryValue;
 }
