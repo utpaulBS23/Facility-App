@@ -179,20 +179,9 @@ extension TaskHistory on TaskEntity {
       print('No history found (history: $history)');
     }
 
-    // Sort: live round first (if any), then reopens descending (latest first), then others ascending
-    iterations.sort((a, b) {
-      // Live round (action='started') always first for current status
-      if (a.action == 'started' && b.action != 'started') return -1;
-      if (a.action != 'started' && b.action == 'started') return 1;
-      // Reopens in reverse order (latest first)
-      if (a.action == 'reopened' && b.action == 'reopened') {
-        return b.timestamp.compareTo(a.timestamp); // Reverse
-      }
-      if (a.action == 'reopened') return 1; // Reopen after others
-      if (b.action == 'reopened') return -1;
-      // Others by timestamp ascending
-      return a.timestamp.compareTo(b.timestamp);
-    });
+
+    // Sort descending (latest first) - all items
+    iterations.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
     print('=== HISTORY TIMELINE BEFORE LIVE ROUND ===');
     for (var i = 0; i < iterations.length; i++) {
