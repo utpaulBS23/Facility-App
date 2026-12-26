@@ -78,6 +78,11 @@ class _IterationRow extends StatelessWidget {
         color.error,
         'Reopened',
       ),
+      'open' => (
+        Icons.open_in_new_rounded,
+        color.error,
+        'Open',
+      ),
       _ => (Icons.help_outline_rounded, color.text.secondary, 'Unknown'),
     };
 

@@ -231,15 +231,23 @@ extension TaskHistory on TaskEntity {
       // If issue status is not "resolved" and we have history, it's the live round
       print('  - Live round check: isStillOpen=$isStillOpen, historyEmpty=${historyList.isEmpty}, status=$status, resolved=${status != TaskStatus.resolved}');
       if (isStillOpen || (historyList.isEmpty && status != TaskStatus.resolved)) {
-        iterations.add(
-          IssueIterationEntity(
-            timestamp: resolvedDate ?? DateTime.now(),
-            action: status == TaskStatus.inProgress ? 'started' : 'reopened',
-            user: null,
-          ),
-        );
-        print('Added live round: status=$status, action=${status == TaskStatus.inProgress ? "started" : "reopened"}');
-        iterations.sort((a, b) => b.timestamp.compareTo(a.timestamp)); // Descending (latest first)
+        // Don't add live round if last action is already "reopened" to avoid duplicate
+        final lastAction = iterations.isNotEmpty ? iterations.first.action : null;
+        final shouldAddLive = lastAction != 'reopened';
+
+        if (shouldAddLive) {
+          iterations.add(
+            IssueIterationEntity(
+              timestamp: resolvedDate ?? DateTime.now(),
+              action: status == TaskStatus.inProgress ? 'started' : 'open',
+              user: null,
+            ),
+          );
+          print('Added live round: status=$status, action=${status == TaskStatus.inProgress ? "started" : "open"}');
+          iterations.sort((a, b) => b.timestamp.compareTo(a.timestamp)); // Descending (latest first)
+        } else {
+          print('  - Live round skipped: last action is already reopened');
+        }
       } else {
         print('  - Live round NOT added: condition=false');
       }
