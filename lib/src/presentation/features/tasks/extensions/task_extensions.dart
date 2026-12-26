@@ -179,12 +179,18 @@ extension TaskHistory on TaskEntity {
       print('No history found (history: $history)');
     }
 
-    // Sort: live round first (if any), then by timestamp ascending
+    // Sort: live round first (if any), then reopens descending (latest first), then others ascending
     iterations.sort((a, b) {
       // Live round (action='started') always first for current status
       if (a.action == 'started' && b.action != 'started') return -1;
       if (a.action != 'started' && b.action == 'started') return 1;
-      // Then sort by timestamp ascending
+      // Reopens in reverse order (latest first)
+      if (a.action == 'reopened' && b.action == 'reopened') {
+        return b.timestamp.compareTo(a.timestamp); // Reverse
+      }
+      if (a.action == 'reopened') return 1; // Reopen after others
+      if (b.action == 'reopened') return -1;
+      // Others by timestamp ascending
       return a.timestamp.compareTo(b.timestamp);
     });
 
@@ -202,14 +208,39 @@ extension TaskHistory on TaskEntity {
 
       if (historyList.isNotEmpty) {
         try {
-          final lastItem = historyList.last as dynamic;
-          final reopen = lastItem['reopen'];
-          // If last round has a reopen, the issue is open again
-          isStillOpen = reopen != null;
-        } catch (_) {}
+          final lastItemDyn = historyList.last as dynamic;
+          print('  - Last item type: ${lastItemDyn.runtimeType}');
+          // Convert to Map like main parsing does
+          Map<String, dynamic>? lastItemMap;
+          if (lastItemDyn is Map) {
+            print('    - Already a Map');
+            lastItemMap = lastItemDyn as Map<String, dynamic>;
+          } else {
+            print('    - Typed object, extracting fields');
+            try {
+              final reopenVal = (lastItemDyn as dynamic).reopen;
+              print('    - Extracted reopen: $reopenVal');
+              lastItemMap = {
+                'reopen': reopenVal,
+              };
+            } catch (fieldErr) {
+              print('    - Error extracting reopen field: $fieldErr');
+            }
+          }
+
+          if (lastItemMap != null) {
+            final reopen = lastItemMap['reopen'];
+            print('  - Reopen value: $reopen, type: ${reopen.runtimeType}');
+            isStillOpen = reopen != null;
+          }
+          print('  - Reopen check result: isStillOpen=$isStillOpen');
+        } catch (e) {
+          print('  - Reopen check error: $e');
+        }
       }
 
       // If issue status is not "resolved" and we have history, it's the live round
+      print('  - Live round check: isStillOpen=$isStillOpen, historyEmpty=${historyList.isEmpty}, status=$status, resolved=${status != TaskStatus.resolved}');
       if (isStillOpen || (historyList.isEmpty && status != TaskStatus.resolved)) {
         iterations.add(
           IssueIterationEntity(
@@ -218,8 +249,10 @@ extension TaskHistory on TaskEntity {
             user: null,
           ),
         );
-        print('Added live round: status=$status');
+        print('Added live round: status=$status, action=${status == TaskStatus.inProgress ? "started" : "reopened"}');
         iterations.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      } else {
+        print('  - Live round NOT added: condition=false');
       }
     }
 

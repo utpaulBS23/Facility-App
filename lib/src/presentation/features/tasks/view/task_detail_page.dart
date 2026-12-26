@@ -346,7 +346,10 @@ class _TaskDetailBody extends StatelessWidget {
 
     final creationPhotos = task.media.where((m) => m.purpose == 'creation').toList();
     final completionPhotos = task.media.where((m) => m.purpose == 'completion').toList();
-    final reopenPhotos = task.media.where((m) => m.purpose == 'reopen').toList();
+    // Filter unique reopen photos by URL to avoid duplicates
+    final reopenPhotosRaw = task.media.where((m) => m.purpose == 'reopen').toList();
+    final uniqueReopenUrls = <String>{};
+    final reopenPhotos = reopenPhotosRaw.where((m) => uniqueReopenUrls.add(m.url)).toList();
 
     return Container(
       width: double.infinity,
