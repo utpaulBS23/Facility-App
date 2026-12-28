@@ -118,6 +118,13 @@ final List<MenuItemConfig> menuItemConfigs = [
     ],
   ),
   MenuItemConfig(
+    itemKey: MenuItemKey.dailyStock,
+    route: Routes.dailyStock,
+    permissions: [
+      UserPermission.shiftStockCountView,
+    ],
+  ),
+  MenuItemConfig(
     itemKey: MenuItemKey.leave,
     route: Routes.leaveRequests,
     permissions: [
