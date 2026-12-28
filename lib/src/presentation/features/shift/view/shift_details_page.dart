@@ -46,7 +46,6 @@ class ShiftDetailsPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (_showCheckOutButton) ...[
-                    Gap(spacing.s12),
                     PermissionGate(
                       permissions: const [UserPermission.attendanceCheckOut],
                       child: SizedBox(
