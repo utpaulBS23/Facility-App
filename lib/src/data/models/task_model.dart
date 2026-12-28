@@ -274,8 +274,8 @@ class TaskDetailModel with TaskDetailModelMappable {
               .toList() ??
           [],
       history: history,
-      createdDate: createdAt != null ? DateTime.tryParse(createdAt!) : null,
-      resolvedDate: resolvedAt != null ? DateTime.tryParse(resolvedAt!) : null,
+      createdDate: createdAt != null ? DateTime.tryParse(createdAt!)?.add(const Duration(hours: 6)) : null,
+      resolvedDate: resolvedAt != null ? DateTime.tryParse(resolvedAt!)?.add(const Duration(hours: 6)) : null,
     );
   }
 }
