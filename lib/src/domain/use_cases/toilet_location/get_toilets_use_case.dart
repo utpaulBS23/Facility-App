@@ -21,13 +21,4 @@ final class GetToiletsUseCase extends PartnerUseCase {
       filter.copyWith(partnerId: partnerId),
     );
   }
-
-  /// Fallback: get facilities without partner scoping (global endpoint).
-  Future<Result<ToiletListPageEntity, Failure>> callGlobal(
-    ToiletListQueryFilter filter,
-  ) {
-    return toiletLocationRepository.getToilets(
-      filter.copyWith(partnerId: null),
-    );
-  }
 }

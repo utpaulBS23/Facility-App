@@ -29,23 +29,12 @@ final class ToiletLocationRepositoryImpl extends ToiletLocationRepository {
     ToiletListQueryFilter filter,
   ) {
     return asyncGuard(() async {
-      HttpResponse response;
-
-      if (filter.partnerId != null) {
-        response = await remote.getFacilities(
-          partnerId: filter.partnerId!,
-          status: filter.status?.toWireString(),
-          page: filter.page,
-          perPage: filter.pageSize,
-        );
-      } else {
-        response = await remote.getFacilitiesGlobal(
-          status: filter.status?.toWireString(),
-          page: filter.page,
-          perPage: filter.pageSize,
-        );
-      }
-
+      final response = await remote.getFacilities(
+        partnerId: filter.partnerId!,
+        status: filter.status?.toWireString(),
+        page: filter.page,
+        perPage: filter.pageSize,
+      );
       final responseModel = ToiletListResponseModel.fromJson(response.data);
       return responseModel.toEntity();
     });

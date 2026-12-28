@@ -599,13 +599,6 @@ abstract class RestClient {
     @Query('per_page') int? perPage,
   });
 
-  @GET(Endpoints.facilitiesGlobal)
-  Future<HttpResponse> getFacilitiesGlobal({
-    @Query('status') String? status,
-    @Query('page') int? page,
-    @Query('per_page') int? perPage,
-  });
-
   @GET(Endpoints.facilityDetails)
   Future<HttpResponse> getFacilityDetails({
     @Path('partnerId') required int partnerId,
