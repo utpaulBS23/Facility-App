@@ -19,6 +19,7 @@ enum MenuItemKey {
   supplyRequest('supply_request'),
   stockBalance('stock_balance'),
   stockAveraging('stock_averaging'),
+  dailyStock('daily_stock'),
   leave('leave'),
   doorLock('door_lock'),
   expenseEntry('expense_entry'),

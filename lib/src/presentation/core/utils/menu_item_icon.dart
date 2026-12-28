@@ -22,6 +22,7 @@ extension MenuItemKeyIcon on MenuItemKey {
     MenuItemKey.supplyRequest => Assets.icons.route,
     MenuItemKey.stockBalance => Assets.icons.service,
     MenuItemKey.stockAveraging => Assets.icons.service,
+    MenuItemKey.dailyStock => Assets.icons.service,
     MenuItemKey.leave => Assets.icons.pinIcon,
     MenuItemKey.doorLock => Assets.icons.passwordIcon,
     MenuItemKey.expenseEntry => Assets.icons.edit,

@@ -34,7 +34,7 @@ part '../widgets/menu_logout_tile.dart';
 
 // TEMP: see the daily stock row in [_MenuPageState.build].
 const _tempDailyStockConfig = MenuItemConfig(
-  itemKey: MenuItemKey.stockBalance,
+  itemKey: MenuItemKey.dailyStock,
   route: Routes.dailyStock,
 );
 
