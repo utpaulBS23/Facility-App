@@ -4,6 +4,7 @@ import '../../core/utils/api_date.dart';
 import '../../domain/entities/common/paginated_list_entity.dart';
 import '../../domain/entities/task_entity.dart';
 import '../../presentation/core/utils/date_formatter.dart';
+import '../extension/date_time_parser.dart';
 import '../extension/paginated_list_mapper.dart';
 import 'common/pagination_meta_model.dart';
 
@@ -16,22 +17,6 @@ String _formatDueTime(String? raw) {
     return DateFormatter.shiftDate(dt);
   } catch (_) {
     return raw;
-  }
-}
-
-/// Parse local ISO datetime strings, treating them as UTC then converting to device local.
-/// This handles API strings without timezone markers (assumed UTC).
-DateTime? _parseLocalIso(String? raw) {
-  if (raw == null || raw.trim().isEmpty) return null;
-  try {
-    final trimmed = raw.trim().replaceAll(' ', 'T');
-    final hasOffset = trimmed.endsWith('Z') ||
-        trimmed.contains('+') ||
-        (trimmed.lastIndexOf('-') > 10);
-    final iso = hasOffset ? trimmed : '${trimmed}Z';
-    return DateTime.parse(iso).toLocal();
-  } catch (_) {
-    return null;
   }
 }
 
@@ -290,8 +275,8 @@ class TaskDetailModel with TaskDetailModelMappable {
               .toList() ??
           [],
       history: history,
-      createdDate: createdAt != null ? _parseLocalIso(createdAt) : null,
-      resolvedDate: resolvedAt != null ? _parseLocalIso(resolvedAt) : null,
+      createdDate: parseLocalIso(createdAt),
+      resolvedDate: parseLocalIso(resolvedAt),
     );
   }
 }
