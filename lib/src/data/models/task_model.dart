@@ -19,6 +19,22 @@ String _formatDueTime(String? raw) {
   }
 }
 
+/// Parse local ISO datetime strings, treating them as UTC then converting to device local.
+/// This handles API strings without timezone markers (assumed UTC).
+DateTime? _parseLocalIso(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final trimmed = raw.trim().replaceAll(' ', 'T');
+    final hasOffset = trimmed.endsWith('Z') ||
+        trimmed.contains('+') ||
+        (trimmed.lastIndexOf('-') > 10);
+    final iso = hasOffset ? trimmed : '${trimmed}Z';
+    return DateTime.parse(iso).toLocal();
+  } catch (_) {
+    return null;
+  }
+}
+
 // WHY 'urgent'/'critical' map to high: confirmed via a live GET
 // /issues response ("priority": "urgent") — the issue priority master
 // data's top tier isn't literally 'high'. TaskPriority has no tier above
@@ -274,8 +290,8 @@ class TaskDetailModel with TaskDetailModelMappable {
               .toList() ??
           [],
       history: history,
-      createdDate: createdAt != null ? DateTime.tryParse(createdAt!)?.add(const Duration(hours: 6)) : null,
-      resolvedDate: resolvedAt != null ? DateTime.tryParse(resolvedAt!)?.add(const Duration(hours: 6)) : null,
+      createdDate: createdAt != null ? _parseLocalIso(createdAt) : null,
+      resolvedDate: resolvedAt != null ? _parseLocalIso(resolvedAt) : null,
     );
   }
 }
