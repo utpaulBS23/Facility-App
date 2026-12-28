@@ -15,13 +15,6 @@ class ShiftDetailsPage extends StatelessWidget {
     );
   }
 
-  void _onUpdateStock(BuildContext context) {
-    context.pushNamed(
-      Routes.updateStock,
-      extra: (entity.facility.id, entity.id),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final spacing = context.dimensions.spacing;
@@ -52,21 +45,6 @@ class ShiftDetailsPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // WHY: stock can only be counted once the user's own
-                  // check-in is recorded.
-                  if (entity.checkInTime != null)
-                    PermissionGate(
-                      permissions: const [UserPermission.shiftStockCountCreate],
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: spacing.s44,
-                        child: OutlinedButton.icon(
-                          onPressed: () => _onUpdateStock(context),
-                          icon: const Icon(Icons.inventory_2_outlined),
-                          label: Text(context.locale.updateStock),
-                        ),
-                      ),
-                    ),
                   if (_showCheckOutButton) ...[
                     Gap(spacing.s12),
                     PermissionGate(
