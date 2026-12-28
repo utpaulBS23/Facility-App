@@ -186,6 +186,7 @@ GoRouter goRouter(Ref ref) {
         // menu offers, so a deep link to a screen the server doesn't list (or
         // has gated away) must not get through either.
         final menuConfig = ref.read(menuConfigProvider);
+        final hasPartner = session.partner != null;
         for (final tab in shellTabConfigs) {
           if (tab.route == state.uri.path &&
               !isMenuItemPermitted(
@@ -197,6 +198,7 @@ GoRouter goRouter(Ref ref) {
             return firstPermittedShellRoute(
               session.permissions,
               menuConfig: menuConfig,
+              hasPartner: hasPartner,
             );
           }
         }
@@ -211,6 +213,7 @@ GoRouter goRouter(Ref ref) {
             return firstPermittedShellRoute(
               session.permissions,
               menuConfig: menuConfig,
+              hasPartner: hasPartner,
             );
           }
         }
@@ -238,6 +241,7 @@ GoRouter goRouter(Ref ref) {
           return firstPermittedShellRoute(
             session.permissions,
             menuConfig: menuConfig,
+            hasPartner: session.partner != null,
           );
         }
       }

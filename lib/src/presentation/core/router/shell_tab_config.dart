@@ -220,6 +220,7 @@ class ResolvedShellTab {
 List<ResolvedShellTab> permittedShellTabs(
   Set<UserPermission> permissions, {
   MenuConfigurationEntity? menuConfig,
+  bool hasPartner = true,
 }) {
   final byKey = {
     for (final tab in shellTabConfigs)
@@ -227,7 +228,7 @@ List<ResolvedShellTab> permittedShellTabs(
   };
 
   return [
-    for (final item in permittedMenuItems(menuConfig?.tabs, permissions))
+    for (final item in permittedMenuItems(menuConfig?.tabs, permissions, hasPartner: hasPartner))
       if (MenuItemKey.fromKey(item.itemKey) case final key?)
         if (byKey[key] case final config?)
           ResolvedShellTab(config: config, item: item),
@@ -242,8 +243,9 @@ List<ResolvedShellTab> permittedShellTabs(
 String firstPermittedShellRoute(
   Set<UserPermission> permissions, {
   MenuConfigurationEntity? menuConfig,
+  bool hasPartner = true,
 }) {
-  final tabs = permittedShellTabs(permissions, menuConfig: menuConfig);
+  final tabs = permittedShellTabs(permissions, menuConfig: menuConfig, hasPartner: hasPartner);
 
   return tabs.isEmpty ? Routes.login : tabs.first.config.route;
 }

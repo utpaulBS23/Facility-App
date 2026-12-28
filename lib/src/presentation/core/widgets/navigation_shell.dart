@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/di/dependency_injection.dart';
 import '../../../domain/entities/login_entity.dart';
 import '../../../domain/entities/menu_configuration_entity.dart';
 import '../application_state/menu_configuration_provider/menu_configuration_provider.dart';
@@ -174,10 +175,12 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
     // during this widget's own build, and the builder runs later, inside
     // PermissionSetScope's build.
     final menuConfig = ref.watch(menuConfigProvider);
+    final session = ref.read(getUserSessionUseCaseProvider).call();
+    final hasPartner = session?.partner != null;
 
     return PermissionSetScope(
       builder: (context, permissions) =>
-          _buildShell(context, permissions, menuConfig),
+          _buildShell(context, permissions, menuConfig, hasPartner: hasPartner ?? true),
     );
   }
 
@@ -185,8 +188,9 @@ class _NavigationShellState extends ConsumerState<NavigationShell>
     BuildContext context,
     Set<UserPermission> permissions,
     MenuConfigurationEntity? menuConfig,
+    {bool hasPartner = true}
   ) {
-    final visibleTabs = permittedShellTabs(permissions, menuConfig: menuConfig);
+    final visibleTabs = permittedShellTabs(permissions, menuConfig: menuConfig, hasPartner: hasPartner);
     if (visibleTabs.isNotEmpty) {
       _homeBranch = visibleTabs.first.config.branchIndex;
     }

@@ -145,10 +145,12 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                       // WHY server list drives the rows: the drawer is exactly
                       // what the backend sent. Keys this build has no screen
                       // for are skipped.
+                      final hasPartner = menuState.partnerName != null && menuState.partnerName!.isNotEmpty;
                       final rows = <Widget>[
                         for (final item in permittedMenuItems(
                           menuConfig?.drawer,
                           permissions,
+                          hasPartner: hasPartner,
                         ))
                           if (MenuItemKey.fromKey(item.itemKey) case final key?)
                             if (configByKey[key] case final config?)

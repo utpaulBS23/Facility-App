@@ -75,7 +75,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   // WHY refresh first: the tabs are exactly what the server sends, so the
   // first tab is unknown until the layout for this login has arrived.
-  Future<void> _landOnFirstTab(Set<UserPermission> permissions) async {
+  Future<void> _landOnFirstTab(Set<UserPermission> permissions, {bool hasPartner = true}) async {
     // WHY a cap: a slow layout request must not hold the user on this screen.
     // It keeps running and the shell picks the layout up when it arrives.
     await ref
@@ -88,6 +88,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       firstPermittedShellRoute(
         permissions,
         menuConfig: ref.read(menuConfigProvider),
+        hasPartner: hasPartner,
       ),
     );
   }
@@ -102,10 +103,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         _flow.startLanding();
         final entity = (value as Success<LoginResponseEntity, Failure>).data;
         final permissions = entity?.permissions ?? const <UserPermission>{};
+        final hasPartner = entity?.partner != null;
         // WHY: the landing tab is whatever the user's first permitted tab is,
         // not necessarily Shift — each page guards itself, so login must not
         // assume or check any one feature's permission.
-        _landOnFirstTab(permissions);
+        _landOnFirstTab(permissions, hasPartner: hasPartner);
       case AsyncError(:final error):
         _flow.endDirect();
 

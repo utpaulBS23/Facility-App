@@ -70,6 +70,7 @@ class RouterState extends _$RouterState {
         : firstPermittedShellRoute(
             session.permissions,
             menuConfig: ref.read(menuConfigProvider),
+            hasPartner: session.partner != null,
           );
   }
 }
