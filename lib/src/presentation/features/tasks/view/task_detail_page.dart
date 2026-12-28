@@ -374,7 +374,7 @@ class _TaskDetailBody extends StatelessWidget {
                           children: [
                             Text(context.locale.created, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary)),
                             Gap(spacing.s2),
-                            Text(DateFormatter.formatDueTime(task.createdDate.toString()), style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary)),
+                            Text(DateFormatter.timestamp(task.createdDate!), style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary)),
                           ],
                         ),
                       ),
@@ -394,7 +394,7 @@ class _TaskDetailBody extends StatelessWidget {
                           children: [
                             Text(context.locale.resolved, style: context.textStyle.bodySmall.copyWith(color: context.color.text.secondary)),
                             Gap(spacing.s2),
-                            Text(DateFormatter.formatDueTime(task.resolvedDate.toString()), style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary)),
+                            Text(DateFormatter.timestamp(task.resolvedDate!), style: context.textStyle.bodyMedium.copyWith(color: context.color.text.primary)),
                           ],
                         ),
                       ),
