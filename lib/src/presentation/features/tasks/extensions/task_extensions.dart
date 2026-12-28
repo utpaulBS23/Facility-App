@@ -1,6 +1,7 @@
 import 'package:facility_management_app/src/core/utils/api_date.dart';
 import 'package:facility_management_app/src/data/models/task_model.dart';
 
+import '../../../../data/extension/date_time_parser.dart';
 import '../../../../domain/entities/issue_iteration_entity.dart';
 import '../../../../domain/entities/task_entity.dart';
 
@@ -60,45 +61,47 @@ extension TaskHistory on TaskEntity {
           // Add completion
           if (completedAt != null) {
             try {
-              final timestamp = ApiDate.parseDateTime(completedAt);
-              final userName = (completedByDyn as dynamic)?.name as String? ?? (completedByDyn as Map)?['name'] as String?;
+              final timestamp = parseLocalIso(completedAt);
+              if (timestamp != null) {
+                final userName = (completedByDyn as dynamic)?.name as String? ?? (completedByDyn as Map)?['name'] as String?;
 
-              if (photos != null && photos.isNotEmpty) {
-                try {
-                  final photoDyn = photos.first as dynamic;
-                  // Handle PhotoModel typed objects or Map
-                  final photoUrl = (photoDyn as dynamic)?.url as String? ?? (photoDyn as Map)?['url'] as String?;
-                  final photoAlt = (photoDyn as dynamic)?.alt as String? ?? (photoDyn as Map)?['alt'] as String?;
+                if (photos != null && photos.isNotEmpty) {
+                  try {
+                    final photoDyn = photos.first as dynamic;
+                    // Handle PhotoModel typed objects or Map
+                    final photoUrl = (photoDyn as dynamic)?.url as String? ?? (photoDyn as Map)?['url'] as String?;
+                    final photoAlt = (photoDyn as dynamic)?.alt as String? ?? (photoDyn as Map)?['alt'] as String?;
 
+                    iterations.add(
+                      IssueIterationEntity(
+                        timestamp: timestamp,
+                        action: 'completed',
+                        user: userName,
+                        photoUrl: photoUrl,
+                        photoAlt: photoAlt,
+                      ),
+                    );
+                    print('  - Added completion with photo at $completedAt');
+                  } catch (photoErr) {
+                    print('  - Photo access error ($photoErr), adding without photo');
+                    iterations.add(
+                      IssueIterationEntity(
+                        timestamp: timestamp,
+                        action: 'completed',
+                        user: userName,
+                      ),
+                    );
+                  }
+                } else {
                   iterations.add(
                     IssueIterationEntity(
                       timestamp: timestamp,
                       action: 'completed',
                       user: userName,
-                      photoUrl: photoUrl,
-                      photoAlt: photoAlt,
                     ),
                   );
-                  print('  - Added completion with photo at $completedAt');
-                } catch (photoErr) {
-                  print('  - Photo access error ($photoErr), adding without photo');
-                  iterations.add(
-                    IssueIterationEntity(
-                      timestamp: timestamp,
-                      action: 'completed',
-                      user: userName,
-                    ),
-                  );
+                  print('  - Added completion event at $completedAt');
                 }
-              } else {
-                iterations.add(
-                  IssueIterationEntity(
-                    timestamp: timestamp,
-                    action: 'completed',
-                    user: userName,
-                  ),
-                );
-                print('  - Added completion event at $completedAt');
               }
             } catch (e) {
               print('  - Error parsing completion: $e');
@@ -146,39 +149,43 @@ extension TaskHistory on TaskEntity {
 
               if (reopenedAt != null) {
                 try {
-                  final timestamp = ApiDate.parseDateTime(reopenedAt);
-                  final userName = (reopenedByDyn as dynamic)?.name as String? ?? (reopenedByDyn as Map)?['name'] as String?;
-                  // photo might be typed object or Map
-                  final photoUrl = (photo as dynamic)?.url as String? ?? (photo as Map)?['url'] as String?;
-                  final photoAlt = (photo as dynamic)?.alt as String? ?? (photo as Map)?['alt'] as String?;
+                  final timestamp = parseLocalIso(reopenedAt);
+                  if (timestamp != null) {
+                    final userName = (reopenedByDyn as dynamic)?.name as String? ?? (reopenedByDyn as Map)?['name'] as String?;
+                    // photo might be typed object or Map
+                    final photoUrl = (photo as dynamic)?.url as String? ?? (photo as Map)?['url'] as String?;
+                    final photoAlt = (photo as dynamic)?.alt as String? ?? (photo as Map)?['alt'] as String?;
 
-                  print('  - Photo access: url=$photoUrl, alt=$photoAlt');
+                    print('  - Photo access: url=$photoUrl, alt=$photoAlt');
 
-                  iterations.add(
-                    IssueIterationEntity(
-                      timestamp: timestamp,
-                      action: 'reopened',
-                      user: userName,
-                      reason: reason,
-                      photoUrl: photoUrl,
-                      photoAlt: photoAlt,
-                    ),
-                  );
-                  print('  - Added reopen event at $reopenedAt with photo');
+                    iterations.add(
+                      IssueIterationEntity(
+                        timestamp: timestamp,
+                        action: 'reopened',
+                        user: userName,
+                        reason: reason,
+                        photoUrl: photoUrl,
+                        photoAlt: photoAlt,
+                      ),
+                    );
+                    print('  - Added reopen event at $reopenedAt with photo');
+                  }
                 } catch (photoErr) {
                   print('  - Error accessing photo in reopen: $photoErr');
                   // Add without photo
-                  final timestamp = ApiDate.parseDateTime(reopenedAt);
-                  final userName = (reopenedByDyn as dynamic)?.name as String? ?? (reopenedByDyn as Map)?['name'] as String?;
-                  iterations.add(
-                    IssueIterationEntity(
-                      timestamp: timestamp,
-                      action: 'reopened',
-                      user: userName,
-                      reason: reason,
-                    ),
-                  );
-                  print('  - Added reopen event at $reopenedAt without photo');
+                  final timestamp = parseLocalIso(reopenedAt);
+                  if (timestamp != null) {
+                    final userName = (reopenedByDyn as dynamic)?.name as String? ?? (reopenedByDyn as Map)?['name'] as String?;
+                    iterations.add(
+                      IssueIterationEntity(
+                        timestamp: timestamp,
+                        action: 'reopened',
+                        user: userName,
+                        reason: reason,
+                      ),
+                    );
+                    print('  - Added reopen event at $reopenedAt without photo');
+                  }
                 }
               }
             } catch (e) {
