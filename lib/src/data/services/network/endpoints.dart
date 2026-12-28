@@ -218,6 +218,7 @@ class Endpoints {
 
   /// Facility List
   static const String facilities = '/partners/{partnerId}/facilities';
+  static const String facilitiesGlobal = '/facilities';
   static const String facilityDetails =
       '/partners/{partnerId}/facilities/{facilityId}';
   static const String facilityMap = '/partners/{partnerId}/facility-map';
