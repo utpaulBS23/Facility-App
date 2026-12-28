@@ -32,12 +32,6 @@ part '../widgets/menu_item_tile.dart';
 part '../widgets/menu_language_toggle.dart';
 part '../widgets/menu_logout_tile.dart';
 
-// TEMP: see the daily stock row in [_MenuPageState.build].
-const _tempDailyStockConfig = MenuItemConfig(
-  itemKey: MenuItemKey.dailyStock,
-  route: Routes.dailyStock,
-);
-
 class MenuPage extends ConsumerStatefulWidget {
   const MenuPage({super.key});
 
@@ -177,18 +171,6 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                           child: Column(
                             children: [
                               ...rows,
-                              // TEMP: hardcoded entry point for the daily
-                              // stock module. Remove once the server menu
-                              // lists it.
-                              PermissionGate(
-                                permissions: const [
-                                  UserPermission.shiftStockCountView,
-                                ],
-                                child: _MenuItemTile(
-                                  config: _tempDailyStockConfig,
-                                  title: context.locale.dailyStock,
-                                ),
-                              ),
                               // WHY: notificationView permission not yet
                               // granted by backend — show unconditionally
                               // until it is. It's always the last config

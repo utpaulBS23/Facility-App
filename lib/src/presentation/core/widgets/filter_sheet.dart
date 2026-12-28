@@ -140,16 +140,20 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
                   ],
                 ),
               ),
-              Gap(spacing.s4),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: spacing.s16),
-                child: CategoryFilterChips<int>(
-                  categories: [for (var i = 0; i < sections.length; i++) i],
-                  selectedCategory: index,
-                  labelBuilder: (_, i) => sections[i].title,
-                  onSelected: (i) => setState(() => _selectedIndex = i),
+              // WHY hidden for one section: a single filter (e.g. only Date)
+              // has nothing to switch between, so its chip is not shown.
+              if (sections.length > 1) ...[
+                Gap(spacing.s4),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: spacing.s16),
+                  child: CategoryFilterChips<int>(
+                    categories: [for (var i = 0; i < sections.length; i++) i],
+                    selectedCategory: index,
+                    labelBuilder: (_, i) => sections[i].title,
+                    onSelected: (i) => setState(() => _selectedIndex = i),
+                  ),
                 ),
-              ),
+              ],
               Gap(spacing.s16),
               // WHY Flexible + scroll view: the sheet caps at 85% of the
               // screen and the selected filter's content scrolls inside it,
